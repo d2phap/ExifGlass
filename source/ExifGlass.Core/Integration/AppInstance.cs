@@ -41,6 +41,9 @@ public sealed class AppInstance : IDisposable
     // paths never hold a NUL on any OS
     private const char SEPARATOR = '\0';
 
+    // ends every message (UTF-8 never uses it), so Send waits until even an empty launch is read: Windows drops a client that closes before the listener waits on it
+    private const byte END = 0xFF;
+
     private readonly string _mutexName;
     private readonly string _pipeName;
     private readonly string? _lockPath;
@@ -84,6 +87,9 @@ public sealed class AppInstance : IDisposable
     /// True once this process holds the slot that later launches send to.
     /// </summary>
     public bool IsFirst { get; private set; }
+
+
+    internal string PipeName => _pipeName;
 
     #endregion // Properties
 
@@ -218,13 +224,16 @@ public sealed class AppInstance : IDisposable
     {
         var text = new StringBuilder();
         foreach (var arg in args) text.Append(arg).Append(SEPARATOR);
-        return Encoding.UTF8.GetBytes(text.ToString());
+        return [.. Encoding.UTF8.GetBytes(text.ToString()), END];
     }
 
 
-    internal static string[] Decode(ReadOnlySpan<byte> bytes)
+    // null when the launch closed before writing it all
+    internal static string[]? Decode(ReadOnlySpan<byte> bytes)
     {
-        var text = Encoding.UTF8.GetString(bytes);
+        if (bytes is not [.. var body, END]) return null;
+
+        var text = Encoding.UTF8.GetString(body);
         return text.Length == 0 ? [] : text.TrimEnd(SEPARATOR).Split(SEPARATOR);
     }
 

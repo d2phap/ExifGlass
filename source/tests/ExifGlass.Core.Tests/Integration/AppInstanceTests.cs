@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 using ExifGlass.Core.Integration;
 using System.Collections.Concurrent;
+using System.IO.Pipes;
 using Xunit;
 
 namespace ExifGlass.Core.Tests.Integration;
@@ -96,6 +97,38 @@ public sealed class AppInstanceTests : IDisposable
 
 
     [Fact]
+    public async Task ALaunchWithNoFileIsNotLostWhileAnotherIsRead()
+    {
+        using var first = new AppInstance(_dir);
+        Assert.True(first.TryClaim());
+        first.Listen();
+        var received = new BlockingCollection<string[]>();
+        first.Attach(received.Add);
+
+        using var later = new AppInstance(_dir);
+        Task<bool> sent;
+
+        // a launch that has written but not closed keeps the first instance reading it
+        using (var slow = new NamedPipeClientStream(".", first.PipeName, PipeDirection.Out, PipeOptions.CurrentUserOnly))
+        {
+            slow.Connect((int)AppInstance.CONNECT_TIMEOUT.TotalMilliseconds);
+            slow.Write(AppInstance.Encode(["slow.jpg"]));
+            slow.Flush();
+
+            // on Windows Send holds until it's read, which comes only after the slow launch closes
+            sent = Task.Run(() => later.Send([]));
+            await Task.WhenAny(sent, Task.Delay(500, TestContext.Current.CancellationToken));
+        }
+
+        Assert.True(await sent);
+        Assert.True(received.TryTake(out var one, TimeSpan.FromSeconds(5)));
+        Assert.Equal(["slow.jpg"], one);
+        Assert.True(received.TryTake(out var two, TimeSpan.FromSeconds(5)));
+        Assert.Empty(two);
+    }
+
+
+    [Fact]
     public async Task WhatArrivesBeforeTheWindowAttachesWaitsForIt()
     {
         using var first = new AppInstance(_dir);
@@ -135,7 +168,10 @@ public sealed class AppInstanceTests : IDisposable
         string[] args = ["a.jpg", "", "with space", "ảnh", "-p:Theme=dark"];
 
         Assert.Equal(args, AppInstance.Decode(AppInstance.Encode(args)));
-        Assert.Empty(AppInstance.Decode(AppInstance.Encode([])));
+        Assert.Empty(AppInstance.Decode(AppInstance.Encode([]))!);
+        Assert.NotEmpty(AppInstance.Encode([]));
+        Assert.Null(AppInstance.Decode(AppInstance.Encode(args).AsSpan(..^1)));
+        Assert.Null(AppInstance.Decode([]));
     }
 
     #endregion // Tests

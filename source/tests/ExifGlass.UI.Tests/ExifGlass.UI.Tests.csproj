@@ -19,5 +19,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\ExifGlass.Lib\ExifGlass.Lib.csproj" />
+    <ProjectReference Include="..\ExifGlass.Gallery\ExifGlass.Gallery.csproj" />
   </ItemGroup>
 </Project>

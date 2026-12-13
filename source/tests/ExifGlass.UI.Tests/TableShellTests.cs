@@ -28,6 +28,7 @@ using ExifGlass.Core.Query;
 using ExifGlass.Core.Settings;
 using ExifGlass.UI.Controls;
 using ExifGlass.ViewModels;
+using SusanooUI.Controls;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;
@@ -244,14 +245,14 @@ public class TableShellTests
         shell.Settle();
 
         Assert.True(shell.ViewModel.ShowSkeleton);
-        Assert.Contains(shell.Window.Table.Table.GetVisualDescendants().OfType<Skeleton>(), s => s.IsEffectivelyVisible && s.IsPulsing);
+        Assert.Contains(shell.Window.Table.Table.GetVisualDescendants().OfType<SSkeleton>(), s => s.IsEffectivelyVisible && s.IsPulsing);
         Assert.True(shell.Window.Table.LoadLine.IsVisible);
 
         shell.Reader.Release("slow.jpg");
         await shell.WaitForAsync(() => shell.ViewModel.HasDocument);
         shell.Settle();
         Assert.False(shell.ViewModel.ShowSkeleton);
-        Assert.DoesNotContain(shell.Window.Table.Table.GetVisualDescendants().OfType<Skeleton>(), s => s.IsEffectivelyVisible);
+        Assert.DoesNotContain(shell.Window.Table.Table.GetVisualDescendants().OfType<SSkeleton>(), s => s.IsEffectivelyVisible);
     }
 
 

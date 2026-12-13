@@ -1,9 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:l="using:ExifGlass.UI.Localization"
              xmlns:app="using:ExifGlass"
              xmlns:ex="using:ExifGlass.Core.Export"
-             xmlns:tok="using:ExifGlass.UI.Tokens"
              xmlns:ui="using:ExifGlass.UI.Controls"
              xmlns:v="using:ExifGlass.Views"
              xmlns:vm="using:ExifGlass.ViewModels"
@@ -14,7 +14,7 @@
   <!--  the table panel, and the pending bar as a card of its own under it (owner at G8); Avalonia 12 clips a UserControl, which would cut the bar's ring  -->
   <Grid RowDefinitions="*,Auto">
     <!--  DS 6.9 table panel: Bg.Panel, hairline, radius 18; the toolbar is 50 high with the 2 px load line on its bottom edge  -->
-    <ui:SquircleBorder Background="{DynamicResource BgPanelBrush}"
+    <s:SSquircleBorder Background="{DynamicResource BgPanelBrush}"
                        BorderBrush="{DynamicResource StrokeHairlineBrush}"
                        BorderThickness="1"
                        ClipToBounds="True"
@@ -35,7 +35,7 @@
                         Orientation="Horizontal"
                         Spacing="8">
               <TextBlock Name="SummaryText"
-                         tok:Typography.Role="Subtitle"
+                         s:Typography.Role="Subtitle"
                          VerticalAlignment="Center"
                          FontFeatures="+tnum"
                          Text="{Binding Summary}"
@@ -66,15 +66,15 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:FilterChipItem">
-                    <ui:FilterChip Classes.ai="{Binding IsAi}" Text="{Binding Label}" ToolTip.Tip="{l:Lang Table_RemoveFilter}" />
+                    <s:SFilterChip Classes.highlight="{Binding IsAi}" Text="{Binding Label}" ToolTip.Tip="{l:Lang Table_RemoveFilter}" />
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <ui:GlassButton Name="ClearAllButton"
-                              Classes="ghost tiny"
-                              Command="{Binding ClearFiltersCommand}"
-                              Content="{l:Lang Table_ClearAll}"
-                              IsVisible="{Binding HasFilterChips}" />
+              <s:SButton Name="ClearAllButton"
+                         Classes="ghost tiny"
+                         Command="{Binding ClearFiltersCommand}"
+                         Content="{l:Lang Table_ClearAll}"
+                         IsVisible="{Binding HasFilterChips}" />
             </StackPanel>
 
             <!--  DS 6.9: N selected, then Copy, JSON and Clear while rows are selected  -->
@@ -83,7 +83,7 @@
                         IsVisible="{Binding HasRowSelection}"
                         Orientation="Horizontal"
                         Spacing="6">
-              <ui:SquircleBorder Name="SelectedBadge"
+              <s:SSquircleBorder Name="SelectedBadge"
                                  Height="22"
                                  MinWidth="22"
                                  Padding="7,0"
@@ -98,33 +98,33 @@
                            FontWeight="Medium"
                            Foreground="{DynamicResource OnAccentBrush}"
                            Text="{Binding SelectedCount}" />
-              </ui:SquircleBorder>
+              </s:SSquircleBorder>
               <TextBlock Margin="0,0,4,0"
                          VerticalAlignment="Center"
                          FontWeight="Medium"
                          Text="{l:Lang Table_Selected}" />
-              <ui:GlassButton Name="CopyRowsButton"
-                              Classes="card"
-                              AutomationProperties.Name="{l:Lang Table_CopyRowsTip}"
-                              Command="{Binding CopyRowsTsvCommand}"
-                              Content="{l:Lang _Copy}"
-                              Icon="{x:Static ui:IconId.Copy}"
-                              IconSize="14"
-                              ToolTip.Tip="{l:Lang Table_CopyRowsTip}" />
-              <ui:GlassButton Name="CopyRowsJsonButton"
-                              Classes="card"
-                              AutomationProperties.Name="{l:Lang Table_CopyRowsJsonTip}"
-                              Command="{Binding CopyRowsJsonCommand}"
-                              Content="{l:Lang _Json}"
-                              Icon="{x:Static ui:IconId.Braces}"
-                              IconSize="14"
-                              ToolTip.Tip="{l:Lang Table_CopyRowsJsonTip}" />
-              <ui:GlassButton Name="ClearSelectionButton"
-                              Classes="ghost card"
-                              Command="{Binding ClearSelectionCommand}"
-                              Content="{l:Lang _Clear}"
-                              Foreground="{DynamicResource TextSecondaryBrush}"
-                              ToolTip.Tip="{l:Lang Table_ClearSelectionTip}" />
+              <s:SButton Name="CopyRowsButton"
+                         Classes="card"
+                         AutomationProperties.Name="{l:Lang Table_CopyRowsTip}"
+                         Command="{Binding CopyRowsTsvCommand}"
+                         Content="{l:Lang _Copy}"
+                         Icon="{x:Static s:Icons.Copy}"
+                         IconSize="14"
+                         ToolTip.Tip="{l:Lang Table_CopyRowsTip}" />
+              <s:SButton Name="CopyRowsJsonButton"
+                         Classes="card"
+                         AutomationProperties.Name="{l:Lang Table_CopyRowsJsonTip}"
+                         Command="{Binding CopyRowsJsonCommand}"
+                         Content="{l:Lang _Json}"
+                         Icon="{x:Static s:Icons.Braces}"
+                         IconSize="14"
+                         ToolTip.Tip="{l:Lang Table_CopyRowsJsonTip}" />
+              <s:SButton Name="ClearSelectionButton"
+                         Classes="ghost card"
+                         Command="{Binding ClearSelectionCommand}"
+                         Content="{l:Lang _Clear}"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         ToolTip.Tip="{l:Lang Table_ClearSelectionTip}" />
             </StackPanel>
 
             <StackPanel Name="TableButtons"
@@ -132,141 +132,141 @@
                         VerticalAlignment="Center"
                         Orientation="Horizontal"
                         Spacing="2">
-              <ui:GlassButton Name="CollapseAllButton"
-                              Classes="ghost"
-                              AutomationProperties.Name="{Binding CollapseAllTip}"
-                              Command="{Binding ToggleCollapseAllCommand}"
-                              Content="{Binding CollapseAllContent}"
-                              Icon="{Binding CollapseAllIcon}"
-                              ToolTip.Tip="{Binding CollapseAllTip}" />
+              <s:SButton Name="CollapseAllButton"
+                         Classes="ghost"
+                         AutomationProperties.Name="{Binding CollapseAllTip}"
+                         Command="{Binding ToggleCollapseAllCommand}"
+                         Content="{Binding CollapseAllContent}"
+                         Icon="{Binding CollapseAllIcon}"
+                         ToolTip.Tip="{Binding CollapseAllTip}" />
 
               <!--  S5 Edit menu: each item says what it removes, and turns off once staged or when the file has nothing for it  -->
-              <ui:GlassDropDownButton Name="EditButton"
-                                      AutomationProperties.Name="{l:Lang Table_EditTip}"
-                                      Content="{Binding EditContent}"
-                                      Icon="{x:Static ui:IconId.Edit}"
-                                      IsEnabled="{Binding HasDocument}"
-                                      ToolTip.Tip="{l:Lang Table_EditTip}">
-                <ui:GlassDropDownButton.Flyout>
+              <s:SDropDownButton Name="EditButton"
+                                 AutomationProperties.Name="{l:Lang Table_EditTip}"
+                                 Content="{Binding EditContent}"
+                                 Icon="{x:Static s:Icons.Edit}"
+                                 IsEnabled="{Binding HasDocument}"
+                                 ToolTip.Tip="{l:Lang Table_EditTip}">
+                <s:SDropDownButton.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedRight">
-                    <ui:GlassMenuItem Name="AddTagItem"
-                                      Command="{Binding OpenAddTagCommand}"
-                                      Description="{l:Lang Edit_AddTagMenuDesc}"
-                                      Glyph="{x:Static ui:IconId.Add}"
-                                      Header="{l:Lang Edit_AddTagMenu}" />
-                    <ui:GlassMenuItem Name="RemoveGpsItem"
-                                      Command="{Binding RemoveGpsCommand}"
-                                      Description="{Binding GpsDescription}"
-                                      Glyph="{x:Static ui:IconId.LocationOff}"
-                                      Header="{l:Lang Edit_RemoveGps}" />
-                    <ui:GlassMenuItem Name="RemoveAiItem"
-                                      Command="{Binding RemoveAiCommand}"
-                                      Description="{Binding AiRemovalDescription}"
-                                      Glyph="{x:Static ui:IconId.Sparkle}"
-                                      Header="{l:Lang Edit_RemoveAi}" />
-                    <ui:GlassMenuItem Name="StripAllItem"
-                                      Classes="danger"
-                                      Command="{Binding StripAllCommand}"
-                                      Description="{Binding StripDescription}"
-                                      Glyph="{x:Static ui:IconId.Eraser}"
-                                      Header="{l:Lang Edit_StripAll}" />
+                    <s:SMenuItem Name="AddTagItem"
+                                 Command="{Binding OpenAddTagCommand}"
+                                 Description="{l:Lang Edit_AddTagMenuDesc}"
+                                 Glyph="{x:Static s:Icons.Add}"
+                                 Header="{l:Lang Edit_AddTagMenu}" />
+                    <s:SMenuItem Name="RemoveGpsItem"
+                                 Command="{Binding RemoveGpsCommand}"
+                                 Description="{Binding GpsDescription}"
+                                 Glyph="{x:Static s:Icons.LocationOff}"
+                                 Header="{l:Lang Edit_RemoveGps}" />
+                    <s:SMenuItem Name="RemoveAiItem"
+                                 Command="{Binding RemoveAiCommand}"
+                                 Description="{Binding AiRemovalDescription}"
+                                 Glyph="{x:Static s:Icons.Sparkle}"
+                                 Header="{l:Lang Edit_RemoveAi}" />
+                    <s:SMenuItem Name="StripAllItem"
+                                 Classes="danger"
+                                 Command="{Binding StripAllCommand}"
+                                 Description="{Binding StripDescription}"
+                                 Glyph="{x:Static s:Icons.Eraser}"
+                                 Header="{l:Lang Edit_StripAll}" />
                   </MenuFlyout>
-                </ui:GlassDropDownButton.Flyout>
-              </ui:GlassDropDownButton>
+                </s:SDropDownButton.Flyout>
+              </s:SDropDownButton>
 
-              <ui:GlassDropDownButton Name="ColumnsButton"
-                                      AutomationProperties.Name="{l:Lang Table_ColumnsTip}"
-                                      Content="{Binding ColumnsContent}"
-                                      Icon="{x:Static ui:IconId.ColumnTriple}"
-                                      ToolTip.Tip="{l:Lang Table_ColumnsTip}">
-                <ui:GlassDropDownButton.Flyout>
+              <s:SDropDownButton Name="ColumnsButton"
+                                 AutomationProperties.Name="{l:Lang Table_ColumnsTip}"
+                                 Content="{Binding ColumnsContent}"
+                                 Icon="{x:Static s:Icons.ColumnTriple}"
+                                 ToolTip.Tip="{l:Lang Table_ColumnsTip}">
+                <s:SDropDownButton.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedRight">
-                    <ui:GlassMenuHeader Text="{l:Lang Table_ColumnsHeader}" />
-                    <ui:GlassMenuItem Name="ColumnIndexItem"
-                                      Command="{Binding ToggleColumnCommand}"
-                                      CommandParameter="{x:Static ex:TableColumns.Index}"
-                                      Header="{l:Lang Table_ColumnIndex}"
-                                      ToggleType="CheckBox" />
-                    <ui:GlassMenuItem Name="ColumnIdItem"
-                                      Command="{Binding ToggleColumnCommand}"
-                                      CommandParameter="{x:Static ex:TableColumns.TagId}"
-                                      Header="{l:Lang Table_ColumnTagId}"
-                                      ToggleType="CheckBox" />
-                    <ui:GlassMenuItem Name="ColumnNameItem"
-                                      Command="{Binding ToggleColumnCommand}"
-                                      CommandParameter="{x:Static ex:TableColumns.TagName}"
-                                      Header="{l:Lang _TagName}"
-                                      ToggleType="CheckBox" />
-                    <ui:GlassMenuItem Name="ColumnValueItem"
-                                      Command="{Binding ToggleColumnCommand}"
-                                      CommandParameter="{x:Static ex:TableColumns.Value}"
-                                      Header="{l:Lang _Value}"
-                                      ToggleType="CheckBox" />
+                    <s:SMenuHeader Text="{l:Lang Table_ColumnsHeader}" />
+                    <s:SMenuItem Name="ColumnIndexItem"
+                                 Command="{Binding ToggleColumnCommand}"
+                                 CommandParameter="{x:Static ex:TableColumns.Index}"
+                                 Header="{l:Lang Table_ColumnIndex}"
+                                 ToggleType="CheckBox" />
+                    <s:SMenuItem Name="ColumnIdItem"
+                                 Command="{Binding ToggleColumnCommand}"
+                                 CommandParameter="{x:Static ex:TableColumns.TagId}"
+                                 Header="{l:Lang Table_ColumnTagId}"
+                                 ToggleType="CheckBox" />
+                    <s:SMenuItem Name="ColumnNameItem"
+                                 Command="{Binding ToggleColumnCommand}"
+                                 CommandParameter="{x:Static ex:TableColumns.TagName}"
+                                 Header="{l:Lang _TagName}"
+                                 ToggleType="CheckBox" />
+                    <s:SMenuItem Name="ColumnValueItem"
+                                 Command="{Binding ToggleColumnCommand}"
+                                 CommandParameter="{x:Static ex:TableColumns.Value}"
+                                 Header="{l:Lang _Value}"
+                                 ToggleType="CheckBox" />
                   </MenuFlyout>
-                </ui:GlassDropDownButton.Flyout>
-              </ui:GlassDropDownButton>
+                </s:SDropDownButton.Flyout>
+              </s:SDropDownButton>
 
               <!--  styled as Columns, not the accent primary (owner after G7)  -->
-              <ui:GlassDropDownButton Name="ExportButton"
-                                      AutomationProperties.Name="{l:Lang Table_Export}"
-                                      Content="{Binding ExportContent}"
-                                      Icon="{x:Static ui:IconId.ArrowDownload}"
-                                      IsEnabled="{Binding HasDocument}"
-                                      ToolTip.Tip="{l:Lang Table_Export}">
-                <ui:GlassDropDownButton.Flyout>
+              <s:SDropDownButton Name="ExportButton"
+                                 AutomationProperties.Name="{l:Lang Table_Export}"
+                                 Content="{Binding ExportContent}"
+                                 Icon="{x:Static s:Icons.ArrowDownload}"
+                                 IsEnabled="{Binding HasDocument}"
+                                 ToolTip.Tip="{l:Lang Table_Export}">
+                <s:SDropDownButton.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedRight">
-                    <ui:GlassMenuHeader Text="{Binding ExportHeader}" />
-                    <ui:GlassMenuItem Command="{Binding ExportCommand}"
-                                      CommandParameter="{x:Static ex:ExportFormat.Csv}"
-                                      Description="{l:Lang Export_CsvDesc}"
-                                      Glyph="{x:Static ui:IconId.Table}"
-                                      Header="{l:Lang Export_Csv}" />
-                    <ui:GlassMenuItem Command="{Binding ExportCommand}"
-                                      CommandParameter="{x:Static ex:ExportFormat.PlainText}"
-                                      Description="{l:Lang Export_TextDesc}"
-                                      Glyph="{x:Static ui:IconId.Document}"
-                                      Header="{l:Lang Export_Text}" />
-                    <ui:GlassMenuItem Command="{Binding ExportCommand}"
-                                      CommandParameter="{x:Static ex:ExportFormat.Json}"
-                                      Description="{l:Lang Export_JsonDesc}"
-                                      Glyph="{x:Static ui:IconId.Braces}"
-                                      Header="{l:Lang _Json}" />
+                    <s:SMenuHeader Text="{Binding ExportHeader}" />
+                    <s:SMenuItem Command="{Binding ExportCommand}"
+                                 CommandParameter="{x:Static ex:ExportFormat.Csv}"
+                                 Description="{l:Lang Export_CsvDesc}"
+                                 Glyph="{x:Static s:Icons.Table}"
+                                 Header="{l:Lang Export_Csv}" />
+                    <s:SMenuItem Command="{Binding ExportCommand}"
+                                 CommandParameter="{x:Static ex:ExportFormat.PlainText}"
+                                 Description="{l:Lang Export_TextDesc}"
+                                 Glyph="{x:Static s:Icons.Document}"
+                                 Header="{l:Lang Export_Text}" />
+                    <s:SMenuItem Command="{Binding ExportCommand}"
+                                 CommandParameter="{x:Static ex:ExportFormat.Json}"
+                                 Description="{l:Lang Export_JsonDesc}"
+                                 Glyph="{x:Static s:Icons.Braces}"
+                                 Header="{l:Lang _Json}" />
                     <Separator />
-                    <ui:GlassMenuItem Command="{Binding CopyAsJsonCommand}"
-                                      Description="{l:Lang Export_CopyDesc}"
-                                      Glyph="{x:Static ui:IconId.Copy}"
-                                      Header="{l:Lang _CopyAsJson}" />
+                    <s:SMenuItem Command="{Binding CopyAsJsonCommand}"
+                                 Description="{l:Lang Export_CopyDesc}"
+                                 Glyph="{x:Static s:Icons.Copy}"
+                                 Header="{l:Lang _CopyAsJson}" />
                     <!--  the AI data (P7 Exports): A1111 text, normalized JSON, the workflow as embedded  -->
                     <Separator IsVisible="{Binding HasAi}" />
-                    <ui:GlassMenuHeader IsVisible="{Binding HasAi}" Text="{l:Lang _AiGenerationOverline}" />
-                    <ui:GlassMenuItem Command="{Binding ExportAiCommand}"
-                                      CommandParameter="{x:Static vm:AiExportKind.Parameters}"
-                                      Description="{l:Lang Export_AiParametersDesc}"
-                                      Glyph="{x:Static ui:IconId.Sparkle}"
-                                      Header="{l:Lang Export_AiParameters}"
-                                      IsVisible="{Binding HasGenerationParameters}" />
-                    <ui:GlassMenuItem Command="{Binding ExportAiCommand}"
-                                      CommandParameter="{x:Static vm:AiExportKind.Json}"
-                                      Description="{l:Lang Ai_JsonDesc}"
-                                      Glyph="{x:Static ui:IconId.Braces}"
-                                      Header="{l:Lang Export_AiJson}"
-                                      IsVisible="{Binding HasAi}" />
-                    <ui:GlassMenuItem Command="{Binding ExportAiCommand}"
-                                      CommandParameter="{x:Static vm:AiExportKind.Workflow}"
-                                      Description="{l:Lang Export_AiWorkflowDesc}"
-                                      Glyph="{x:Static ui:IconId.AiWorkflow}"
-                                      Header="{l:Lang Export_AiWorkflow}"
-                                      IsVisible="{Binding HasWorkflow}" />
+                    <s:SMenuHeader IsVisible="{Binding HasAi}" Text="{l:Lang _AiGenerationOverline}" />
+                    <s:SMenuItem Command="{Binding ExportAiCommand}"
+                                 CommandParameter="{x:Static vm:AiExportKind.Parameters}"
+                                 Description="{l:Lang Export_AiParametersDesc}"
+                                 Glyph="{x:Static s:Icons.Sparkle}"
+                                 Header="{l:Lang Export_AiParameters}"
+                                 IsVisible="{Binding HasGenerationParameters}" />
+                    <s:SMenuItem Command="{Binding ExportAiCommand}"
+                                 CommandParameter="{x:Static vm:AiExportKind.Json}"
+                                 Description="{l:Lang Ai_JsonDesc}"
+                                 Glyph="{x:Static s:Icons.Braces}"
+                                 Header="{l:Lang Export_AiJson}"
+                                 IsVisible="{Binding HasAi}" />
+                    <s:SMenuItem Command="{Binding ExportAiCommand}"
+                                 CommandParameter="{x:Static vm:AiExportKind.Workflow}"
+                                 Description="{l:Lang Export_AiWorkflowDesc}"
+                                 Glyph="{x:Static ui:AppIcons.AiWorkflow}"
+                                 Header="{l:Lang Export_AiWorkflow}"
+                                 IsVisible="{Binding HasWorkflow}" />
                   </MenuFlyout>
-                </ui:GlassDropDownButton.Flyout>
-              </ui:GlassDropDownButton>
+                </s:SDropDownButton.Flyout>
+              </s:SDropDownButton>
             </StackPanel>
           </Grid>
 
           <Border Height="1"
                   VerticalAlignment="Bottom"
                   Background="{DynamicResource EmphasisA07Brush}" />
-          <ui:ProgressLine Name="LoadLine"
+          <s:SProgressLine Name="LoadLine"
                            VerticalAlignment="Bottom"
                            IsIndeterminate="True"
                            IsVisible="{Binding IsLoading}" />
@@ -288,11 +288,11 @@
                           Margin="24,56,24,24"
                           HorizontalAlignment="Center"
                           Spacing="6">
-                <ui:GlassIcon Width="32"
-                              Height="32"
-                              HorizontalAlignment="Center"
-                              Foreground="{DynamicResource TextTertiaryBrush}"
-                              Icon="{x:Static ui:IconId.FilterDismiss}" />
+                <s:SIcon Width="32"
+                         Height="32"
+                         HorizontalAlignment="Center"
+                         Foreground="{DynamicResource TextTertiaryBrush}"
+                         Icon="{x:Static s:Icons.FilterDismiss}" />
                 <TextBlock HorizontalAlignment="Center"
                            FontSize="{StaticResource FontSizeSubtitle}"
                            FontWeight="Medium"
@@ -302,11 +302,11 @@
                            Text="{l:Lang Table_NoMatchCaption}"
                            TextAlignment="Center"
                            TextWrapping="Wrap" />
-                <ui:GlassButton Name="ClearFiltersButton"
-                                Margin="0,6,0,0"
-                                HorizontalAlignment="Center"
-                                Command="{Binding ClearFiltersCommand}"
-                                Content="{l:Lang Table_ClearFilters}" />
+                <s:SButton Name="ClearFiltersButton"
+                           Margin="0,6,0,0"
+                           HorizontalAlignment="Center"
+                           Command="{Binding ClearFiltersCommand}"
+                           Content="{l:Lang Table_ClearFilters}" />
               </StackPanel>
             </ui:MetadataTable.Placeholder>
           </ui:MetadataTable>
@@ -317,7 +317,7 @@
           </Viewbox>
         </Panel>
       </Grid>
-    </ui:SquircleBorder>
+    </s:SSquircleBorder>
 
     <!--  8 under the table, the layout's gap, in the room the bar opens  -->
     <ui:PendingBar Name="PendingBar"

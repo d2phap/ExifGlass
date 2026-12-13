@@ -22,6 +22,7 @@ using Avalonia.Automation;
 using Avalonia.Layout;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using ExifGlass.Core.Ai;
 using ExifGlass.Core.Editing;
@@ -30,7 +31,8 @@ using ExifGlass.Core.Localization;
 using ExifGlass.Core.Metadata;
 using ExifGlass.Core.Query;
 using ExifGlass.UI.Localization;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Controls;
+using SusanooUI.Tokens;
 using System.Globalization;
 
 namespace ExifGlass.UI.Controls;
@@ -110,7 +112,7 @@ public sealed class IndexCell : TextBlock
 /// <summary>
 /// The Tag ID cell: mono 11.5, one line.
 /// </summary>
-public sealed class IdCell : HighlightTextBlock
+public sealed class IdCell : MatchText
 {
     #region Fields and constants
 
@@ -134,8 +136,8 @@ public sealed class IdCell : HighlightTextBlock
 
     #region Public methods
 
-    // HighlightTextBlock styles as TextBlock, so a selector on its own type never matches: the cells take the brush here
-    internal static void BindHighlight(HighlightTextBlock text) => text[!HighlightBrushProperty] = text.GetResourceObservable(TokenKeys.HIGHLIGHT_BRUSH).ToBinding();
+    // SHighlightTextBlock styles as TextBlock, so a selector on its own type never matches: the cells take the brush here
+    internal static void BindHighlight(SHighlightTextBlock text) => text[!HighlightBrushProperty] = text.GetResourceObservable(TokenKeys.HIGHLIGHT_BRUSH).ToBinding();
 
 
     public void Update(TableItem item)
@@ -176,9 +178,9 @@ public sealed class NameCell : Panel
     private const double LINK_INDENT = -5;
     private const double MARK_GAP = 2;
 
-    private readonly HighlightTextBlock _text;
+    private readonly MatchText _text;
     private SourceLink? _link;
-    private GlassButton? _mark;
+    private SButton? _mark;
 
     #endregion // Fields and constants
 
@@ -187,7 +189,7 @@ public sealed class NameCell : Panel
 
     public NameCell()
     {
-        _text = new HighlightTextBlock { TextTrimming = TextTrimming.CharacterEllipsis };
+        _text = new MatchText { TextTrimming = TextTrimming.CharacterEllipsis };
         Typography.SetRole(_text, TextRole.Body);
         IdCell.BindHighlight(_text);
         _text[!TextBlock.ForegroundProperty] = _text.GetResourceObservable(TokenKeys.TEXT_SECONDARY_BRUSH).ToBinding();
@@ -289,11 +291,11 @@ public sealed class NameCell : Panel
 
 
     // the AI addendum's mark on a source tag: a 22 sparkle in Accent2 that jumps to the AI group
-    private static GlassButton Mark()
+    private static SButton Mark()
     {
-        var mark = new GlassButton
+        var mark = new SButton
         {
-            Icon = IconId.Sparkle,
+            Icon = Icons.Sparkle,
             IconSize = 12,
             Width = 22,
             Height = 22,
@@ -314,7 +316,7 @@ public sealed class NameCell : Panel
 /// <summary>
 /// An AI field's value with its spans (AI addendum): prompt tints, mono chips on a tint after the value, quiet notes; the search highlight over it all.
 /// </summary>
-public sealed class AiValueText : HighlightTextBlock
+public sealed class AiValueText : MatchText
 {
     #region Fields and constants
 
@@ -480,10 +482,10 @@ public sealed class ValueCell : Panel
 
     private const int MAX_LINES = 6;
 
-    private readonly HighlightTextBlock _text;
+    private readonly MatchText _text;
     private AiValueText? _rich;
-    private Badge? _kind;
-    private Badge? _badge;
+    private SBadge? _kind;
+    private SBadge? _badge;
 
     #endregion // Fields and constants
 
@@ -492,7 +494,7 @@ public sealed class ValueCell : Panel
 
     public ValueCell()
     {
-        _text = new HighlightTextBlock
+        _text = new MatchText
         {
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -509,7 +511,7 @@ public sealed class ValueCell : Panel
 
     #region Properties
 
-    public HighlightTextBlock Text => _text;
+    public MatchText Text => _text;
 
     // what the cell shows now: the plain text, an AI field's spans, or the kind chip
     private Control Shown => _kind is { IsVisible: true } ? _kind : _rich is { IsVisible: true } ? _rich : _text;
@@ -527,14 +529,14 @@ public sealed class ValueCell : Panel
 
         if (ai?.KindChip is { } kind)
         {
-            _kind ??= AddChild(new Badge { VerticalAlignment = VerticalAlignment.Center });
+            _kind ??= AddChild(new SBadge { VerticalAlignment = VerticalAlignment.Center });
             (_kind.Kind, _kind.Icon, _kind.Text) = (AiCard.KindBadgeOf(kind), AiCard.KindIconOf(kind), ai.Value);
             Show(_kind);
         }
         else if (ai is { Spans.Count: > 0 })
         {
             _rich ??= AddChild(Rich());
-            _rich.Show(ai, ShownText.Matches(row!.ValueMatches, ShownText.CELL));
+            _rich.Show(ai, MatchText.Matches(row!.ValueMatches, ShownText.CELL));
             Show(_rich);
         }
         else
@@ -554,7 +556,7 @@ public sealed class ValueCell : Panel
         {
             if (_badge is null)
             {
-                _badge = new Badge { Classes = { "table-badge" }, VerticalAlignment = VerticalAlignment.Top };
+                _badge = new SBadge { Classes = { "table-badge" }, VerticalAlignment = VerticalAlignment.Top };
                 Children.Add(_badge);
             }
 
@@ -657,7 +659,7 @@ public sealed class CopyCell : Panel
 {
     #region Fields and constants
 
-    private CopyButton? _button;
+    private SCopyButton? _button;
     private TableItem? _item;
 
     #endregion // Fields and constants
@@ -676,7 +678,7 @@ public sealed class CopyCell : Panel
     {
         _item = item;
         IsVisible = !item.IsHeader;
-        if (_button is not null) _button.Update(item);
+        if (_button is not null) _button.IsCopied = item.Table.IsCopied(item.Key);
         else if (item.Table.IsCopied(item.Key) || item.Table.Selection?.IsSelected(item.Key) == true) Materialize();
     }
 
@@ -688,8 +690,9 @@ public sealed class CopyCell : Panel
     {
         if (_button is not null || _item is not { IsHeader: false } item) return;
 
-        _button = new CopyButton { Opacity = 0 };
-        _button.Update(item);
+        _button = new SCopyButton { Opacity = 0, IsCopied = item.Table.IsCopied(item.Key) };
+        _button.Classes.Add("table-copy");
+        _button.Click += Button_Click;
         Children.Add(_button);
         Avalonia.Threading.Dispatcher.UIThread.Post(() => _button.ClearValue(OpacityProperty), Avalonia.Threading.DispatcherPriority.Render);
     }
@@ -706,67 +709,14 @@ public sealed class CopyCell : Panel
     }
 
     #endregion // Protected methods
-}
 
 
-/// <summary>
-/// The copy button (28): it fades in on row hover or selection (140 ms) and turns into a green check for 1.3 s after a copy.
-/// </summary>
-public sealed class CopyButton : GlassButton
-{
-    #region Fields and constants
+    #region Event handlers
 
-    private TableItem? _item;
-
-    #endregion // Fields and constants
-
-
-    #region Constructors
-
-    public CopyButton()
+    private void Button_Click(object? sender, RoutedEventArgs e)
     {
-        Classes.Add("ghost");
-        Classes.Add("small");
-        Classes.Add("table-copy");
-        Icon = IconId.Copy;
-        IconSize = 15;
-        Focusable = false;
-        HorizontalAlignment = HorizontalAlignment.Center;
-        VerticalAlignment = VerticalAlignment.Center;
-        LangResources.Bind(this, ToolTip.TipProperty, LangId._CopyValue);
-        LangResources.Bind(this, AutomationProperties.NameProperty, LangId._CopyValue);
-    }
-
-    #endregion // Constructors
-
-
-    #region Properties
-
-    protected override Type StyleKeyOverride => typeof(GlassButton);
-
-    #endregion // Properties
-
-
-    #region Public methods
-
-    public void Update(TableItem item)
-    {
-        _item = item;
-        var copied = item.Table.IsCopied(item.Key);
-        Classes.Set("copied", copied);
-        Icon = copied ? IconId.CheckmarkFilled : IconId.Copy;
-    }
-
-    #endregion // Public methods
-
-
-    #region Protected methods
-
-    protected override void OnClick()
-    {
-        base.OnClick();
         if (_item is { Row: not null } item) item.Table.CopyValue(item);
     }
 
-    #endregion // Protected methods
+    #endregion // Event handlers
 }

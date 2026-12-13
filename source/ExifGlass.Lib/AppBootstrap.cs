@@ -18,13 +18,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 using Avalonia;
 using Avalonia.Styling;
-using ExifGlass.UI.Tokens;
 using ExifGlass.Core.Common;
 using ExifGlass.Core.Diagnostics;
 using ExifGlass.Core.Integration;
 using ExifGlass.Core.Platform;
 using ExifGlass.Core.Settings;
 using ExifGlass.Diagnostics;
+using SusanooUI.Tokens;
 
 namespace ExifGlass;
 
@@ -37,7 +37,6 @@ public static class AppBootstrap
 
     public const string SELFTEST_ARG = "--selftest";
     public const string THEME_ARG = "--theme";
-    public const string GALLERY_ARG = "--gallery";
 
     // S1: Avalonia's 28 MB default evicts squircle masks in motion; 96 MB covers the 72 MB stress peak and stays bounded
     public const long SKIA_GPU_BUDGET = 96L * 1024 * 1024;
@@ -48,9 +47,6 @@ public static class AppBootstrap
     #region Public methods
 
     public static bool IsSelfTest(string[] args) => args.Contains(SELFTEST_ARG, StringComparer.OrdinalIgnoreCase);
-
-
-    public static bool IsGallery(string[]? args) => args?.Contains(GALLERY_ARG, StringComparer.OrdinalIgnoreCase) == true;
 
 
     public static bool IsSoftwareRendering(string[] args) => CommandLine.Parse(args).SoftwareRendering;
@@ -91,7 +87,6 @@ public static class AppBootstrap
     {
         Mode: AppMode.Standalone,
         SelfTest: false,
-        Gallery: false,
         SoftwareRendering: false,
         Theme: null,
         Overrides.Count: 0,

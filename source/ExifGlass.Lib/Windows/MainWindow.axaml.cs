@@ -25,10 +25,10 @@ using ExifGlass.Core.Localization;
 using ExifGlass.Core.Settings;
 using ExifGlass.Integration;
 using ExifGlass.Services;
-using ExifGlass.UI.Controls;
 using ExifGlass.UI.Localization;
-using ExifGlass.UI.Windows;
 using ExifGlass.ViewModels;
+using SusanooUI.Controls;
+using SusanooUI.Windows;
 
 namespace ExifGlass.Windows;
 
@@ -74,7 +74,7 @@ public partial class MainWindow : Window, IShellView, IHostWindow
     {
         _placements = placements;
         InitializeComponent();
-        AppWindow.Prepare(this);
+        WindowChrome.Prepare(this);
 
         DataContext = viewModel;
         viewModel.Shell = this;
@@ -219,7 +219,7 @@ public partial class MainWindow : Window, IShellView, IHostWindow
 
 
     // one of each child window: a second request brings the open one forward
-    private void ShowChild<T>(ref T? window, Func<T> create) where T : OwnedWindow
+    private void ShowChild<T>(ref T? window, Func<T> create) where T : SOwnedWindow
     {
         if (window is { IsVisible: true })
         {

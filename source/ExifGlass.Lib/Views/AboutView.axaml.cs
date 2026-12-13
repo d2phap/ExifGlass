@@ -21,8 +21,8 @@ using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
-using ExifGlass.UI.Tokens;
 using ExifGlass.ViewModels;
+using SusanooUI.Tokens;
 using System.ComponentModel;
 
 namespace ExifGlass.Views;

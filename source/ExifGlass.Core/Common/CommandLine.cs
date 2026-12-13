@@ -62,8 +62,6 @@ public sealed record StartupOptions
     /// </summary>
     public string? Theme { get; init; }
 
-    public bool Gallery { get; init; }
-
     public bool SelfTest { get; init; }
 
     /// <summary>
@@ -92,7 +90,6 @@ public static class CommandLine
     public const string OVERRIDE = "-p:";
     public const string SCHEME = "exifglass:";
     public const string THEME = "--theme";
-    public const string GALLERY = "--gallery";
     public const string SELFTEST = "--selftest";
     public const string FIXTURES = "--fixtures";
     public const string RENDER = "--render";
@@ -107,7 +104,7 @@ public static class CommandLine
         var overrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var mode = AppMode.Standalone;
         string? pipe = null, ig9 = null, file = null, theme = null, fixtures = null;
-        bool gallery = false, selftest = false, software = false;
+        bool selftest = false, software = false;
 
         for (var i = 0; i < args.Count; i++)
         {
@@ -159,12 +156,6 @@ public static class CommandLine
                 continue;
             }
 
-            if (arg.Equals(GALLERY, StringComparison.OrdinalIgnoreCase))
-            {
-                gallery = true;
-                continue;
-            }
-
             if (arg.Equals(SELFTEST, StringComparison.OrdinalIgnoreCase))
             {
                 selftest = true;
@@ -185,7 +176,6 @@ public static class CommandLine
             File = mode == AppMode.ImageGlass10 ? null : file,
             Overrides = overrides,
             Theme = theme,
-            Gallery = gallery,
             SelfTest = selftest,
             FixturesDirectory = fixtures,
             SoftwareRendering = software,

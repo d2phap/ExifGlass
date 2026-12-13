@@ -25,6 +25,7 @@ using ExifGlass.Core.Query;
 using ExifGlass.Core.Settings;
 using ExifGlass.Services;
 using ExifGlass.UI.Controls;
+using SusanooUI.Controls;
 
 namespace ExifGlass.ViewModels;
 
@@ -151,7 +152,7 @@ public sealed partial class MainViewModel
 
     public string CollapseAllTip => IsAllCollapsed ? Lang.Current[LangId.Table_ExpandAllTip] : Lang.Current[LangId.Table_CollapseAllTip];
 
-    public IconId CollapseAllIcon => IsAllCollapsed ? IconId.ChevronDoubleDown : IconId.ChevronDoubleUp;
+    public IconKey CollapseAllIcon => IsAllCollapsed ? Icons.ChevronDoubleDown : Icons.ChevronDoubleUp;
 
     // a null label leaves the button icon-only (P4 rules)
     public string? CollapseAllContent => ShowTableLabels ? CollapseAllLabel : null;

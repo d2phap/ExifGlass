@@ -23,6 +23,7 @@ using Avalonia.Interactivity;
 using ExifGlass.Core.Ai;
 using ExifGlass.Core.Localization;
 using ExifGlass.UI.Localization;
+using SusanooUI.Controls;
 using System.Globalization;
 using System.Windows.Input;
 
@@ -37,7 +38,7 @@ public sealed record AiParameterView(string Label, string Value);
 /// <summary>
 /// One model of the AI card: name, "LoRA, 7c6bad76eb54", the weight chip, the hash it copies.
 /// </summary>
-public sealed record AiModelView(string Name, string Meta, string? Weight, string? Hash, IconId Icon, bool IsAccent, bool IsFirst);
+public sealed record AiModelView(string Name, string Meta, string? Weight, string? Hash, IconKey Icon, bool IsAccent, bool IsFirst);
 
 
 /// <summary>
@@ -82,7 +83,7 @@ public sealed record AiIngredientView(string Title, string Detail);
 /// <summary>
 /// A provenance section of the AI card: Content Credentials, IPTC, the AIGC label, AI training; with the tag it came from.
 /// </summary>
-public sealed record AiSectionView(IReadOnlyList<AiKeyValue> Rows, string? SourceKey, IReadOnlyList<string> OtherSources)
+public sealed record AiSectionView(IReadOnlyList<KeyValueItem> Rows, string? SourceKey, IReadOnlyList<string> OtherSources)
 {
     #region Properties
 
@@ -141,8 +142,8 @@ public class AiCard : TemplatedControl
     public static readonly DirectProperty<AiCard, string?> KindTextProperty =
         AvaloniaProperty.RegisterDirect<AiCard, string?>(nameof(KindText), c => c.KindText);
 
-    public static readonly DirectProperty<AiCard, IconId> KindIconProperty =
-        AvaloniaProperty.RegisterDirect<AiCard, IconId>(nameof(KindIcon), c => c.KindIcon);
+    public static readonly DirectProperty<AiCard, IconKey> KindIconProperty =
+        AvaloniaProperty.RegisterDirect<AiCard, IconKey>(nameof(KindIcon), c => c.KindIcon);
 
     public static readonly DirectProperty<AiCard, BadgeKind> KindBadgeProperty =
         AvaloniaProperty.RegisterDirect<AiCard, BadgeKind>(nameof(KindBadge), c => c.KindBadge);
@@ -189,8 +190,8 @@ public class AiCard : TemplatedControl
     public static readonly DirectProperty<AiCard, IReadOnlyList<AiParameterView>> ParametersProperty =
         AvaloniaProperty.RegisterDirect<AiCard, IReadOnlyList<AiParameterView>>(nameof(Parameters), c => c.Parameters);
 
-    public static readonly DirectProperty<AiCard, IReadOnlyList<AiKeyValue>> MoreParametersProperty =
-        AvaloniaProperty.RegisterDirect<AiCard, IReadOnlyList<AiKeyValue>>(nameof(MoreParameters), c => c.MoreParameters);
+    public static readonly DirectProperty<AiCard, IReadOnlyList<KeyValueItem>> MoreParametersProperty =
+        AvaloniaProperty.RegisterDirect<AiCard, IReadOnlyList<KeyValueItem>>(nameof(MoreParameters), c => c.MoreParameters);
 
     public static readonly DirectProperty<AiCard, string?> ParameterCountProperty =
         AvaloniaProperty.RegisterDirect<AiCard, string?>(nameof(ParameterCount), c => c.ParameterCount);
@@ -225,12 +226,12 @@ public class AiCard : TemplatedControl
     public static readonly DirectProperty<AiCard, string> MainActionTextProperty =
         AvaloniaProperty.RegisterDirect<AiCard, string>(nameof(MainActionText), c => c.MainActionText);
 
-    public static readonly DirectProperty<AiCard, IconId> MainActionIconProperty =
-        AvaloniaProperty.RegisterDirect<AiCard, IconId>(nameof(MainActionIcon), c => c.MainActionIcon);
+    public static readonly DirectProperty<AiCard, IconKey> MainActionIconProperty =
+        AvaloniaProperty.RegisterDirect<AiCard, IconKey>(nameof(MainActionIcon), c => c.MainActionIcon);
 
     private string? _generator;
     private string? _kindText;
-    private IconId _kindIcon = IconId.Sparkle;
+    private IconKey _kindIcon = Icons.Sparkle;
     private BadgeKind _kindBadge = BadgeKind.Ai;
     private string? _sourceKey;
     private IReadOnlyList<string> _otherSources = [];
@@ -246,7 +247,7 @@ public class AiCard : TemplatedControl
     private string _charactersTitle = string.Empty;
     private IReadOnlyList<string> _styles = [];
     private IReadOnlyList<AiParameterView> _parameters = [];
-    private IReadOnlyList<AiKeyValue> _moreParameters = [];
+    private IReadOnlyList<KeyValueItem> _moreParameters = [];
     private string? _parameterCount;
     private IReadOnlyList<AiModelView> _models = [];
     private IReadOnlyList<AiModelView> _moreModels = [];
@@ -258,12 +259,12 @@ public class AiCard : TemplatedControl
     private AiSectionView? _aigc;
     private AiSectionView? _training;
     private string _mainActionText = Lang.Current[LangId.Ai_CopyParameters];
-    private IconId _mainActionIcon = IconId.Copy;
+    private IconKey _mainActionIcon = Icons.Copy;
     private IReadOnlyList<(string Title, IReadOnlyList<AiField> Fields)> _passFields = [];
     private Button? _more;
     private PromptText? _promptText;
     private PromptText? _negativeText;
-    private GlassDropDownButton? _menuButton;
+    private SDropDownButton? _menuButton;
 
     #endregion // Fields and constants
 
@@ -273,6 +274,7 @@ public class AiCard : TemplatedControl
     public AiCard()
     {
         AddHandler(Button.ClickEvent, Button_Click);
+        AddHandler(SCopyHost.CopyRequestedEvent, Copy_Requested);
         UpdatePseudoClasses();
         LangResources.Track(this, RefreshText);
     }
@@ -357,7 +359,7 @@ public class AiCard : TemplatedControl
         private set => SetAndRaise(KindTextProperty, ref _kindText, value);
     }
 
-    public IconId KindIcon
+    public IconKey KindIcon
     {
         get => _kindIcon;
         private set => SetAndRaise(KindIconProperty, ref _kindIcon, value);
@@ -477,7 +479,7 @@ public class AiCard : TemplatedControl
         private set => SetAndRaise(ParametersProperty, ref _parameters, value);
     }
 
-    public IReadOnlyList<AiKeyValue> MoreParameters
+    public IReadOnlyList<KeyValueItem> MoreParameters
     {
         get => _moreParameters;
         private set => SetAndRaise(MoreParametersProperty, ref _moreParameters, value);
@@ -555,7 +557,7 @@ public class AiCard : TemplatedControl
         private set => SetAndRaise(MainActionTextProperty, ref _mainActionText, value);
     }
 
-    public IconId MainActionIcon
+    public IconKey MainActionIcon
     {
         get => _mainActionIcon;
         private set => SetAndRaise(MainActionIconProperty, ref _mainActionIcon, value);
@@ -566,7 +568,7 @@ public class AiCard : TemplatedControl
 
     #region Public methods
 
-    public void Appear() => Card.PlayAppear(this);
+    public void Appear() => SCard.PlayAppear(this);
 
 
     /// <summary>
@@ -582,13 +584,13 @@ public class AiCard : TemplatedControl
     /// <summary>
     /// The kind chip's icon (AI addendum question 5): sparkle, edited, composite, question, character.
     /// </summary>
-    public static IconId KindIconOf(AiKind kind) => kind switch
+    public static IconKey KindIconOf(AiKind kind) => kind switch
     {
-        AiKind.EditedWithAi => IconId.AiEdited,
-        AiKind.Composite => IconId.AiComposite,
-        AiKind.UnknownAi => IconId.AiQuestion,
-        AiKind.CharacterCard => IconId.AiCharacter,
-        _ => IconId.Sparkle,
+        AiKind.EditedWithAi => AppIcons.AiEdited,
+        AiKind.Composite => AppIcons.AiComposite,
+        AiKind.UnknownAi => AppIcons.AiQuestion,
+        AiKind.CharacterCard => AppIcons.AiCharacter,
+        _ => Icons.Sparkle,
     };
 
 
@@ -635,7 +637,7 @@ public class AiCard : TemplatedControl
         _more = e.NameScope.Find<Button>("PART_More");
         _promptText = e.NameScope.Find<PromptText>("PART_Prompt");
         _negativeText = e.NameScope.Find<PromptText>("PART_Negative");
-        _menuButton = e.NameScope.Find<GlassDropDownButton>("PART_Menu");
+        _menuButton = e.NameScope.Find<SDropDownButton>("PART_Menu");
         if (_more is not null) _more.Click += More_Click;
         if (_promptText is not null) _promptText.PropertyChanged += Prompt_PropertyChanged;
         if (_negativeText is not null) _negativeText.PropertyChanged += Prompt_PropertyChanged;
@@ -700,7 +702,7 @@ public class AiCard : TemplatedControl
 
         var generation = primary is { IsGeneration: true };
         MainActionText = generation ? Lang.Current[LangId.Ai_CopyParameters] : Lang.Current[LangId.Ai_CopyJson];
-        MainActionIcon = generation ? IconId.Copy : IconId.Braces;
+        MainActionIcon = generation ? Icons.Copy : Icons.Braces;
 
         IsExpanded = false;
         AllParametersOpen = false;
@@ -763,12 +765,12 @@ public class AiCard : TemplatedControl
         Parameters = [.. fields.Take(SHOWN_PARAMETERS).Select(p => new AiParameterView(p.Label, p.Value))];
 
         // labelled prompts (ADetailer, Hires) have no section of their own: they join the rest
-        var more = fields.Skip(SHOWN_PARAMETERS).Select(p => new AiKeyValue(p.Label, p.Value, IsMono: IsMonoValue(p.Value))).ToList();
+        var more = fields.Skip(SHOWN_PARAMETERS).Select(p => new KeyValueItem(p.Label, p.Value, IsMono: IsMonoValue(p.Value))).ToList();
         if (index == 0 && Info?.Primary is { } primary)
         {
             foreach (var p in primary.Prompts.Where(p => p.Label.Length > 0 && !IsCharacter(p) && p.Label is not ("Prompt information" or "Expanded")))
             {
-                more.Add(new AiKeyValue((p.Role == AiPromptRole.Positive ? Lang.Current[LangId.Ai_Prompt] : Lang.Current[LangId.Ai_NegativePrompt]) + ": " + p.Label, p.Text));
+                more.Add(new KeyValueItem((p.Role == AiPromptRole.Positive ? Lang.Current[LangId.Ai_Prompt] : Lang.Current[LangId.Ai_NegativePrompt]) + ": " + p.Label, p.Text));
             }
         }
 
@@ -796,10 +798,10 @@ public class AiCard : TemplatedControl
         var meta = m.Hash is { } hash ? $"{type}, {hash}" : type;
         var icon = m.Kind switch
         {
-            AiModelKind.Lora => IconId.AiLora,
-            AiModelKind.Embedding => IconId.AiLabel,
-            AiModelKind.Upscaler => IconId.ArrowMaximizeVertical,
-            _ => IconId.AiModel,
+            AiModelKind.Lora => AppIcons.AiLora,
+            AiModelKind.Embedding => AppIcons.AiLabel,
+            AiModelKind.Upscaler => Icons.ArrowMaximizeVertical,
+            _ => AppIcons.AiModel,
         };
 
         return new AiModelView(m.Name, meta, m.Weight, m.Hash, icon, m.Kind is AiModelKind.Lora or AiModelKind.Embedding, first);
@@ -840,29 +842,29 @@ public class AiCard : TemplatedControl
 
         if (info.Sources.FirstOrDefault(s => s.Iptc is not null) is { Iptc: { } iptc } iptcSource)
         {
-            var rows = new List<AiKeyValue>();
-            if (iptc.DigitalSourceType is { } dst) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_SourceType], DigitalSourceTypes.Label(dst), DigitalSourceTypes.Term(dst)));
-            if (iptc.AiSystem is { } system) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_System], iptc.AiSystemVersion is null ? system : $"{system} {iptc.AiSystemVersion}"));
-            if (iptc.PromptWriter is { } writer) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_PromptWriter], writer));
-            if (iptc.Credit is { } credit) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_Credit], credit));
+            var rows = new List<KeyValueItem>();
+            if (iptc.DigitalSourceType is { } dst) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_SourceType], DigitalSourceTypes.Label(dst), DigitalSourceTypes.Term(dst)));
+            if (iptc.AiSystem is { } system) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_System], iptc.AiSystemVersion is null ? system : $"{system} {iptc.AiSystemVersion}"));
+            if (iptc.PromptWriter is { } writer) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_PromptWriter], writer));
+            if (iptc.Credit is { } credit) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_Credit], credit));
             if (rows.Count > 0) Iptc = Section(rows, iptcSource);
         }
 
         if (info.Sources.FirstOrDefault(s => s.Aigc is not null) is { Aigc: { } aigc } aigcSource)
         {
-            List<AiKeyValue> rows = [new(Lang.Current[LangId.Ai_AigcLabel], aigc.Meaning, UiText.AigcCode(aigc.Label))];
-            if (aigc.ContentProducer is { } producer) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_AigcProducer], producer, IsMono: true));
-            if (aigc.ProduceId is { } produceId) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_AigcProduceId], produceId, IsMono: true));
-            if (aigc.ContentPropagator is { } propagator) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_AigcPropagator], propagator, IsMono: true));
-            if (aigc.PropagateId is { } propagateId) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_AigcPropagateId], propagateId, IsMono: true));
+            List<KeyValueItem> rows = [new(Lang.Current[LangId.Ai_AigcLabel], aigc.Meaning, UiText.AigcCode(aigc.Label))];
+            if (aigc.ContentProducer is { } producer) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_AigcProducer], producer, IsMono: true));
+            if (aigc.ProduceId is { } produceId) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_AigcProduceId], produceId, IsMono: true));
+            if (aigc.ContentPropagator is { } propagator) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_AigcPropagator], propagator, IsMono: true));
+            if (aigc.PropagateId is { } propagateId) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_AigcPropagateId], propagateId, IsMono: true));
             Aigc = Section(rows, aigcSource);
         }
 
         if (info.Sources.FirstOrDefault(s => s.Training is not null) is { Training: { } training } trainingSource)
         {
-            var rows = new List<AiKeyValue>();
-            if (training.DataMining is { } mining) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_DataMining], mining));
-            if (training.LearningOptOutIn is { } optOut) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_LearningOptOut], optOut));
+            var rows = new List<KeyValueItem>();
+            if (training.DataMining is { } mining) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_DataMining], mining));
+            if (training.LearningOptOutIn is { } optOut) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_LearningOptOut], optOut));
             Training = Section(rows, trainingSource);
         }
     }
@@ -870,9 +872,9 @@ public class AiCard : TemplatedControl
 
     private static AiSectionView CredentialsView(C2paInfo c2pa, AiSourceInfo source)
     {
-        var rows = new List<AiKeyValue>();
+        var rows = new List<KeyValueItem>();
         var active = c2pa.Active ?? c2pa.Manifests.FirstOrDefault();
-        if (active?.ClaimGenerator is { } claim) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_ClaimedBy], active.ClaimGeneratorVersion is null ? claim : $"{claim} {active.ClaimGeneratorVersion}"));
+        if (active?.ClaimGenerator is { } claim) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_ClaimedBy], active.ClaimGeneratorVersion is null ? claim : $"{claim} {active.ClaimGeneratorVersion}"));
 
         var first = true;
         foreach (var a in active?.Actions ?? [])
@@ -880,13 +882,13 @@ public class AiCard : TemplatedControl
             var text = AiRows.ActionLabel(a.Action);
             if (a.Description is { Length: > 0 } description) text += ", " + description;
             if (a.SoftwareAgent is { } agent) text += " by " + agent;
-            rows.Add(new AiKeyValue(first ? Lang.Current[LangId.Ai_Actions] : string.Empty, text));
+            rows.Add(new KeyValueItem(first ? Lang.Current[LangId.Ai_Actions] : string.Empty, text));
             first = false;
         }
 
-        foreach (var a in active?.Actions.Where(a => a.DigitalSourceLabel is not null) ?? []) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_SourceType], a.DigitalSourceLabel!));
-        if (c2pa.Manifests.Count > 0) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_Manifests], UiText.ManifestCount(c2pa.Manifests.Count)));
-        if (c2pa.RemoteManifestUrl is { } url) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_RemoteManifest], url, IsMono: true));
+        foreach (var a in active?.Actions.Where(a => a.DigitalSourceLabel is not null) ?? []) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_SourceType], a.DigitalSourceLabel!));
+        if (c2pa.Manifests.Count > 0) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_Manifests], UiText.ManifestCount(c2pa.Manifests.Count)));
+        if (c2pa.RemoteManifestUrl is { } url) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_RemoteManifest], url, IsMono: true));
 
         return Section(rows, source);
     }
@@ -919,7 +921,7 @@ public class AiCard : TemplatedControl
     }
 
 
-    private static AiSectionView Section(IReadOnlyList<AiKeyValue> rows, AiSourceInfo source) =>
+    private static AiSectionView Section(IReadOnlyList<KeyValueItem> rows, AiSourceInfo source) =>
         new(rows, source.SourceKeys.FirstOrDefault(), source.SourceKeys.Count > 1 ? [.. source.SourceKeys.Skip(1)] : []);
 
 
@@ -959,25 +961,25 @@ public class AiCard : TemplatedControl
         flyout.Items.Clear();
         if (info is null) return;
 
-        flyout.Items.Add(new GlassMenuHeader { Text = Lang.Current[LangId.Ai_MenuHeader] });
-        if (info.Primary is { IsGeneration: true }) flyout.Items.Add(MenuItem(AiAction.CopyGenerationParameters, IconId.Copy, Lang.Current[LangId.Ai_CopyParameters], Lang.Current[LangId.Ai_CopyParametersDesc]));
-        flyout.Items.Add(MenuItem(AiAction.CopyJson, IconId.Braces, Lang.Current[LangId._CopyAsJson], Lang.Current[LangId.Ai_JsonDesc]));
+        flyout.Items.Add(new SMenuHeader { Text = Lang.Current[LangId.Ai_MenuHeader] });
+        if (info.Primary is { IsGeneration: true }) flyout.Items.Add(MenuItem(AiAction.CopyGenerationParameters, Icons.Copy, Lang.Current[LangId.Ai_CopyParameters], Lang.Current[LangId.Ai_CopyParametersDesc]));
+        flyout.Items.Add(MenuItem(AiAction.CopyJson, Icons.Braces, Lang.Current[LangId._CopyAsJson], Lang.Current[LangId.Ai_JsonDesc]));
         if (SavedWorkflow(info) is { } workflow)
         {
             var app = workflow.Format is AiWorkflowFormat.InvokeAiWorkflow or AiWorkflowFormat.InvokeAiGraph ? "InvokeAI" : "ComfyUI";
-            flyout.Items.Add(MenuItem(AiAction.CopyWorkflowJson, IconId.AiWorkflow, Lang.Current[LangId.Ai_CopyWorkflowJson], UiText.CopyWorkflowTip(AiRows.FormatSize(workflow.Size))));
-            flyout.Items.Add(MenuItem(AiAction.SaveWorkflow, IconId.Save, Lang.Current[LangId.Ai_SaveWorkflow], UiText.SaveWorkflowTip(app)));
+            flyout.Items.Add(MenuItem(AiAction.CopyWorkflowJson, AppIcons.AiWorkflow, Lang.Current[LangId.Ai_CopyWorkflowJson], UiText.CopyWorkflowTip(AiRows.FormatSize(workflow.Size))));
+            flyout.Items.Add(MenuItem(AiAction.SaveWorkflow, Icons.Save, Lang.Current[LangId.Ai_SaveWorkflow], UiText.SaveWorkflowTip(app)));
         }
 
         flyout.Items.Add(new Separator());
         var tags = SourceTags(info);
-        flyout.Items.Add(MenuItem(AiAction.ShowSourceTags, IconId.AiSource, Lang.Current[LangId.Ai_ShowSourceTags], UiText.SourceTagsDescription(tags.Select(AiRows.SourceLabel).ToList())));
+        flyout.Items.Add(MenuItem(AiAction.ShowSourceTags, AppIcons.AiSource, Lang.Current[LangId.Ai_ShowSourceTags], UiText.SourceTagsDescription(tags.Select(AiRows.SourceLabel).ToList())));
     }
 
 
-    private GlassMenuItem MenuItem(AiAction action, IconId glyph, string header, string description)
+    private SMenuItem MenuItem(AiAction action, IconKey glyph, string header, string description)
     {
-        var item = new GlassMenuItem { Glyph = glyph, Header = header, Description = description };
+        var item = new SMenuItem { Glyph = glyph, Header = header, Description = description };
         item.Click += (_, _) => Run(Request(action));
         return item;
     }
@@ -1036,6 +1038,14 @@ public class AiCard : TemplatedControl
     }
 
 
+    // the parameter tiles' and model rows' hover copies
+    private void Copy_Requested(object? sender, CopyRequestedEventArgs e)
+    {
+        Run(new AiActionRequest(AiAction.CopyText, e.Text, e.Label));
+        e.Handled = true;
+    }
+
+
     private void More_Click(object? sender, RoutedEventArgs e) => IsExpanded = !IsExpanded;
 
 
@@ -1063,7 +1073,7 @@ public sealed record AiFieldView(string Key, string Name, string Value, string? 
 
     public string Length => UiText.Characters(Value.Length);
 
-    public string ShownValue => ShownText.Well(Value);
+    public string ShownValue => UiText.Well(Value);
 
     #endregion // Properties
 }
@@ -1134,7 +1144,7 @@ public class AiFieldCard : TemplatedControl
 
     #region Public methods
 
-    public void Appear() => Card.PlayAppear(this);
+    public void Appear() => SCard.PlayAppear(this);
 
 
     /// <summary>
@@ -1208,8 +1218,8 @@ public class CharacterCard : TemplatedControl
     public static readonly StyledProperty<ICommand?> ActionCommandProperty =
         AvaloniaProperty.Register<CharacterCard, ICommand?>(nameof(ActionCommand));
 
-    public static readonly DirectProperty<CharacterCard, IReadOnlyList<AiKeyValue>> RowsProperty =
-        AvaloniaProperty.RegisterDirect<CharacterCard, IReadOnlyList<AiKeyValue>>(nameof(Rows), c => c.Rows);
+    public static readonly DirectProperty<CharacterCard, IReadOnlyList<KeyValueItem>> RowsProperty =
+        AvaloniaProperty.RegisterDirect<CharacterCard, IReadOnlyList<KeyValueItem>>(nameof(Rows), c => c.Rows);
 
     public static readonly DirectProperty<CharacterCard, string?> CharacterNameProperty =
         AvaloniaProperty.RegisterDirect<CharacterCard, string?>(nameof(CharacterName), c => c.CharacterName);
@@ -1229,7 +1239,7 @@ public class CharacterCard : TemplatedControl
     public static readonly DirectProperty<CharacterCard, IReadOnlyList<string>> OtherSourcesProperty =
         AvaloniaProperty.RegisterDirect<CharacterCard, IReadOnlyList<string>>(nameof(OtherSources), c => c.OtherSources);
 
-    private IReadOnlyList<AiKeyValue> _rows = [];
+    private IReadOnlyList<KeyValueItem> _rows = [];
     private string? _name;
     private string? _description;
     private string? _spec;
@@ -1271,7 +1281,7 @@ public class CharacterCard : TemplatedControl
     /// <summary>
     /// Gets Creator and Version.
     /// </summary>
-    public IReadOnlyList<AiKeyValue> Rows
+    public IReadOnlyList<KeyValueItem> Rows
     {
         get => _rows;
         private set => SetAndRaise(RowsProperty, ref _rows, value);
@@ -1321,7 +1331,7 @@ public class CharacterCard : TemplatedControl
 
     #region Public methods
 
-    public void Appear() => Card.PlayAppear(this);
+    public void Appear() => SCard.PlayAppear(this);
 
     #endregion // Public methods
 
@@ -1351,9 +1361,9 @@ public class CharacterCard : TemplatedControl
         SourceKey = source?.SourceKeys.FirstOrDefault();
         OtherSources = source is { SourceKeys.Count: > 1 } ? [.. source.SourceKeys.Skip(1)] : [];
 
-        var rows = new List<AiKeyValue>();
-        if (card?.Creator is { Length: > 0 } creator) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_Creator], creator));
-        if (card?.CharacterVersion is { Length: > 0 } version) rows.Add(new AiKeyValue(Lang.Current[LangId.Ai_Version], version));
+        var rows = new List<KeyValueItem>();
+        if (card?.Creator is { Length: > 0 } creator) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_Creator], creator));
+        if (card?.CharacterVersion is { Length: > 0 } version) rows.Add(new KeyValueItem(Lang.Current[LangId.Ai_Version], version));
         Rows = rows;
         PseudoClasses.Set(":rows", rows.Count > 0);
         PseudoClasses.Set(":tags", card?.Tags.Count > 0);

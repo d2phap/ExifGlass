@@ -30,12 +30,12 @@ using ExifGlass.Core.Localization;
 using ExifGlass.Core.Settings;
 using ExifGlass.Core.Update;
 using ExifGlass.Services;
-using ExifGlass.UI.Controls;
-using ExifGlass.UI.Tokens;
-using ExifGlass.UI.Windows;
 using ExifGlass.ViewModels;
 using ExifGlass.Windows;
 using Avalonia.Headless.XUnit;
+using SusanooUI.Controls;
+using SusanooUI.Tokens;
+using SusanooUI.Windows;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;
@@ -65,7 +65,7 @@ public class ChildWindowTests
         });
 
         var (window, vm) = OpenSettings(shell);
-        var field = Find<TokenField>(window);
+        var field = Find<STokenField>(window);
         Assert.False(vm.CheckForUpdates);
         Assert.Equal(["-fast", "-G", "-n"], field.Tokens);
 
@@ -117,7 +117,7 @@ public class ChildWindowTests
     {
         using var shell = TestShell.Open(1400);
         var (window, vm) = OpenSettings(shell);
-        var field = Find<TokenField>(window);
+        var field = Find<STokenField>(window);
 
         vm.AlwaysOnTop = true;
         vm.CheckForUpdates = false;
@@ -139,7 +139,7 @@ public class ChildWindowTests
     {
         using var shell = TestShell.Open(1400);
         var (window, vm) = OpenSettings(shell);
-        var field = Find<TokenField>(window);
+        var field = Find<STokenField>(window);
 
         field.Add("-o out.txt");
         shell.Settle();
@@ -147,14 +147,14 @@ public class ChildWindowTests
         Assert.False(vm.OkCommand.CanExecute(null));
         Assert.Equal(NoteKind.Danger, vm.ArgumentHintKind);
         Assert.Equal("-o: Writes or changes files", vm.ArgumentHint);
-        Assert.All(window.GetVisualDescendants().OfType<TokenChip>().Where(c => c.Text is "-o" or "out.txt"), c => Assert.NotNull(c.Error));
+        Assert.All(window.GetVisualDescendants().OfType<STokenChip>().Where(c => c.Text is "-o" or "out.txt"), c => Assert.NotNull(c.Error));
 
         field.RemoveLast();
         field.RemoveLast();
         Assert.True(vm.OkCommand.CanExecute(null));
 
         // an app-owned flag says what it does, as every chip
-        var g = window.GetVisualDescendants().OfType<TokenChip>().First(c => c.Text == "-G");
+        var g = window.GetVisualDescendants().OfType<STokenChip>().First(c => c.Text == "-G");
         Assert.True(g.IsLocked);
         Assert.Equal("Print the group name for each tag", ToolTip.GetTip(g));
         window.Close();
@@ -215,7 +215,7 @@ public class ChildWindowTests
         using var shell = TestShell.Open(width);
         var (window, _) = OpenSettings(shell);
 
-        Assert.DoesNotContain(window.GetVisualDescendants().OfType<GlassButton>(), b => Equals(b.Content, Lang.Current[LangId._About]));
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<SButton>(), b => Equals(b.Content, Lang.Current[LangId._About]));
         window.Close();
     }
 
@@ -228,7 +228,7 @@ public class ChildWindowTests
         {
             using var shell = TestShell.Open(1400);
             var (window, vm) = OpenSettings(shell);
-            var picker = Find<SwatchPicker>(window);
+            var picker = Find<SSwatchPicker>(window);
             Assert.Equal(AccentService.Presets.Count + 1, picker.ItemCount);
             Assert.Equal(0, picker.SelectedIndex);
 
@@ -250,7 +250,7 @@ public class ChildWindowTests
             Assert.Equal(Color.Parse("#15803D"), AccentColor(app));
 
             (window, vm) = OpenSettings(shell);
-            Assert.Equal(AccentService.IndexOf("Green"), Find<SwatchPicker>(window).SelectedIndex);
+            Assert.Equal(AccentService.IndexOf("Green"), Find<SSwatchPicker>(window).SelectedIndex);
             vm.ResetCommand.Execute(null);
             Assert.Equal(AppSettings.ACCENT_SYSTEM, vm.Accent);
             window.Close();
@@ -317,7 +317,7 @@ public class ChildWindowTests
         Assert.Equal(AboutWindow.FirstSize.Width, window.ClientSize.Width);
 
         var all = vm.Notices.Count;
-        Assert.Equal(15, AboutViewModel.AllNotices.Count);
+        Assert.Equal(16, AboutViewModel.AllNotices.Count);
         Assert.Equal("ExifTool", vm.Notices[2].Name);
         Assert.Equal(AboutViewModel.NOTICES_SHOWN, vm.ShownNotices.Count);
         Assert.Equal(Lang.Current[LangId._ShowAll], vm.NoticesToggleText);
@@ -325,7 +325,7 @@ public class ChildWindowTests
         vm.ToggleNoticesCommand.Execute(null);
         shell.Settle();
         Assert.Equal(all, vm.ShownNotices.Count);
-        Assert.Equal(all, window.GetVisualDescendants().OfType<Badge>().Count(b => b.Kind == BadgeKind.Licence));
+        Assert.Equal(all, window.GetVisualDescendants().OfType<SBadge>().Count(b => b.Kind == BadgeKind.Licence));
         Assert.Equal(Lang.Current[LangId._ShowFewer], vm.NoticesToggleText);
 
         // the hover reaches 12 past the text column on both sides, not cut at the list's edge (FewerPhotos)
@@ -435,8 +435,8 @@ public class ChildWindowTests
             shell.Settle();
             Assert.Equal(before, (Place(caption), Place(website)));
             Assert.Equal(caption.LineHeight, caption.Bounds.Height, 1);
-            Assert.True(view.FindControl<GlassButton>("DownloadButton")!.IsHitTestVisible);
-            Assert.False(view.FindControl<GlassButton>("CheckButton")!.IsHitTestVisible);
+            Assert.True(view.FindControl<SButton>("DownloadButton")!.IsHitTestVisible);
+            Assert.False(view.FindControl<SButton>("CheckButton")!.IsHitTestVisible);
             window.Close();
             await shell.Settings.FlushAsync();
         }

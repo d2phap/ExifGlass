@@ -1,13 +1,13 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:tok="using:ExifGlass.UI.Tokens"
+        xmlns:s="https://github.com/d2phap/susanoo-ui"
         xmlns:ui="using:ExifGlass.UI.Controls">
 
   <!--  the metadata table (DS 6.9, S2): a Styles file after Simple.v2, so the grid's theme builds on its template; DataGrid-owned properties are set in MetadataTable's code (IL2026 in a setter)  -->
   <Styles.Resources>
     <ResourceDictionary>
-      <!--  marks this file as ExifGlass's for the template audit  -->
-      <x:String x:Key="ExifGlassStyles">table</x:String>
+      <!--  marks this file as built on the design system, for the template audit  -->
+      <x:String x:Key="SusanooUI.Theme">table</x:String>
 
       <!--  the grid keeps Simple.v2's template: the column header sits outside the scroll viewer, so it stays put (sticky)  -->
       <ControlTheme x:Key="TableGridTheme" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
@@ -33,14 +33,14 @@
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="Transitions">
           <Transitions>
-            <BrushTransition Easing="{x:Static tok:MotionTokens.HoverEasing}" Property="Foreground" Duration="0:0:0.16" />
-            <ThicknessTransition Easing="{x:Static tok:MotionTokens.ColumnEasing}" Property="Padding" Duration="0:0:0.38" />
+            <BrushTransition Easing="{x:Static s:MotionTokens.HoverEasing}" Property="Foreground" Duration="0:0:0.16" />
+            <ThicknessTransition Easing="{x:Static s:MotionTokens.ColumnEasing}" Property="Padding" Duration="0:0:0.38" />
           </Transitions>
         </Setter>
         <Setter Property="Template">
           <ControlTemplate>
             <Panel Background="Transparent">
-              <ui:InteractionOverlay Name="PART_Overlay"
+              <s:SInteractionOverlay Name="PART_Overlay"
                                      HoverBrush="{DynamicResource EmphasisA05Brush}"
                                      PressBrush="{DynamicResource StatePressedWideBrush}"
                                      RestBrush="{DynamicResource EmphasisA00Brush}" />
@@ -53,18 +53,18 @@
                 <ContentPresenter Name="PART_ContentPresenter"
                                   VerticalAlignment="Center"
                                   Content="{TemplateBinding Content}" />
-                <ui:GlassIcon Name="PART_SortIcon"
-                              Width="12"
-                              Height="12"
-                              VerticalAlignment="Center"
-                              Icon="{x:Static ui:IconId.ArrowSort}"
-                              Opacity="0.35">
-                  <ui:GlassIcon.Transitions>
+                <s:SIcon Name="PART_SortIcon"
+                         Width="12"
+                         Height="12"
+                         VerticalAlignment="Center"
+                         Icon="{x:Static s:Icons.ArrowSort}"
+                         Opacity="0.35">
+                  <s:SIcon.Transitions>
                     <Transitions>
                       <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
                     </Transitions>
-                  </ui:GlassIcon.Transitions>
-                </ui:GlassIcon>
+                  </s:SIcon.Transitions>
+                </s:SIcon>
               </StackPanel>
             </Panel>
           </ControlTemplate>
@@ -79,22 +79,22 @@
         <Style Selector="^.asc, ^.desc">
           <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
         </Style>
-        <Style Selector="^.asc /template/ ui|GlassIcon#PART_SortIcon">
-          <Setter Property="Icon" Value="{x:Static ui:IconId.ArrowUp}" />
+        <Style Selector="^.asc /template/ s|SIcon#PART_SortIcon">
+          <Setter Property="Icon" Value="{x:Static s:Icons.ArrowUp}" />
           <Setter Property="Opacity" Value="1" />
         </Style>
-        <Style Selector="^.desc /template/ ui|GlassIcon#PART_SortIcon">
-          <Setter Property="Icon" Value="{x:Static ui:IconId.ArrowDown}" />
+        <Style Selector="^.desc /template/ s|SIcon#PART_SortIcon">
+          <Setter Property="Icon" Value="{x:Static s:Icons.ArrowDown}" />
           <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="^.actions">
           <Setter Property="IsHitTestVisible" Value="False" />
         </Style>
-        <Style Selector="^.actions /template/ ui|GlassIcon#PART_SortIcon">
+        <Style Selector="^.actions /template/ s|SIcon#PART_SortIcon">
           <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector="^:disabled">
-          <Setter Property="Opacity" Value="{x:Static tok:MotionTokens.DISABLED_OPACITY}" />
+          <Setter Property="Opacity" Value="{x:Static s:MotionTokens.DISABLED_OPACITY}" />
         </Style>
       </ControlTheme>
 
@@ -108,17 +108,17 @@
               <Border Name="PART_Selected" Background="{DynamicResource AccentA00Brush}" IsHitTestVisible="False">
                 <Border.Transitions>
                   <Transitions>
-                    <BrushTransition Easing="{x:Static tok:MotionTokens.SelectEasing}" Property="Background" Duration="0:0:0.16" />
+                    <BrushTransition Easing="{x:Static s:MotionTokens.SelectEasing}" Property="Background" Duration="0:0:0.16" />
                   </Transitions>
                 </Border.Transitions>
               </Border>
               <!--  a press shows the cell ring, not a fill; header rows toggle, so they keep a press fill  -->
-              <ui:InteractionOverlay Name="PART_Overlay"
+              <s:SInteractionOverlay Name="PART_Overlay"
                                      HoverBrush="{DynamicResource EmphasisA035Brush}"
                                      PressBrush="{DynamicResource EmphasisA035Brush}"
                                      RestBrush="{DynamicResource EmphasisA00Brush}" />
               <DataGridCellsPresenter Name="PART_CellsPresenter" />
-              <ui:SquircleBorder Name="PART_Bar"
+              <s:SSquircleBorder Name="PART_Bar"
                                  Width="3"
                                  Margin="14,8,0,8"
                                  HorizontalAlignment="Left"
@@ -128,13 +128,13 @@
                                  Opacity="0"
                                  RenderTransform="scaleY(0)"
                                  RenderTransformOrigin="50%,50%">
-                <ui:SquircleBorder.Transitions>
+                <s:SSquircleBorder.Transitions>
                   <Transitions>
                     <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
-                    <TransformOperationsTransition Easing="{x:Static tok:MotionTokens.RowBarEasing}" Property="RenderTransform" Duration="0:0:0.26" />
+                    <TransformOperationsTransition Easing="{x:Static s:MotionTokens.RowBarEasing}" Property="RenderTransform" Duration="0:0:0.26" />
                   </Transitions>
-                </ui:SquircleBorder.Transitions>
-              </ui:SquircleBorder>
+                </s:SSquircleBorder.Transitions>
+              </s:SSquircleBorder>
               <Border Name="PART_Separator"
                       Height="1"
                       VerticalAlignment="Bottom"
@@ -163,7 +163,7 @@
         <Style Selector="^.group /template/ Border#PART_Separator">
           <Setter Property="Background" Value="{DynamicResource EmphasisA07Brush}" />
         </Style>
-        <Style Selector="^.group /template/ ui|InteractionOverlay#PART_Overlay">
+        <Style Selector="^.group /template/ s|SInteractionOverlay#PART_Overlay">
           <Setter Property="HoverBrush" Value="{DynamicResource StateHoverBrush}" />
           <Setter Property="PressBrush" Value="{DynamicResource StatePressedWideBrush}" />
         </Style>
@@ -188,7 +188,7 @@
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="Transitions">
           <Transitions>
-            <ThicknessTransition Easing="{x:Static tok:MotionTokens.ColumnEasing}" Property="Padding" Duration="0:0:0.38" />
+            <ThicknessTransition Easing="{x:Static s:MotionTokens.ColumnEasing}" Property="Padding" Duration="0:0:0.38" />
           </Transitions>
         </Setter>
         <Style Selector="^.first">
@@ -212,7 +212,7 @@
         <Setter Property="Template">
           <ControlTemplate>
             <Panel Background="{TemplateBinding Background}">
-              <ui:InteractionOverlay Name="PART_Overlay"
+              <s:SInteractionOverlay Name="PART_Overlay"
                                      HoverBrush="{DynamicResource StateHoverBrush}"
                                      PressBrush="{DynamicResource StatePressedWideBrush}"
                                      RestBrush="{DynamicResource StateRestBrush}" />

@@ -20,6 +20,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using ExifGlass.Core.Localization;
+using SusanooUI;
 
 namespace ExifGlass.UI.Localization;
 
@@ -62,6 +63,7 @@ public static class LangResources
         }
 
         Fill();
+        SusanooStrings.Resolver = key => DesignKey(key) is { } id ? Lang.Current[id] : null;
         if (_listening) return;
 
         _listening = true;
@@ -105,6 +107,24 @@ public static class LangResources
 
     #region Private methods
 
+    // a key the library added after this table reads in the library's English
+    private static LangId? DesignKey(SusanooText key) => key switch
+    {
+        SusanooText.Cancel => LangId._Cancel,
+        SusanooText.Copy => LangId._Copy,
+        SusanooText.CopyValue => LangId._CopyValue,
+        SusanooText.Remove => LangId._Remove,
+        SusanooText.ClearSearch => LangId._ClearSearch,
+        SusanooText.On => LangId._On,
+        SusanooText.Off => LangId._Off,
+        SusanooText.ScrollUp => LangId._ScrollUp,
+        SusanooText.ScrollDown => LangId._ScrollDown,
+        SusanooText.ScrollLeft => LangId._ScrollLeft,
+        SusanooText.ScrollRight => LangId._ScrollRight,
+        _ => null,
+    };
+
+
     private static void Fill()
     {
         var lang = Lang.Current;
@@ -129,6 +149,7 @@ public static class LangResources
     {
         Version++;
         Fill();
+        SusanooStrings.Refresh();
     }
 
     #endregion // Event handlers

@@ -19,8 +19,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using ExifGlass.UI.Motion;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Motion;
+using SusanooUI.Tokens;
 using System.Diagnostics;
 
 namespace ExifGlass.UI.Controls;

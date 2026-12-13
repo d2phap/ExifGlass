@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--  ExifGlass's own ControlThemes and icons, beside the design system's Controls.axaml  -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://ExifGlass.UI/Icons/AppIcons.axaml" />
+    <ResourceInclude Source="avares://ExifGlass.UI/Themes/StoreBadge.axaml" />
+    <ResourceInclude Source="avares://ExifGlass.UI/Themes/Panels.axaml" />
+    <ResourceInclude Source="avares://ExifGlass.UI/Themes/AiCards.axaml" />
+    <ResourceInclude Source="avares://ExifGlass.UI/Themes/Editing.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+</ResourceDictionary>

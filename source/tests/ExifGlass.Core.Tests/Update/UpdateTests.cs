@@ -169,12 +169,12 @@ public class UpdateTests
     [Fact]
     public void ParsesTheCommandLine()
     {
-        var o = CommandLine.Parse(["exifglass:C%3A%2Fphotos%2Fa%20b.jpg", "-p:Theme=dark", "-p:=x", "-p:bad", "--theme", "Light", "--render", "software", "--fixtures", "f", "--gallery", "--selftest", "--other", "second.jpg"]);
+        var o = CommandLine.Parse(["exifglass:C%3A%2Fphotos%2Fa%20b.jpg", "-p:Theme=dark", "-p:=x", "-p:bad", "--theme", "Light", "--render", "software", "--fixtures", "f", "--selftest", "--other", "second.jpg"]);
 
         Assert.Equal(AppMode.Standalone, o.Mode);
         Assert.Equal("C:/photos/a b.jpg", o.File);
         Assert.Equal("dark", Assert.Single(o.Overrides).Value);
-        Assert.Equal(("light", "f", true, true, true), (o.Theme, o.FixturesDirectory, o.SoftwareRendering, o.Gallery, o.SelfTest));
+        Assert.Equal(("light", "f", true, true), (o.Theme, o.FixturesDirectory, o.SoftwareRendering, o.SelfTest));
     }
 
 

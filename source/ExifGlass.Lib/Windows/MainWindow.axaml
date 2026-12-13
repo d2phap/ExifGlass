@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ui="using:ExifGlass.UI.Controls"
+        xmlns:s="https://github.com/d2phap/susanoo-ui"
         xmlns:v="using:ExifGlass.Views"
         xmlns:vm="using:ExifGlass.ViewModels"
         x:Class="ExifGlass.Windows.MainWindow"
@@ -11,7 +11,7 @@
         DragDrop.AllowDrop="True"
         Topmost="{Binding IsPinned}">
 
-  <ui:DialogHost Name="Dialogs">
+  <s:SDialogHost Name="Dialogs">
     <Panel>
       <DockPanel>
         <v:AppToolbar Name="Toolbar" DockPanel.Dock="Top" />
@@ -21,32 +21,32 @@
               Margin="8,0,8,8"
               RowDefinitions="*,8,Auto">
           <!--  below the docking widths a panel pushes the table aside instead (owner at G4 review)  -->
-          <ui:PushHost Name="Pushes"
+          <s:SPushHost Name="Pushes"
                        IsLeftOpen="{Binding IsRailPushed, Mode=TwoWay}"
                        IsRightOpen="{Binding IsInspectorPushed, Mode=TwoWay}"
                        LeftTravel="{Binding RailPushTravel}"
                        RightTravel="{Binding InspectorPushTravel}">
-            <ui:PushHost.LeftPane>
+            <s:SPushHost.LeftPane>
               <!--  the rail's padding is its scroll content's, so the scroll bar meets the panel's edge (owner at the P6 review)  -->
-              <ui:SquircleBorder Name="RailPushFrame"
+              <s:SSquircleBorder Name="RailPushFrame"
                                  Width="{Binding RailPushWidth}"
                                  ClipToBounds="True"
                                  Background="{DynamicResource BgPanelBrush}"
                                  BorderBrush="{DynamicResource StrokeHairlineBrush}"
                                  BorderThickness="1"
                                  CornerRadius="{StaticResource RadiusPanel}" />
-            </ui:PushHost.LeftPane>
-            <ui:PushHost.RightPane>
-              <ui:SquircleBorder Name="InspectorPushFrame" Width="{Binding InspectorPushWidth}" />
-            </ui:PushHost.RightPane>
+            </s:SPushHost.LeftPane>
+            <s:SPushHost.RightPane>
+              <s:SSquircleBorder Name="InspectorPushFrame" Width="{Binding InspectorPushWidth}" />
+            </s:SPushHost.RightPane>
 
             <Grid ColumnDefinitions="Auto,*,Auto">
-              <ui:DockSlot Name="RailSlot"
+              <s:SDockSlot Name="RailSlot"
                            Anchor="Right"
                            IsOpen="{Binding IsRailDocked}"
                            OpenWidth="{Binding RailColumn}">
                 <Panel>
-                  <ui:SquircleBorder Name="RailDockFrame"
+                  <s:SSquircleBorder Name="RailDockFrame"
                                      Width="{Binding RailWidth}"
                                      HorizontalAlignment="Left"
                                      ClipToBounds="True"
@@ -56,45 +56,45 @@
                                      CornerRadius="{StaticResource RadiusPanel}">
                     <!--  P6 fills the rail  -->
                     <Panel Name="RailContent" />
-                  </ui:SquircleBorder>
-                  <ui:PanelSplitter Name="RailSplitter"
+                  </s:SSquircleBorder>
+                  <s:SPanelSplitter Name="RailSplitter"
                                     Width="{x:Static vm:ShellLayout.PANEL_GAP}"
                                     HorizontalAlignment="Right"
                                     PanelWidth="{Binding RailWidth}" />
                 </Panel>
-              </ui:DockSlot>
+              </s:SDockSlot>
 
               <v:TablePanel Name="Table" Grid.Column="1" />
 
-              <ui:DockSlot Name="InspectorSlot"
+              <s:SDockSlot Name="InspectorSlot"
                            Grid.Column="2"
                            Anchor="Left"
                            IsOpen="{Binding IsInspectorDocked}"
                            OpenWidth="{Binding InspectorColumn}">
                 <Panel>
-                  <ui:SquircleBorder Name="InspectorDockFrame"
+                  <s:SSquircleBorder Name="InspectorDockFrame"
                                      Width="{Binding InspectorWidth}"
                                      HorizontalAlignment="Right">
                     <!--  P6 fills the inspector  -->
                     <Panel Name="InspectorContent" />
-                  </ui:SquircleBorder>
-                  <ui:PanelSplitter Name="InspectorSplitter"
+                  </s:SSquircleBorder>
+                  <s:SPanelSplitter Name="InspectorSplitter"
                                     Width="{x:Static vm:ShellLayout.PANEL_GAP}"
                                     HorizontalAlignment="Left"
                                     GrowsLeft="True"
                                     PanelWidth="{Binding InspectorWidth}" />
                 </Panel>
-              </ui:DockSlot>
+              </s:SDockSlot>
             </Grid>
-          </ui:PushHost>
+          </s:SPushHost>
 
           <v:CommandBar Name="CommandBarView" Grid.Row="2" />
         </Grid>
       </DockPanel>
 
       <v:DropScrim Name="Scrim" />
-      <ui:ToastHost Name="Toasts" />
+      <s:SToastHost Name="Toasts" />
     </Panel>
-  </ui:DialogHost>
+  </s:SDialogHost>
 
 </Window>

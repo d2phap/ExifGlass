@@ -20,9 +20,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using ExifGlass.UI.Controls;
-using ExifGlass.UI.Motion;
-using ExifGlass.UI.Tokens;
 using ExifGlass.ViewModels;
+using SusanooUI.Controls;
+using SusanooUI.Motion;
+using SusanooUI.Tokens;
 using System.ComponentModel;
 
 namespace ExifGlass.Views;
@@ -55,7 +56,7 @@ public partial class TablePanel : UserControl
         Grid.CopyRequested += Grid_CopyRequested;
         Grid.AiActionRequested += Grid_AiActionRequested;
         Grid.PropertyChanged += Grid_PropertyChanged;
-        Chips.AddHandler(FilterChip.RemovedEvent, Chip_Removed);
+        Chips.AddHandler(SFilterChip.RemovedEvent, Chip_Removed);
         ToolbarGrid.LayoutUpdated += ToolbarGrid_LayoutUpdated;
 
         foreach (var button in new[] { EditButton, ColumnsButton, ExportButton })
@@ -192,7 +193,7 @@ public partial class TablePanel : UserControl
 
     private void Chip_Removed(object? sender, RoutedEventArgs e)
     {
-        if (e.Source is FilterChip { DataContext: FilterChipItem chip }) _viewModel?.RemoveChipCommand.Execute(chip);
+        if (e.Source is SFilterChip { DataContext: FilterChipItem chip }) _viewModel?.RemoveChipCommand.Execute(chip);
     }
 
     #endregion // Event handlers

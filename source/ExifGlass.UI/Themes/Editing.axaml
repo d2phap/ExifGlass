@@ -1,8 +1,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="https://github.com/d2phap/susanoo-ui"
                     xmlns:l="using:ExifGlass.UI.Localization"
-                    xmlns:eg="using:ExifGlass.UI"
-                    xmlns:tok="using:ExifGlass.UI.Tokens"
                     xmlns:ui="using:ExifGlass.UI.Controls">
 
   <!--  DS 6.13 / S5 pending bar as a card under the table (owner at G8): the selected tag card's accent border and ring, radius 18, min 50, padding 6 6 6 14, gap 10; Padding is its gap to the table  -->
@@ -10,7 +9,7 @@
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <ui:SquircleBorder Name="PART_Card"
+        <s:SSquircleBorder Name="PART_Card"
                            MinHeight="50"
                            Margin="{TemplateBinding Padding}"
                            Padding="14,6,6,6"
@@ -20,38 +19,38 @@
                            BoxShadow="{DynamicResource ShadowSelectedCard}"
                            CornerRadius="{StaticResource RadiusPanel}">
           <DockPanel>
-            <ui:GlassIcon Width="16"
-                          Height="16"
-                          Margin="0,0,10,0"
-                          VerticalAlignment="Center"
-                          DockPanel.Dock="Left"
-                          Foreground="{DynamicResource AccentTextBrush}"
-                          Icon="{x:Static ui:IconId.Edit}" />
+            <s:SIcon Width="16"
+                     Height="16"
+                     Margin="0,0,10,0"
+                     VerticalAlignment="Center"
+                     DockPanel.Dock="Left"
+                     Foreground="{DynamicResource AccentTextBrush}"
+                     Icon="{x:Static s:Icons.Edit}" />
             <StackPanel Margin="10,0,0,0"
                         VerticalAlignment="Center"
                         DockPanel.Dock="Right"
                         Orientation="Horizontal"
                         Spacing="6">
-              <ui:GlassButton Name="PART_Discard"
-                              Height="36"
-                              Padding="14,0"
-                              Classes="ghost"
-                              CornerRadius="{StaticResource RadiusControl36}"
-                              Command="{TemplateBinding DiscardCommand}"
-                              Content="{l:Lang _Discard}"
-                              ToolTip.Tip="{l:Lang Pending_DiscardTip}" />
-              <ui:GlassButton Name="PART_Save"
-                              Height="36"
-                              Padding="12,0,16,0"
-                              Classes="primary"
-                              CornerRadius="{StaticResource RadiusControl36}"
-                              AutomationProperties.Name="{l:Lang _Save}"
-                              Command="{TemplateBinding SaveCommand}">
+              <s:SButton Name="PART_Discard"
+                         Height="36"
+                         Padding="14,0"
+                         Classes="ghost"
+                         CornerRadius="{StaticResource RadiusControl36}"
+                         Command="{TemplateBinding DiscardCommand}"
+                         Content="{l:Lang _Discard}"
+                         ToolTip.Tip="{l:Lang Pending_DiscardTip}" />
+              <s:SButton Name="PART_Save"
+                         Height="36"
+                         Padding="12,0,16,0"
+                         Classes="primary"
+                         CornerRadius="{StaticResource RadiusControl36}"
+                         AutomationProperties.Name="{l:Lang _Save}"
+                         Command="{TemplateBinding SaveCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <ui:SpinningIcon Width="15"
+                  <s:SSpinningIcon Width="15"
                                    Height="15"
                                    VerticalAlignment="Center"
-                                   Icon="{x:Static ui:IconId.Save}"
+                                   Icon="{x:Static s:Icons.Save}"
                                    IsSpinning="{TemplateBinding IsSaving}" />
                   <Panel VerticalAlignment="Center">
                     <TextBlock Name="PART_SaveText" Text="{l:Lang _Save}" />
@@ -60,7 +59,7 @@
                                Text="{l:Lang Pending_Saving}" />
                   </Panel>
                 </StackPanel>
-              </ui:GlassButton>
+              </s:SButton>
             </StackPanel>
             <StackPanel VerticalAlignment="Center" Spacing="1">
               <TextBlock Name="PART_Title"
@@ -78,13 +77,13 @@
               <DockPanel Name="PART_Note"
                          Margin="0,2,0,0"
                          IsVisible="False">
-                <ui:GlassIcon Width="12"
-                              Height="12"
-                              Margin="0,1,5,0"
-                              VerticalAlignment="Top"
-                              DockPanel.Dock="Left"
-                              Foreground="{DynamicResource WarningIconBrush}"
-                              Icon="{x:Static ui:IconId.Warning}" />
+                <s:SIcon Width="12"
+                         Height="12"
+                         Margin="0,1,5,0"
+                         VerticalAlignment="Top"
+                         DockPanel.Dock="Left"
+                         Foreground="{DynamicResource WarningIconBrush}"
+                         Icon="{x:Static s:Icons.Warning}" />
                 <TextBlock FontSize="{StaticResource FontSizeOverline}"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            Text="{TemplateBinding Note}"
@@ -92,7 +91,7 @@
               </DockPanel>
             </StackPanel>
           </DockPanel>
-        </ui:SquircleBorder>
+        </s:SSquircleBorder>
       </ControlTemplate>
     </Setter>
 
@@ -112,23 +111,23 @@
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <ui:SquircleBorder Padding="14"
+        <s:SSquircleBorder Padding="14"
                            Background="{DynamicResource BgPanelBrush}"
                            BorderBrush="{DynamicResource AccentA35Brush}"
                            BorderThickness="1"
                            CornerRadius="{StaticResource RadiusPanel}">
           <StackPanel Spacing="10">
             <DockPanel Height="24">
-              <ui:GlassButton Name="PART_Close"
-                              Margin="2,-2,-8,-2"
-                              Classes="ghost small"
-                              Command="{TemplateBinding CancelCommand}"
-                              DockPanel.Dock="Right"
-                              Foreground="{DynamicResource TextSecondaryBrush}"
-                              Icon="{x:Static ui:IconId.Dismiss}"
-                              ToolTip.Tip="{l:Lang _Close}" />
+              <s:SButton Name="PART_Close"
+                         Margin="2,-2,-8,-2"
+                         Classes="ghost small"
+                         Command="{TemplateBinding CancelCommand}"
+                         DockPanel.Dock="Right"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         Icon="{x:Static s:Icons.Dismiss}"
+                         ToolTip.Tip="{l:Lang _Close}" />
               <TextBlock VerticalAlignment="Center"
-                         tok:Typography.Role="Overline"
+                         s:Typography.Role="Overline"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Edit_AddTagOverline}" />
             </DockPanel>
@@ -153,7 +152,7 @@
                      Placement="BottomEdgeAlignedLeft"
                      PlacementTarget="{Binding #PART_Name}">
                 <Panel Margin="40,18,40,58">
-                  <ui:SquircleBorder MinWidth="{Binding #PART_Name.Bounds.Width}"
+                  <s:SSquircleBorder MinWidth="{Binding #PART_Name.Bounds.Width}"
                                      Margin="0,2"
                                      Padding="6"
                                      Background="{DynamicResource BgElevatedBrush}"
@@ -161,8 +160,8 @@
                                      BorderThickness="1"
                                      BoxShadow="{StaticResource Elevation1}"
                                      CornerRadius="{StaticResource RadiusMenu}">
-                    <ListBox Name="PART_SuggestionList" MaxHeight="240" />
-                  </ui:SquircleBorder>
+                    <ListBox Name="PART_SuggestionList" MaxHeight="240" Theme="{StaticResource MenuListBox}" />
+                  </s:SSquircleBorder>
                 </Panel>
               </Popup>
             </Grid>
@@ -174,7 +173,7 @@
                      Text="{TemplateBinding Value, Mode=TwoWay}" />
 
             <TextBlock Name="PART_Hint"
-                       tok:Typography.Role="Caption"
+                       s:Typography.Role="Caption"
                        Foreground="{DynamicResource DangerTextBrush}"
                        IsVisible="False"
                        Text="{TemplateBinding Hint}"
@@ -183,21 +182,21 @@
             <StackPanel HorizontalAlignment="Right"
                         Orientation="Horizontal"
                         Spacing="6">
-              <ui:GlassButton Name="PART_Cancel"
-                              Classes="card"
-                              Command="{TemplateBinding CancelCommand}"
-                              Content="{l:Lang _Cancel}"
-                              ToolTip.Tip="{l:Lang _CancelTip}" />
-              <ui:GlassButton Name="PART_Add"
-                              Classes="card primary"
-                              Command="{TemplateBinding AddCommand}"
-                              Content="{l:Lang Edit_AddTag}"
-                              Icon="{x:Static ui:IconId.Add}"
-                              IconSize="14"
-                              ToolTip.Tip="{l:Lang Edit_AddTagTip}" />
+              <s:SButton Name="PART_Cancel"
+                         Classes="card"
+                         Command="{TemplateBinding CancelCommand}"
+                         Content="{l:Lang _Cancel}"
+                         ToolTip.Tip="{l:Lang _CancelTip}" />
+              <s:SButton Name="PART_Add"
+                         Classes="card primary"
+                         Command="{TemplateBinding AddCommand}"
+                         Content="{l:Lang Edit_AddTag}"
+                         Icon="{x:Static s:Icons.Add}"
+                         IconSize="14"
+                         ToolTip.Tip="{l:Lang Edit_AddTagTip}" />
             </StackPanel>
           </StackPanel>
-        </ui:SquircleBorder>
+        </s:SSquircleBorder>
       </ControlTemplate>
     </Setter>
 
@@ -218,47 +217,47 @@
     <Setter Property="Template">
       <ControlTemplate>
         <Panel Name="PART_Root" Background="Transparent" RenderTransformOrigin="50%,50%">
-          <ui:InteractionOverlay Name="PART_Overlay"
+          <s:SInteractionOverlay Name="PART_Overlay"
                                  CornerRadius="{TemplateBinding CornerRadius}"
                                  HoverBrush="{DynamicResource StateHoverBrush}"
                                  PressBrush="{DynamicResource StatePressedBrush}"
                                  PressScale="0.96"
                                  RestBrush="{DynamicResource StateRestBrush}" />
-          <ui:SquircleBorder Name="PART_FocusRing"
+          <s:SSquircleBorder Name="PART_FocusRing"
                              BorderBrush="{DynamicResource AccentBrush}"
                              BorderThickness="2"
                              CornerRadius="{TemplateBinding CornerRadius}"
                              IsHitTestVisible="False"
                              Opacity="0">
-            <ui:SquircleBorder.Transitions>
+            <s:SSquircleBorder.Transitions>
               <Transitions>
                 <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
               </Transitions>
-            </ui:SquircleBorder.Transitions>
-          </ui:SquircleBorder>
-          <ui:GlassIcon Name="PART_Chevron"
-                        Width="14"
-                        Height="14"
-                        Icon="{x:Static ui:IconId.ChevronDown}"
-                        RenderTransformOrigin="50%,50%">
-            <ui:GlassIcon.Transitions>
+            </s:SSquircleBorder.Transitions>
+          </s:SSquircleBorder>
+          <s:SIcon Name="PART_Chevron"
+                   Width="14"
+                   Height="14"
+                   Icon="{x:Static s:Icons.ChevronDown}"
+                   RenderTransformOrigin="50%,50%">
+            <s:SIcon.Transitions>
               <Transitions>
-                <TransformOperationsTransition Easing="{x:Static tok:MotionTokens.GroupChevronEasing}" Property="RenderTransform" Duration="0:0:0.3" />
+                <TransformOperationsTransition Easing="{x:Static s:MotionTokens.GroupChevronEasing}" Property="RenderTransform" Duration="0:0:0.3" />
               </Transitions>
-            </ui:GlassIcon.Transitions>
-          </ui:GlassIcon>
+            </s:SIcon.Transitions>
+          </s:SIcon>
         </Panel>
       </ControlTemplate>
     </Setter>
 
-    <Style Selector="^:checked /template/ ui|GlassIcon#PART_Chevron">
+    <Style Selector="^:checked /template/ s|SIcon#PART_Chevron">
       <Setter Property="RenderTransform" Value="rotate(180deg)" />
     </Style>
     <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="^:disabled">
-      <Setter Property="Opacity" Value="{x:Static tok:MotionTokens.DISABLED_OPACITY}" />
+      <Setter Property="Opacity" Value="{x:Static s:MotionTokens.DISABLED_OPACITY}" />
     </Style>
   </ControlTheme>
 
@@ -271,7 +270,7 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Template">
       <ControlTemplate>
-        <ui:SquircleBorder Padding="{TemplateBinding Padding}"
+        <s:SSquircleBorder Padding="{TemplateBinding Padding}"
                            Background="{TemplateBinding Background}"
                            BorderBrush="{TemplateBinding BorderBrush}"
                            BorderThickness="{TemplateBinding BorderThickness}"
@@ -281,7 +280,7 @@
                           FontSize="{StaticResource FontSizeMono}"
                           FontFeatures="+tnum"
                           TextWrapping="Wrap" />
-        </ui:SquircleBorder>
+        </s:SSquircleBorder>
       </ControlTemplate>
     </Setter>
   </ControlTheme>
@@ -291,25 +290,25 @@
   <ControlTheme x:Key="{x:Type ui:CommandPanel}" TargetType="ui:CommandPanel">
     <Setter Property="Template">
       <ControlTemplate>
-        <ui:SquircleBorder MinHeight="{StaticResource CommandBarHeight}"
+        <s:SSquircleBorder MinHeight="{StaticResource CommandBarHeight}"
                            Padding="5,3,3,3"
                            Background="{DynamicResource BgPanelBrush}"
                            BorderBrush="{DynamicResource StrokeHairlineBrush}"
                            BorderThickness="1"
                            CornerRadius="{StaticResource RadiusPanel}">
           <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-            <ui:SquircleBorder Width="28"
+            <s:SSquircleBorder Width="28"
                                Height="28"
                                Margin="0,2,10,0"
                                VerticalAlignment="Top"
                                Background="{DynamicResource BgTerminalTileBrush}"
                                CornerRadius="{StaticResource RadiusIconTile}">
-              <ui:GlassIcon Width="15"
-                            Height="15"
-                            Foreground="{DynamicResource FgTerminalTileBrush}"
-                            Icon="{x:Static ui:IconId.WindowConsole}" />
-            </ui:SquircleBorder>
-            <ui:Badge Name="PART_Write"
+              <s:SIcon Width="15"
+                       Height="15"
+                       Foreground="{DynamicResource FgTerminalTileBrush}"
+                       Icon="{x:Static s:Icons.WindowConsole}" />
+            </s:SSquircleBorder>
+            <s:SBadge Name="PART_Write"
                       Grid.Column="1"
                       Margin="0,6,10,0"
                       VerticalAlignment="Top"
@@ -326,7 +325,7 @@
                             HorizontalScrollBarVisibility="Disabled"
                             VerticalScrollBarVisibility="Disabled">
                 <SelectableTextBlock Name="PART_Text"
-                                     tok:Typography.Role="Mono"
+                                     s:Typography.Role="Mono"
                                      FocusAdorner="{x:Null}"
                                      ToolTip.Tip="{TemplateBinding CommandLine}" />
               </ScrollViewer>
@@ -335,25 +334,25 @@
             <Panel Name="PART_Buttons"
                    Grid.Column="3"
                    Margin="10,0,0,0">
-              <ui:GlassButton Name="PART_Copy"
-                              HorizontalAlignment="Right"
-                              VerticalAlignment="Bottom"
-                              Classes="ghost"
-                              AutomationProperties.Name="{l:Lang _CopyCommand}"
-                              Command="{TemplateBinding CopyCommand}"
-                              Foreground="{DynamicResource TextSecondaryBrush}"
-                              Icon="{x:Static ui:IconId.Copy}"
-                              IconSize="15"
-                              RenderTransform="translate(-34px, 0px)"
-                              ToolTip.Tip="{l:Lang _CopyCommand}">
-                <ui:GlassButton.Transitions>
+              <s:SButton Name="PART_Copy"
+                         HorizontalAlignment="Right"
+                         VerticalAlignment="Bottom"
+                         Classes="ghost"
+                         AutomationProperties.Name="{l:Lang _CopyCommand}"
+                         Command="{TemplateBinding CopyCommand}"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         Icon="{x:Static s:Icons.Copy}"
+                         IconSize="15"
+                         RenderTransform="translate(-34px, 0px)"
+                         ToolTip.Tip="{l:Lang _CopyCommand}">
+                <s:SButton.Transitions>
                   <Transitions>
-                    <BrushTransition Easing="{x:Static tok:MotionTokens.HoverEasing}" Property="Foreground" Duration="0:0:0.16" />
-                    <DoubleTransition Easing="{x:Static tok:MotionTokens.DisabledEasing}" Property="Opacity" Duration="0:0:0.16" />
-                    <TransformOperationsTransition Easing="{x:Static tok:MotionTokens.CommandBarEasing}" Property="RenderTransform" Duration="0:0:0.36" />
+                    <BrushTransition Easing="{x:Static s:MotionTokens.HoverEasing}" Property="Foreground" Duration="0:0:0.16" />
+                    <DoubleTransition Easing="{x:Static s:MotionTokens.DisabledEasing}" Property="Opacity" Duration="0:0:0.16" />
+                    <TransformOperationsTransition Easing="{x:Static s:MotionTokens.CommandBarEasing}" Property="RenderTransform" Duration="0:0:0.36" />
                   </Transitions>
-                </ui:GlassButton.Transitions>
-              </ui:GlassButton>
+                </s:SButton.Transitions>
+              </s:SButton>
               <ToggleButton Name="PART_Toggle"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Bottom"
@@ -363,17 +362,17 @@
                             ToolTip.Tip="{Binding ToggleTip, RelativeSource={RelativeSource TemplatedParent}}" />
             </Panel>
           </Grid>
-        </ui:SquircleBorder>
+        </s:SSquircleBorder>
       </ControlTemplate>
     </Setter>
 
-    <Style Selector="^:write /template/ ui|Badge#PART_Write">
+    <Style Selector="^:write /template/ s|SBadge#PART_Write">
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="^:expanded:scrolls /template/ ScrollViewer#PART_Scroller">
       <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
     </Style>
-    <Style Selector="^:expanded /template/ ui|GlassButton#PART_Copy">
+    <Style Selector="^:expanded /template/ s|SButton#PART_Copy">
       <Setter Property="RenderTransform" Value="translate(0px, -34px)" />
     </Style>
   </ControlTheme>

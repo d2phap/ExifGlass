@@ -31,9 +31,10 @@ using ExifGlass.Core.Localization;
 using ExifGlass.Core.Metadata;
 using ExifGlass.Core.Query;
 using ExifGlass.UI.Controls;
-using ExifGlass.UI.Gallery;
-using ExifGlass.UI.Tokens;
-using ExifGlass.UI.Windows;
+using ExifGlass.Gallery;
+using SusanooUI.Controls;
+using SusanooUI.Tokens;
+using SusanooUI.Windows;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;
@@ -167,8 +168,8 @@ public class TableTests
         var cellAt = cell.TranslatePoint(default, host.Window)!.Value;
         var ringAt = ring.TranslatePoint(default, host.Window)!.Value;
         Assert.True(ring.IsVisible);
-        Assert.NotNull(((SquircleBorder)ring).BorderBrush);
-        Assert.Equal(new Thickness(1.5), ((SquircleBorder)ring).BorderThickness);
+        Assert.NotNull(((SSquircleBorder)ring).BorderBrush);
+        Assert.Equal(new Thickness(1.5), ((SSquircleBorder)ring).BorderThickness);
         Assert.Equal(cellAt.X, ringAt.X, 1);
         Assert.Equal(cellAt.Y, ringAt.Y, 1);
         Assert.Equal(cell.Bounds.Width, ring.Bounds.Width, 1);
@@ -362,7 +363,7 @@ public class TableTests
         host.Table.IsLoading = true;
         host.Settle();
 
-        var bars = host.Window.GetVisualDescendants().OfType<Skeleton>().Where(s => s.IsEffectivelyVisible && s.Bounds.Width > 0).ToList();
+        var bars = host.Window.GetVisualDescendants().OfType<SSkeleton>().Where(s => s.IsEffectivelyVisible && s.Bounds.Width > 0).ToList();
         Assert.Equal(14 * 3, bars.Count);
         Assert.All(bars, b => Assert.True(b.IsPulsing));
 
@@ -373,7 +374,7 @@ public class TableTests
 
         host.Table.IsLoading = false;
         host.Settle();
-        Assert.DoesNotContain(host.Window.GetVisualDescendants().OfType<Skeleton>(), s => s.IsEffectivelyVisible);
+        Assert.DoesNotContain(host.Window.GetVisualDescendants().OfType<SSkeleton>(), s => s.IsEffectivelyVisible);
     }
 
 
@@ -488,7 +489,7 @@ public class TableTests
         foreach (var row in host.Table.RealizedRows())
         {
             var item = (TableItem)row.DataContext!;
-            var overlay = row.GetVisualDescendants().OfType<InteractionOverlay>().First();
+            var overlay = row.GetVisualDescendants().OfType<SInteractionOverlay>().First();
             var expected = item.Key == key ? overlay.HoverBrush : overlay.RestBrush;
             Assert.True(ReferenceEquals(expected, overlay.Background), $"{item.Key}: {overlay.Background}");
         }
@@ -514,7 +515,7 @@ internal sealed class TableHost : IDisposable
         panel[!Border.BackgroundProperty] = panel.GetResourceObservable(TokenKeys.BG_PANEL_BRUSH).ToBinding();
 
         Window = new Window { Width = width, Height = height, RequestedThemeVariant = theme, Content = panel };
-        AppWindow.Prepare(Window);
+        WindowChrome.Prepare(Window);
         Window.Show();
         Query(ViewQuery.Default);
     }
@@ -599,12 +600,12 @@ internal sealed class TableHost : IDisposable
 
     public (BadgeKind, string?)? BadgeOf(string key)
     {
-        var badge = ValueOf(key).Parent is ValueCell cell ? cell.GetVisualChildren().OfType<Badge>().FirstOrDefault(b => b.IsVisible) : null;
+        var badge = ValueOf(key).Parent is ValueCell cell ? cell.GetVisualChildren().OfType<SBadge>().FirstOrDefault(b => b.IsVisible) : null;
         return badge is null ? null : (badge.Kind, badge.Text);
     }
 
 
-    public HighlightTextBlock ValueOf(string key) => RowContent<ValueCell>(key, TableItem.COLUMN_VALUE).Text;
+    public SHighlightTextBlock ValueOf(string key) => RowContent<ValueCell>(key, TableItem.COLUMN_VALUE).Text;
 
     public IndexCell IndexOf(string key) => RowContent<IndexCell>(key, TableItem.COLUMN_INDEX);
 

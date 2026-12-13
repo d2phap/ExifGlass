@@ -1,4 +1,12 @@
 <Project>
+  <!-- Susanoo UI (D7): while SusanooUIPath is set, its package becomes the sibling checkout's project, unless SusanooUIUsePackage asks for the package -->
+  <ItemGroup Condition="'$(SusanooUIPath)' != '' And '$(SusanooUIUsePackage)' != 'true'">
+    <_SusanooUIPackage Include="@(PackageReference->WithMetadataValue('Identity', 'D2Phap.SusanooUI'))" />
+    <PackageReference Remove="D2Phap.SusanooUI" />
+    <ProjectReference Include="$(SusanooUIPath)\SusanooUI\SusanooUI.csproj" Condition="'@(_SusanooUIPackage)' != ''" />
+  </ItemGroup>
+
+
   <!-- Libraries and tests carry the plain version -->
   <PropertyGroup Condition="'$(ExifGlassPlatformId)' == ''">
     <Version>$(ExifGlassVersion)</Version>

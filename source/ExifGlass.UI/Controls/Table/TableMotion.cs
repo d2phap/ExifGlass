@@ -25,7 +25,7 @@ using Avalonia.Rendering.Composition;
 using Avalonia.Rendering.Composition.Animations;
 using Avalonia.Threading;
 using ExifGlass.Core.Query;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Tokens;
 using System.Diagnostics;
 
 namespace ExifGlass.UI.Controls;

@@ -24,7 +24,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using ExifGlass.Core.Settings;
 using ExifGlass.Services;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Tokens;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;

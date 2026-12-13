@@ -4,6 +4,7 @@ exiftool	ExifTool	Artistic-1.0-Perl or GPL-1.0+
 strawberry-perl	Strawberry Perl	Artistic-1.0-Perl or GPL-1.0+	windows
 perl	Perl	Artistic-1.0-Perl or GPL-1.0+	mas
 prodatagrid	ProDataGrid	MIT	
+susanoo-ui	Susanoo UI	Apache-2.0	
 skiasharp	SkiaSharp and Skia	MIT, BSD-3-Clause	
 harfbuzzsharp	HarfBuzzSharp	MIT, Old MIT	
 angle	ANGLE	BSD-3-Clause	windows

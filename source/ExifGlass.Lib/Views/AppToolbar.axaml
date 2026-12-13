@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:l="using:ExifGlass.UI.Localization"
              xmlns:app="using:ExifGlass"
-             xmlns:ui="using:ExifGlass.UI.Controls"
              xmlns:v="using:ExifGlass.Views"
              xmlns:vm="using:ExifGlass.ViewModels"
              x:Class="ExifGlass.Views.AppToolbar"
@@ -14,15 +14,15 @@
   <v:ToolbarRow Margin="8,0"
                 FillsGap="{Binding SearchFillsGap}"
                 Spacing="4">
-    <ui:GlassToggleButton Name="RailToggle"
-                          AutomationProperties.Name="{Binding RailTooltip}"
-                          CheckedIcon="{x:Static ui:IconId.PanelLeftFilled}"
-                          Command="{Binding ToggleRailCommand}"
-                          Icon="{x:Static ui:IconId.PanelLeft}"
-                          IsChecked="{Binding IsRailShown, Mode=OneWay}"
-                          ToolTip.Tip="{Binding RailTooltip}" />
+    <s:SToggleButton Name="RailToggle"
+                     AutomationProperties.Name="{Binding RailTooltip}"
+                     CheckedIcon="{x:Static s:Icons.PanelLeftFilled}"
+                     Command="{Binding ToggleRailCommand}"
+                     Icon="{x:Static s:Icons.PanelLeft}"
+                     IsChecked="{Binding IsRailShown, Mode=OneWay}"
+                     ToolTip.Tip="{Binding RailTooltip}" />
 
-    <ui:SearchBox Name="Search"
+    <s:SSearchBox Name="Search"
                   MinWidth="120"
                   MaxWidth="520"
                   VerticalAlignment="Center"
@@ -34,47 +34,47 @@
 
     <StackPanel Orientation="Horizontal"
                 Spacing="4">
-      <ui:GlassButton Name="OpenButton"
-                      Classes="ghost toolbar"
-                      AutomationProperties.Name="{l:Lang Toolbar_OpenFile}"
-                      Command="{Binding OpenCommand}"
-                      Content="{Binding OpenLabel}"
-                      Icon="{x:Static ui:IconId.FolderOpen}"
-                      ToolTip.Tip="{l:Lang Toolbar_OpenFileTip}" />
-      <ui:GlassToggleButton Name="PinToggle"
-                            AutomationProperties.Name="{Binding PinTooltip}"
-                            CheckedIcon="{x:Static ui:IconId.PinFilled}"
-                            Command="{Binding TogglePinCommand}"
-                            Icon="{x:Static ui:IconId.Pin}"
-                            IsChecked="{Binding IsPinned, Mode=OneWay}"
-                            ToolTip.Tip="{Binding PinTooltip}" />
-      <ui:GlassButton Name="ThemeButton"
-                      Classes="ghost toolbar"
-                      AutomationProperties.Name="{Binding ThemeTooltip}"
-                      Command="{Binding CycleThemeCommand}"
-                      Icon="{Binding ThemeIcon}"
-                      IsVisible="{Binding ShowSecondaryButtons}"
-                      ToolTip.Tip="{Binding ThemeTooltip}" />
-      <ui:GlassButton Name="SettingsButton"
-                      Classes="ghost toolbar"
-                      AutomationProperties.Name="{l:Lang _Settings}"
-                      Command="{Binding OpenSettingsCommand}"
-                      Icon="{x:Static ui:IconId.Settings}"
-                      ToolTip.Tip="{l:Lang Toolbar_SettingsTip}" />
-      <ui:GlassButton Name="AboutButton"
-                      Classes="ghost toolbar"
-                      AutomationProperties.Name="{l:Lang _About}"
-                      Command="{Binding OpenAboutCommand}"
-                      Icon="{x:Static ui:IconId.Info}"
-                      IsVisible="{Binding ShowSecondaryButtons}"
-                      ToolTip.Tip="{l:Lang Toolbar_AboutTip}" />
-      <ui:GlassToggleButton Name="InspectorToggle"
-                            AutomationProperties.Name="{Binding InspectorTooltip}"
-                            CheckedIcon="{x:Static ui:IconId.PanelRightFilled}"
-                            Command="{Binding ToggleInspectorCommand}"
-                            Icon="{x:Static ui:IconId.PanelRight}"
-                            IsChecked="{Binding IsInspectorShown, Mode=OneWay}"
-                            ToolTip.Tip="{Binding InspectorTooltip}" />
+      <s:SButton Name="OpenButton"
+                 Classes="ghost toolbar"
+                 AutomationProperties.Name="{l:Lang Toolbar_OpenFile}"
+                 Command="{Binding OpenCommand}"
+                 Content="{Binding OpenLabel}"
+                 Icon="{x:Static s:Icons.FolderOpen}"
+                 ToolTip.Tip="{l:Lang Toolbar_OpenFileTip}" />
+      <s:SToggleButton Name="PinToggle"
+                       AutomationProperties.Name="{Binding PinTooltip}"
+                       CheckedIcon="{x:Static s:Icons.PinFilled}"
+                       Command="{Binding TogglePinCommand}"
+                       Icon="{x:Static s:Icons.Pin}"
+                       IsChecked="{Binding IsPinned, Mode=OneWay}"
+                       ToolTip.Tip="{Binding PinTooltip}" />
+      <s:SButton Name="ThemeButton"
+                 Classes="ghost toolbar"
+                 AutomationProperties.Name="{Binding ThemeTooltip}"
+                 Command="{Binding CycleThemeCommand}"
+                 Icon="{Binding ThemeIcon}"
+                 IsVisible="{Binding ShowSecondaryButtons}"
+                 ToolTip.Tip="{Binding ThemeTooltip}" />
+      <s:SButton Name="SettingsButton"
+                 Classes="ghost toolbar"
+                 AutomationProperties.Name="{l:Lang _Settings}"
+                 Command="{Binding OpenSettingsCommand}"
+                 Icon="{x:Static s:Icons.Settings}"
+                 ToolTip.Tip="{l:Lang Toolbar_SettingsTip}" />
+      <s:SButton Name="AboutButton"
+                 Classes="ghost toolbar"
+                 AutomationProperties.Name="{l:Lang _About}"
+                 Command="{Binding OpenAboutCommand}"
+                 Icon="{x:Static s:Icons.Info}"
+                 IsVisible="{Binding ShowSecondaryButtons}"
+                 ToolTip.Tip="{l:Lang Toolbar_AboutTip}" />
+      <s:SToggleButton Name="InspectorToggle"
+                       AutomationProperties.Name="{Binding InspectorTooltip}"
+                       CheckedIcon="{x:Static s:Icons.PanelRightFilled}"
+                       Command="{Binding ToggleInspectorCommand}"
+                       Icon="{x:Static s:Icons.PanelRight}"
+                       IsChecked="{Binding IsInspectorShown, Mode=OneWay}"
+                       ToolTip.Tip="{Binding InspectorTooltip}" />
     </StackPanel>
 
 </v:ToolbarRow>

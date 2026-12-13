@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:l="using:ExifGlass.UI.Localization"
              xmlns:app="using:ExifGlass"
-             xmlns:tok="using:ExifGlass.UI.Tokens"
              xmlns:ui="using:ExifGlass.UI.Controls"
              xmlns:vm="using:ExifGlass.ViewModels"
              x:Class="ExifGlass.Views.AboutView"
@@ -20,7 +20,7 @@
       <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
     </Style>
     <!--  Check now and Download share one cell as wide as the wider, so neither changes the caption's width  -->
-    <Style Selector="ui|GlassButton.gone">
+    <Style Selector="s|SButton.gone">
       <Setter Property="Opacity" Value="0" />
       <Setter Property="IsHitTestVisible" Value="False" />
       <Setter Property="Focusable" Value="False" />
@@ -36,7 +36,7 @@
         <TextBlock Name="CopyrightText"
                    Margin="32,11,32,14"
                    HorizontalAlignment="Center"
-                   tok:Typography.Role="Body"
+                   s:Typography.Role="Body"
                    Foreground="{DynamicResource TextTertiaryBrush}"
                    Text="{Binding Copyright}"
                    TextTrimming="CharacterEllipsis" />
@@ -46,7 +46,7 @@
         <StackPanel Margin="32,4,32,8">
           <StackPanel Margin="0,0,0,22" HorizontalAlignment="Center">
             <!--  FewerPhotos's 128 icon draws its art in about 103; this logo fills its box  -->
-            <ui:ScaledImage Name="Logo"
+            <s:SScaledImage Name="Logo"
                             Width="104"
                             Height="104"
                             Margin="0,6,0,14"
@@ -61,20 +61,20 @@
             <TextBlock Name="VersionText"
                        Margin="0,10,0,0"
                        HorizontalAlignment="Center"
-                       tok:Typography.Role="MonoValue"
+                       s:Typography.Role="MonoValue"
                        Foreground="{DynamicResource TextTertiaryBrush}"
                        Text="{Binding VersionLine}" />
             <TextBlock Margin="0,6,0,0"
                        HorizontalAlignment="Center"
-                       tok:Typography.Role="Body"
+                       s:Typography.Role="Body"
                        Foreground="{DynamicResource TextSecondaryBrush}"
                        Text="{Binding Tagline}" />
-            <ui:GlassButton Name="CopyInfoButton"
-                            Margin="0,16,0,0"
-                            HorizontalAlignment="Center"
-                            Command="{Binding CopyInfoCommand}"
-                            Content="{l:Lang About_CopyVersionInfo}"
-                            Icon="{x:Static ui:IconId.Copy}" />
+            <s:SButton Name="CopyInfoButton"
+                       Margin="0,16,0,0"
+                       HorizontalAlignment="Center"
+                       Command="{Binding CopyInfoCommand}"
+                       Content="{l:Lang About_CopyVersionInfo}"
+                       Icon="{x:Static s:Icons.Copy}" />
           </StackPanel>
 
           <!--  Updates (D10): Check now, the check turning, or Download once a newer release is out  -->
@@ -87,37 +87,37 @@
               <Panel Margin="16,0,0,0"
                      VerticalAlignment="Center"
                      DockPanel.Dock="Right">
-                <ui:GlassButton Name="CheckButton"
-                                HorizontalAlignment="Right"
-                                Classes.gone="{Binding IsUpdateAvailable}"
-                                Command="{Binding CheckCommand}">
+                <s:SButton Name="CheckButton"
+                           HorizontalAlignment="Right"
+                           Classes.gone="{Binding IsUpdateAvailable}"
+                           Command="{Binding CheckCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
-                    <ui:SpinningIcon Width="16"
+                    <s:SSpinningIcon Width="16"
                                      Height="16"
                                      VerticalAlignment="Center"
-                                     Icon="{x:Static ui:IconId.ArrowSync}"
+                                     Icon="{x:Static s:Icons.ArrowSync}"
                                      IsSpinning="{Binding IsChecking}" />
                     <TextBlock VerticalAlignment="Center" Text="{l:Lang About_CheckNow}" />
                   </StackPanel>
-                </ui:GlassButton>
-                <ui:GlassButton Name="DownloadButton"
-                                HorizontalAlignment="Right"
-                                Classes="primary"
-                                Classes.gone="{Binding !IsUpdateAvailable}"
-                                Command="{Binding DownloadCommand}"
-                                Content="{l:Lang _Download}"
-                                Icon="{x:Static ui:IconId.Open}" />
+                </s:SButton>
+                <s:SButton Name="DownloadButton"
+                           HorizontalAlignment="Right"
+                           Classes="primary"
+                           Classes.gone="{Binding !IsUpdateAvailable}"
+                           Command="{Binding DownloadCommand}"
+                           Content="{l:Lang _Download}"
+                           Icon="{x:Static s:Icons.Open}" />
               </Panel>
               <StackPanel VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock tok:Typography.Role="BodyStrong" Text="{l:Lang About_Updates}" />
-                  <ui:Badge VerticalAlignment="Center"
+                  <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang About_Updates}" />
+                  <s:SBadge VerticalAlignment="Center"
                             IsVisible="{Binding IsUpdateAvailable}"
                             Kind="Edited"
                             Text="{l:Lang About_NewBadge}" />
                 </StackPanel>
                 <TextBlock Name="UpdateCaption"
-                           tok:Typography.Role="Body"
+                           s:Typography.Role="Body"
                            Classes="caption"
                            Classes.error="{Binding IsUpdateError}"
                            Text="{Binding UpdateText}" />
@@ -130,16 +130,16 @@
                   BorderBrush="{DynamicResource EmphasisA07Brush}"
                   BorderThickness="0,1,0,0">
             <DockPanel>
-              <ui:GlassButton Name="VisitButton"
-                              Margin="16,0,0,0"
-                              VerticalAlignment="Center"
-                              Command="{Binding OpenHomepageCommand}"
-                              Content="{l:Lang About_Visit}"
-                              DockPanel.Dock="Right"
-                              Icon="{x:Static ui:IconId.Open}" />
+              <s:SButton Name="VisitButton"
+                         Margin="16,0,0,0"
+                         VerticalAlignment="Center"
+                         Command="{Binding OpenHomepageCommand}"
+                         Content="{l:Lang About_Visit}"
+                         DockPanel.Dock="Right"
+                         Icon="{x:Static s:Icons.Open}" />
               <StackPanel VerticalAlignment="Center">
-                <TextBlock tok:Typography.Role="BodyStrong" Text="{l:Lang About_Website}" />
-                <TextBlock tok:Typography.Role="Body"
+                <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang About_Website}" />
+                <TextBlock s:Typography.Role="Body"
                            Classes="caption"
                            Text="{x:Static app:AppText.HOMEPAGE_TEXT}" />
               </StackPanel>
@@ -153,17 +153,17 @@
                   BorderThickness="0,1,0,0"
                   IsVisible="{Binding ShowsStore}">
             <DockPanel>
-              <ui:GlassButton Name="StoreButton"
-                              Margin="16,0,0,0"
-                              VerticalAlignment="Center"
-                              Classes="primary"
-                              Command="{Binding OpenStoreCommand}"
-                              Content="{l:Lang About_StoreGet}"
-                              DockPanel.Dock="Right"
-                              Icon="{x:Static ui:IconId.BrandMicrosoftStore}" />
+              <s:SButton Name="StoreButton"
+                         Margin="16,0,0,0"
+                         VerticalAlignment="Center"
+                         Classes="primary"
+                         Command="{Binding OpenStoreCommand}"
+                         Content="{l:Lang About_StoreGet}"
+                         DockPanel.Dock="Right"
+                         Icon="{x:Static ui:AppIcons.BrandMicrosoftStore}" />
               <StackPanel VerticalAlignment="Center">
-                <TextBlock tok:Typography.Role="BodyStrong" Text="{x:Static app:AppText.STORE_TITLE}" />
-                <TextBlock tok:Typography.Role="Body"
+                <TextBlock s:Typography.Role="BodyStrong" Text="{x:Static app:AppText.STORE_TITLE}" />
+                <TextBlock s:Typography.Role="Body"
                            Classes="caption"
                            Text="{l:Lang About_StoreSub}" />
               </StackPanel>
@@ -174,15 +174,15 @@
           <Border Height="1" Background="{DynamicResource EmphasisA07Brush}" />
 
           <DockPanel Margin="0,22,0,4">
-            <ui:GlassButton Name="NoticesToggle"
-                            Margin="0,0,-8,0"
-                            Classes="link"
-                            Command="{Binding ToggleNoticesCommand}"
-                            Content="{Binding NoticesToggleText}"
-                            DockPanel.Dock="Right"
-                            IsVisible="{Binding ShowsNoticesToggle}" />
+            <s:SButton Name="NoticesToggle"
+                       Margin="0,0,-8,0"
+                       Classes="link"
+                       Command="{Binding ToggleNoticesCommand}"
+                       Content="{Binding NoticesToggleText}"
+                       DockPanel.Dock="Right"
+                       IsVisible="{Binding ShowsNoticesToggle}" />
             <TextBlock VerticalAlignment="Center"
-                       tok:Typography.Role="Overline"
+                       s:Typography.Role="Overline"
                        Foreground="{DynamicResource TextTertiaryBrush}"
                        Text="{l:Lang About_Notices}" />
           </DockPanel>
@@ -199,13 +199,13 @@
                           CommandParameter="{Binding}"
                           Theme="{StaticResource ListRowButton}">
                     <DockPanel>
-                      <ui:Badge Margin="16,0,0,0"
+                      <s:SBadge Margin="16,0,0,0"
                                 VerticalAlignment="Center"
                                 DockPanel.Dock="Right"
                                 Kind="Licence"
                                 Text="{Binding Licence}" />
                       <TextBlock VerticalAlignment="Center"
-                                 tok:Typography.Role="BodyStrong"
+                                 s:Typography.Role="BodyStrong"
                                  Text="{Binding Name}"
                                  TextTrimming="CharacterEllipsis" />
                     </DockPanel>
@@ -229,15 +229,15 @@
       <StackPanel Margin="32,0"
                   DockPanel.Dock="Top"
                   Spacing="10">
-        <ui:GlassButton Name="NoticeBack"
-                        Margin="-10,-4,0,-4"
-                        HorizontalAlignment="Left"
-                        Classes="link"
-                        Command="{Binding CloseNoticeCommand}"
-                        Content="{l:Lang _Back}"
-                        Icon="{x:Static ui:IconId.ChevronLeft}"
-                        ToolTip.Tip="{l:Lang _BackTip}" />
-        <TextBlock tok:Typography.Role="Title" Text="{Binding OpenNotice.Name, FallbackValue=''}" />
+        <s:SButton Name="NoticeBack"
+                   Margin="-10,-4,0,-4"
+                   HorizontalAlignment="Left"
+                   Classes="link"
+                   Command="{Binding CloseNoticeCommand}"
+                   Content="{l:Lang _Back}"
+                   Icon="{x:Static s:Icons.ChevronLeft}"
+                   ToolTip.Tip="{l:Lang _BackTip}" />
+        <TextBlock s:Typography.Role="Title" Text="{Binding OpenNotice.Name, FallbackValue=''}" />
       </StackPanel>
       <ScrollViewer Name="NoticeScroller"
                     Margin="0,12,0,0"
@@ -253,7 +253,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">
               <TextBlock Margin="0,0,0,20"
-                         tok:Typography.Role="MonoValue"
+                         s:Typography.Role="MonoValue"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{Binding}"
                          TextWrapping="Wrap" />
@@ -263,7 +263,7 @@
       </ScrollViewer>
     </DockPanel>
 
-    <ui:ToastHost Name="Toasts" />
+    <s:SToastHost Name="Toasts" />
   </Panel>
 
 </UserControl>

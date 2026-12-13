@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="ExifGlass.UI.Tests" />
+    <InternalsVisibleTo Include="ExifGlass.Gallery" />
   </ItemGroup>
 
   <ItemGroup>
@@ -19,6 +20,7 @@
     <PackageReference Include="Avalonia.Skia" />
     <PackageReference Include="ProDataGrid" />
     <PackageReference Include="ProDataGrid.SourceGenerators" PrivateAssets="all" />
+    <PackageReference Include="D2Phap.SusanooUI" />
   </ItemGroup>
 
   <ItemGroup>

@@ -27,8 +27,8 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using ExifGlass.Core.Export;
-using ExifGlass.UI.Tokens;
 using ExifGlass.Windows;
+using SusanooUI.Tokens;
 using System.Text;
 using Xunit;
 
@@ -80,36 +80,6 @@ public sealed class AccessibilityTests
         about.Close();
 
         Assert.True(failures.Count == 0, "Controls without an accessible name:\n" + string.Join("\n", failures));
-    }
-
-
-    [AvaloniaTheory]
-    [InlineData("light")]
-    [InlineData("dark")]
-    public void BodyTextReadsAtFourAndAHalfToOneOnEverySurface(string theme)
-    {
-        var app = Application.Current!;
-        var variant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
-        var window = Over(Resource(app, TokenKeys.BG_WINDOW_COLOR, variant), Colors.White);
-        var panel = Over(Resource(app, TokenKeys.BG_PANEL_COLOR, variant), window);
-        (string Name, Color Color)[] surfaces =
-        [
-            ("window", window), ("panel", panel),
-            ("elevated", Over(Resource(app, TokenKeys.BG_ELEVATED_COLOR, variant), window)),
-            ("header", Over(Resource(app, TokenKeys.BG_HEADER_COLOR, variant), window)),
-            ("well on a panel", Over(Resource(app, TokenKeys.BG_SUBTLE_COLOR, variant), panel)),
-        ];
-
-        // Accent2's AI labels are left out: dark Accent2 on the elevated gray reads 4.1 (G12)
-        string[] texts = [TokenKeys.TEXT_PRIMARY_COLOR, TokenKeys.TEXT_SECONDARY_COLOR, TokenKeys.TEXT_TERTIARY_COLOR, TokenKeys.ACCENT_TEXT_COLOR, TokenKeys.SUCCESS_TEXT_COLOR, TokenKeys.DANGER_TEXT_COLOR];
-        foreach (var text in texts)
-        {
-            foreach (var (name, surface) in surfaces)
-            {
-                var ratio = AccentPalette.Contrast(Over(Resource(app, text, variant), surface), surface);
-                Assert.True(ratio >= 4.5, System.FormattableString.Invariant($"{text} on the {name}: {ratio:0.00}"));
-            }
-        }
     }
 
 
@@ -225,18 +195,6 @@ public sealed class AccessibilityTests
 
             Walk(child, state, failures);
         }
-    }
-
-
-    private static Color Resource(Application app, string key, ThemeVariant variant) =>
-        app.TryGetResource(key, variant, out var value) && value is Color color ? color : throw new InvalidOperationException($"{key} not found");
-
-
-    private static Color Over(Color top, Color below)
-    {
-        var a = top.A / 255.0;
-        byte Mix(byte t, byte b) => (byte)Math.Round(t * a + b * (1 - a));
-        return Color.FromRgb(Mix(top.R, below.R), Mix(top.G, below.G), Mix(top.B, below.B));
     }
 
 

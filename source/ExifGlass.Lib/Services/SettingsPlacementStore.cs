@@ -17,7 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 using ExifGlass.Core.Settings;
-using ExifGlass.UI.Windows;
+using SusanooUI.Windows;
+using SavedPlacement = ExifGlass.Core.Settings.WindowPlacementState;
+using WindowPlacementState = SusanooUI.Windows.WindowPlacementState;
 
 namespace ExifGlass.Services;
 
@@ -28,9 +30,38 @@ public sealed class SettingsPlacementStore(SettingsStore settings) : IWindowPlac
 {
     #region Public methods
 
-    public WindowPlacementState? Get(string key) => settings.Current.Windows.TryGetValue(key, out var placement) ? placement.Clone() : null;
+    public WindowPlacementState? Get(string key) => settings.Current.Windows.TryGetValue(key, out var p) ? new()
+    {
+        X = p.X,
+        Y = p.Y,
+        Width = p.Width,
+        Height = p.Height,
+        Maximized = p.Maximized,
+        ScreenX = p.ScreenX,
+        ScreenY = p.ScreenY,
+        ScreenWidth = p.ScreenWidth,
+        ScreenHeight = p.ScreenHeight,
+        Scaling = p.Scaling,
+        FrameWidth = p.FrameWidth,
+        FrameHeight = p.FrameHeight,
+    } : null;
 
-    public void Set(string key, WindowPlacementState placement) => settings.Update(s => s.Windows[key] = placement.Clone());
+
+    public void Set(string key, WindowPlacementState p) => settings.Update(s => s.Windows[key] = new SavedPlacement
+    {
+        X = p.X,
+        Y = p.Y,
+        Width = p.Width,
+        Height = p.Height,
+        Maximized = p.Maximized,
+        ScreenX = p.ScreenX,
+        ScreenY = p.ScreenY,
+        ScreenWidth = p.ScreenWidth,
+        ScreenHeight = p.ScreenHeight,
+        Scaling = p.Scaling,
+        FrameWidth = p.FrameWidth,
+        FrameHeight = p.FrameHeight,
+    });
 
     #endregion // Public methods
 }

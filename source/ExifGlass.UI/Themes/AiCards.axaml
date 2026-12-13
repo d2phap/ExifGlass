@@ -1,70 +1,18 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="https://github.com/d2phap/susanoo-ui"
                     xmlns:l="using:ExifGlass.UI.Localization"
                     xmlns:eg="using:ExifGlass.UI"
-                    xmlns:tok="using:ExifGlass.UI.Tokens"
                     xmlns:ui="using:ExifGlass.UI.Controls">
 
-  <!--  the AI surfaces of the inspector (AI addendum, D28): notes, the AI card, the selected AI field, the character card; values from the addendum's proto.css where DS leaves them open  -->
-
-  <!--  a note: icon 14 and Meta text; info Emphasis 3.5%, warning orange 10%, danger 8%, padding 8 10, radius 12  -->
-  <ControlTheme x:Key="{x:Type ui:InlineNote}" TargetType="ui:InlineNote">
-    <Setter Property="Template">
-      <ControlTemplate>
-        <ui:SquircleBorder Name="PART_Box" Background="Transparent" CornerRadius="{StaticResource RadiusWell}">
-          <Grid ColumnDefinitions="14,*" ColumnSpacing="8">
-            <ui:GlassIcon Name="PART_Icon"
-                          Width="14"
-                          Height="14"
-                          Margin="0,1,0,0"
-                          VerticalAlignment="Top"
-                          Foreground="{DynamicResource TextSecondaryBrush}"
-                          Icon="{TemplateBinding Icon}" />
-            <StackPanel Grid.Column="1" Spacing="6">
-              <TextBlock Name="PART_Text"
-                         tok:Typography.Role="Meta"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         Text="{TemplateBinding Text}"
-                         TextWrapping="Wrap" />
-              <ContentPresenter Name="PART_Actions" Content="{TemplateBinding Content}" IsVisible="False" />
-            </StackPanel>
-          </Grid>
-        </ui:SquircleBorder>
-      </ControlTemplate>
-    </Setter>
-
-    <Style Selector="^:actions /template/ ContentPresenter#PART_Actions">
-      <Setter Property="IsVisible" Value="True" />
-    </Style>
-    <Style Selector="^:info /template/ Border#PART_Box">
-      <Setter Property="Padding" Value="10,8" />
-      <Setter Property="Background" Value="{DynamicResource EmphasisA035Brush}" />
-    </Style>
-    <Style Selector="^:warning /template/ Border#PART_Box">
-      <Setter Property="Padding" Value="10,8" />
-      <Setter Property="Background" Value="{DynamicResource WarningA10Brush}" />
-    </Style>
-    <Style Selector="^:warning /template/ ui|GlassIcon#PART_Icon">
-      <Setter Property="Foreground" Value="{DynamicResource WarningIconBrush}" />
-    </Style>
-    <Style Selector="^:danger /template/ Border#PART_Box">
-      <Setter Property="Padding" Value="10,8" />
-      <Setter Property="Background" Value="{DynamicResource DangerA08Brush}" />
-    </Style>
-    <Style Selector="^:danger /template/ ui|GlassIcon#PART_Icon">
-      <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
-    </Style>
-    <Style Selector="^:warning /template/ TextBlock#PART_Text, ^:danger /template/ TextBlock#PART_Text">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    </Style>
-  </ControlTheme>
+  <!--  the AI surfaces of the inspector (AI addendum, D28): the AI card, the selected AI field, the character card; values from the addendum's proto.css where DS leaves them open  -->
 
   <!--  AI card (AI addendum section 2): Accent2 30% border, padding 12, sections 12 apart, each with a 24-high overline row  -->
   <ControlTheme x:Key="{x:Type ui:AiCard}" TargetType="ui:AiCard">
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <ui:SquircleBorder Padding="12"
+        <s:SSquircleBorder Padding="12"
                            Background="{DynamicResource BgPanelBrush}"
                            BorderBrush="{DynamicResource Accent2A30Brush}"
                            BorderThickness="1"
@@ -73,45 +21,45 @@
             <!--  the AI read is still running (state-ai-loading): a pulsing skeleton and what it waits for  -->
             <StackPanel Name="PART_Loading" IsVisible="False" Spacing="12">
               <DockPanel Height="24">
-                <ui:SquircleBorder Width="24"
+                <s:SSquircleBorder Width="24"
                                    Height="24"
                                    Margin="0,0,8,0"
                                    Background="{DynamicResource Accent2A12Brush}"
                                    CornerRadius="{StaticResource RadiusControl24}"
                                    DockPanel.Dock="Left">
-                  <ui:GlassIcon Width="14" Height="14" Foreground="{DynamicResource Accent2TextBrush}" Icon="{x:Static ui:IconId.Sparkle}" />
-                </ui:SquircleBorder>
-                <ui:Skeleton Width="96" Height="22" DockPanel.Dock="Right" IsPulsing="True" />
+                  <s:SIcon Width="14" Height="14" Foreground="{DynamicResource Accent2TextBrush}" Icon="{x:Static s:Icons.Sparkle}" />
+                </s:SSquircleBorder>
+                <s:SSkeleton Width="96" Height="22" DockPanel.Dock="Right" IsPulsing="True" />
                 <TextBlock VerticalAlignment="Center"
-                           tok:Typography.Role="Overline"
+                           s:Typography.Role="Overline"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            Text="{l:Lang _AiGenerationOverline}" />
               </DockPanel>
               <StackPanel Spacing="10">
-                <ui:Skeleton Width="256" HorizontalAlignment="Left" Index="0" IsPulsing="True" />
-                <ui:Skeleton Width="278" HorizontalAlignment="Left" Index="1" IsPulsing="True" />
-                <ui:Skeleton Width="232" HorizontalAlignment="Left" Index="2" IsPulsing="True" />
-                <ui:Skeleton Width="166" HorizontalAlignment="Left" Index="3" IsPulsing="True" />
+                <s:SSkeleton Width="256" HorizontalAlignment="Left" Index="0" IsPulsing="True" />
+                <s:SSkeleton Width="278" HorizontalAlignment="Left" Index="1" IsPulsing="True" />
+                <s:SSkeleton Width="232" HorizontalAlignment="Left" Index="2" IsPulsing="True" />
+                <s:SSkeleton Width="166" HorizontalAlignment="Left" Index="3" IsPulsing="True" />
               </StackPanel>
-              <ui:InlineNote Icon="{x:Static ui:IconId.ArrowSync}" Text="{l:Lang Ai_Loading}" />
+              <s:SInlineNote Icon="{x:Static s:Icons.ArrowSync}" Text="{l:Lang Ai_Loading}" />
             </StackPanel>
 
             <StackPanel Name="PART_Content" Spacing="12">
               <DockPanel Height="24">
-                <ui:SquircleBorder Name="PART_Tile"
+                <s:SSquircleBorder Name="PART_Tile"
                                    Width="24"
                                    Height="24"
                                    Margin="0,0,8,0"
                                    Background="{DynamicResource Accent2A12Brush}"
                                    CornerRadius="{StaticResource RadiusControl24}"
                                    DockPanel.Dock="Left">
-                  <ui:GlassIcon Name="PART_TileIcon"
-                                Width="14"
-                                Height="14"
-                                Foreground="{DynamicResource Accent2TextBrush}"
-                                Icon="{x:Static ui:IconId.Sparkle}" />
-                </ui:SquircleBorder>
-                <ui:Badge Name="PART_Generator"
+                  <s:SIcon Name="PART_TileIcon"
+                           Width="14"
+                           Height="14"
+                           Foreground="{DynamicResource Accent2TextBrush}"
+                           Icon="{x:Static s:Icons.Sparkle}" />
+                </s:SSquircleBorder>
+                <s:SBadge Name="PART_Generator"
                           MaxWidth="150"
                           Margin="8,0,0,0"
                           DockPanel.Dock="Right"
@@ -119,21 +67,21 @@
                           Text="{TemplateBinding Generator}"
                           ToolTip.Tip="{TemplateBinding Generator}" />
                 <TextBlock VerticalAlignment="Center"
-                           tok:Typography.Role="Overline"
+                           s:Typography.Role="Overline"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            Text="{l:Lang _AiGenerationOverline}" />
               </DockPanel>
 
               <!--  kind chip and the tag the card leads with  -->
               <DockPanel Margin="0,-4,0,0">
-                <ui:Badge DockPanel.Dock="Left"
+                <s:SBadge DockPanel.Dock="Left"
                           Icon="{TemplateBinding KindIcon}"
                           Kind="{TemplateBinding KindBadge}"
                           Text="{TemplateBinding KindText}" />
                 <TextBlock Margin="6,0,0,0"
                            VerticalAlignment="Center"
                            DockPanel.Dock="Left"
-                           tok:Typography.Role="Meta"
+                           s:Typography.Role="Meta"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            Text="{l:Lang Ai_From}" />
                 <ui:SourceLink Margin="2,0,0,0" OtherSources="{TemplateBinding OtherSources}" SourceKey="{TemplateBinding SourceKey}" />
@@ -143,12 +91,12 @@
               <ContentPresenter Content="{TemplateBinding ExifToolNote}" IsVisible="{TemplateBinding ExifToolNote, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <ContentPresenter.ContentTemplate>
                   <DataTemplate x:DataType="x:String">
-                    <ui:InlineNote Icon="{x:Static ui:IconId.AiWarning}" Kind="Warning" Text="{Binding}">
+                    <s:SInlineNote Icon="{x:Static ui:AppIcons.AiWarning}" Kind="Warning" Text="{Binding}">
                       <WrapPanel ItemSpacing="6" LineSpacing="4">
-                        <ui:GlassButton Classes="small" Content="{l:Lang Ai_UseBundledExifTool}" Tag="{x:Static ui:AiAction.UseBundledExifTool}" />
-                        <ui:GlassButton Classes="link" Content="{l:Lang _OpenSettings}" Tag="{x:Static ui:AiAction.OpenSettings}" />
+                        <s:SButton Classes="small" Content="{l:Lang Ai_UseBundledExifTool}" Tag="{x:Static ui:AiAction.UseBundledExifTool}" />
+                        <s:SButton Classes="link" Content="{l:Lang _OpenSettings}" Tag="{x:Static ui:AiAction.OpenSettings}" />
                       </WrapPanel>
-                    </ui:InlineNote>
+                    </s:SInlineNote>
                   </DataTemplate>
                 </ContentPresenter.ContentTemplate>
               </ContentPresenter>
@@ -156,12 +104,12 @@
               <ContentPresenter Content="{TemplateBinding Warning}" IsVisible="{TemplateBinding Warning, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <ContentPresenter.ContentTemplate>
                   <DataTemplate x:DataType="x:String">
-                    <ui:InlineNote Icon="{x:Static ui:IconId.AiWarning}" Kind="Warning" Text="{Binding}" />
+                    <s:SInlineNote Icon="{x:Static ui:AppIcons.AiWarning}" Kind="Warning" Text="{Binding}" />
                   </DataTemplate>
                 </ContentPresenter.ContentTemplate>
               </ContentPresenter>
 
-              <ui:InlineNote Name="PART_UnknownNote"
+              <s:SInlineNote Name="PART_UnknownNote"
                              IsVisible="False"
                              Kind="Info"
                              Text="{l:Lang Ai_UnknownNote}" />
@@ -174,22 +122,22 @@
                       <DockPanel Height="24">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
                           <ui:SourceLink SourceKey="{Binding SourceKey}" />
-                          <ui:GlassButton Classes="ghost tiny"
-                                          Foreground="{DynamicResource TextSecondaryBrush}"
-                                          Icon="{x:Static ui:IconId.Copy}"
-                                          Tag="{x:Static ui:AiAction.CopyText}"
-                                          ToolTip.Tip="{l:Lang Ai_CopyRaw}" />
+                          <s:SButton Classes="ghost tiny"
+                                     Foreground="{DynamicResource TextSecondaryBrush}"
+                                     Icon="{x:Static s:Icons.Copy}"
+                                     Tag="{x:Static ui:AiAction.CopyText}"
+                                     ToolTip.Tip="{l:Lang Ai_CopyRaw}" />
                         </StackPanel>
                         <TextBlock VerticalAlignment="Center"
-                                   tok:Typography.Role="Overline"
+                                   s:Typography.Role="Overline"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    Text="{l:Lang Ai_RawTextOverline}" />
                       </DockPanel>
-                      <ui:SquircleBorder Background="{DynamicResource EmphasisA05Brush}" ClipToBounds="True" CornerRadius="{StaticResource RadiusWell}">
+                      <s:SSquircleBorder Background="{DynamicResource EmphasisA05Brush}" ClipToBounds="True" CornerRadius="{StaticResource RadiusWell}">
                         <ScrollViewer MaxHeight="160" Margin="12,10" HorizontalScrollBarVisibility="Disabled">
-                          <SelectableTextBlock tok:Typography.Role="Mono" Text="{Binding Text}" TextWrapping="Wrap" />
+                          <SelectableTextBlock s:Typography.Role="Mono" Text="{Binding Text}" TextWrapping="Wrap" />
                         </ScrollViewer>
-                      </ui:SquircleBorder>
+                      </s:SSquircleBorder>
                     </StackPanel>
                   </DataTemplate>
                 </ContentPresenter.ContentTemplate>
@@ -198,17 +146,17 @@
               <!--  prompt: 4 lines with Show more, Copy on its overline  -->
               <StackPanel Name="PART_PromptSection" Spacing="4">
                 <DockPanel Height="24">
-                  <ui:GlassButton Margin="0,0,-6,0"
-                                  Classes="link"
-                                  AutomationProperties.Name="{l:Lang Ai_CopyPrompt}"
-                                  Content="{l:Lang _Copy}"
-                                  DockPanel.Dock="Right"
-                                  Icon="{x:Static ui:IconId.Copy}"
-                                  IconSize="13"
-                                  Tag="{x:Static ui:AiAction.CopyPrompt}"
-                                  ToolTip.Tip="{l:Lang Ai_CopyPrompt}" />
+                  <s:SButton Margin="0,0,-6,0"
+                             Classes="link"
+                             AutomationProperties.Name="{l:Lang Ai_CopyPrompt}"
+                             Content="{l:Lang _Copy}"
+                             DockPanel.Dock="Right"
+                             Icon="{x:Static s:Icons.Copy}"
+                             IconSize="13"
+                             Tag="{x:Static ui:AiAction.CopyPrompt}"
+                             ToolTip.Tip="{l:Lang Ai_CopyPrompt}" />
                   <TextBlock VerticalAlignment="Center"
-                             tok:Typography.Role="Overline"
+                             s:Typography.Role="Overline"
                              Foreground="{DynamicResource TextSecondaryBrush}"
                              Text="{TemplateBinding PromptTitle}" />
                 </DockPanel>
@@ -219,28 +167,28 @@
                                IsExpanded="{TemplateBinding IsExpanded}"
                                LineHeight="19"
                                Prompt="{TemplateBinding Prompt}" />
-                <ui:GlassButton Name="PART_More"
-                                Margin="-6,0,0,0"
-                                HorizontalAlignment="Left"
-                                Classes="link"
-                                Content="{l:Lang _ShowMore}"
-                                IsVisible="False" />
+                <s:SButton Name="PART_More"
+                           Margin="-6,0,0,0"
+                           HorizontalAlignment="Left"
+                           Classes="link"
+                           Content="{l:Lang _ShowMore}"
+                           IsVisible="False" />
               </StackPanel>
 
               <StackPanel Name="PART_NegativeSection" Spacing="4">
                 <DockPanel Height="24">
-                  <ui:GlassButton Name="PART_CopyNegative"
-                                  Margin="0,0,-6,0"
-                                  Classes="link"
-                                  AutomationProperties.Name="{l:Lang Ai_CopyNegative}"
-                                  Content="{l:Lang _Copy}"
-                                  DockPanel.Dock="Right"
-                                  Icon="{x:Static ui:IconId.Copy}"
-                                  IconSize="13"
-                                  Tag="{x:Static ui:AiAction.CopyNegativePrompt}"
-                                  ToolTip.Tip="{l:Lang Ai_CopyNegative}" />
+                  <s:SButton Name="PART_CopyNegative"
+                             Margin="0,0,-6,0"
+                             Classes="link"
+                             AutomationProperties.Name="{l:Lang Ai_CopyNegative}"
+                             Content="{l:Lang _Copy}"
+                             DockPanel.Dock="Right"
+                             Icon="{x:Static s:Icons.Copy}"
+                             IconSize="13"
+                             Tag="{x:Static ui:AiAction.CopyNegativePrompt}"
+                             ToolTip.Tip="{l:Lang Ai_CopyNegative}" />
                   <TextBlock VerticalAlignment="Center"
-                             tok:Typography.Role="Overline"
+                             s:Typography.Role="Overline"
                              Foreground="{DynamicResource TextSecondaryBrush}"
                              Text="{l:Lang Ai_NegativePromptOverline}" />
                 </DockPanel>
@@ -253,7 +201,7 @@
                                LineHeight="18"
                                Prompt="{TemplateBinding NegativePrompt}" />
                 <TextBlock Name="PART_NegativeNote"
-                           tok:Typography.Role="Caption"
+                           s:Typography.Role="Caption"
                            Foreground="{DynamicResource TextTertiaryBrush}"
                            IsVisible="False"
                            Text="{TemplateBinding NegativeNote}"
@@ -265,59 +213,59 @@
                 <DockPanel Height="24">
                   <TextBlock VerticalAlignment="Center"
                              DockPanel.Dock="Right"
-                             tok:Typography.Role="Meta"
+                             s:Typography.Role="Meta"
                              Foreground="{DynamicResource TextTertiaryBrush}"
                              Text="{l:Lang Ai_RegionalPrompts}" />
                   <TextBlock VerticalAlignment="Center"
-                             tok:Typography.Role="Overline"
+                             s:Typography.Role="Overline"
                              Foreground="{DynamicResource TextSecondaryBrush}"
                              Text="{TemplateBinding CharactersTitle}" />
                 </DockPanel>
-                <ui:SquircleBorder BorderBrush="{DynamicResource EmphasisA08Brush}" BorderThickness="1" CornerRadius="{StaticResource RadiusWell}">
+                <s:SSquircleBorder BorderBrush="{DynamicResource EmphasisA08Brush}" BorderThickness="1" CornerRadius="{StaticResource RadiusWell}">
                   <ItemsControl ItemsSource="{TemplateBinding Characters}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="ui:AiCharacterView">
                         <Border BorderBrush="{DynamicResource EmphasisA07Brush}" BorderThickness="{Binding Line}">
                           <Grid Margin="8,8,6,8" ColumnDefinitions="30,*,Auto" ColumnSpacing="10">
-                            <ui:SquircleBorder Width="30"
+                            <s:SSquircleBorder Width="30"
                                                Height="30"
                                                VerticalAlignment="Top"
                                                Background="{DynamicResource Accent2A10Brush}"
                                                CornerRadius="{StaticResource RadiusWell}">
                               <TextBlock HorizontalAlignment="Center"
                                          VerticalAlignment="Center"
-                                         tok:Typography.Role="MonoSmall"
+                                         s:Typography.Role="MonoSmall"
                                          FontWeight="SemiBold"
                                          Foreground="{DynamicResource Accent2TextBrush}"
                                          Text="{Binding Number}" />
-                            </ui:SquircleBorder>
+                            </s:SSquircleBorder>
                             <StackPanel Grid.Column="1" Spacing="2">
                               <ui:PromptText ClampLines="0" FontSize="12" LineHeight="17" Prompt="{Binding Caption}" />
-                              <TextBlock tok:Typography.Role="Badge"
+                              <TextBlock s:Typography.Role="Badge"
                                          FontWeight="Normal"
                                          Foreground="{DynamicResource TextSecondaryBrush}"
                                          Text="{Binding Centre}" />
                             </StackPanel>
-                            <ui:GlassButton Grid.Column="2"
-                                            VerticalAlignment="Top"
-                                            Classes="ghost tiny"
-                                            Foreground="{DynamicResource TextSecondaryBrush}"
-                                            Icon="{x:Static ui:IconId.Copy}"
-                                            Tag="{Binding Copy}"
-                                            ToolTip.Tip="{l:Lang Ai_CopyCharacter}" />
+                            <s:SButton Grid.Column="2"
+                                       VerticalAlignment="Top"
+                                       Classes="ghost tiny"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       Icon="{x:Static s:Icons.Copy}"
+                                       Tag="{Binding Copy}"
+                                       ToolTip.Tip="{l:Lang Ai_CopyCharacter}" />
                           </Grid>
                         </Border>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                </ui:SquircleBorder>
+                </s:SSquircleBorder>
               </StackPanel>
 
               <!--  Fooocus styles as neutral badges  -->
               <StackPanel Name="PART_StylesSection" IsVisible="False" Spacing="4">
                 <TextBlock Height="24"
                            Padding="0,5,0,0"
-                           tok:Typography.Role="Overline"
+                           s:Typography.Role="Overline"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            Text="{l:Lang Ai_StylesOverline}" />
                 <ItemsControl ItemsSource="{TemplateBinding StyleNames}">
@@ -328,7 +276,7 @@
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="x:String">
-                      <ui:Badge Height="20"
+                      <s:SBadge Height="20"
                                 FontSize="{StaticResource FontSizeBadge}"
                                 Kind="Neutral"
                                 Text="{Binding}" />
@@ -347,15 +295,15 @@
                         <DockPanel Height="24">
                           <TextBlock VerticalAlignment="Center"
                                      DockPanel.Dock="Right"
-                                     tok:Typography.Role="Meta"
+                                     s:Typography.Role="Meta"
                                      Foreground="{DynamicResource TextTertiaryBrush}"
                                      Text="{Binding Label}" />
                           <TextBlock VerticalAlignment="Center"
-                                     tok:Typography.Role="Overline"
+                                     s:Typography.Role="Overline"
                                      Foreground="{DynamicResource TextSecondaryBrush}"
                                      Text="{l:Lang Ai_ParametersOverline}" />
                         </DockPanel>
-                        <ui:SegmentedControl Height="28"
+                        <s:SSegmentedControl Height="28"
                                              Margin="0,0,0,4"
                                              HorizontalAlignment="Stretch"
                                              ItemsSource="{Binding Titles}"
@@ -365,11 +313,11 @@
                   </ContentPresenter.ContentTemplate>
                 </ContentPresenter>
                 <!--  1 px lines of Emphasis 8% between Bg.Panel tiles, radius 12; the tiles are clipped to the ring's inner edge (11, concentric)  -->
-                <ui:SquircleBorder Name="PART_Parameters"
+                <s:SSquircleBorder Name="PART_Parameters"
                                    BorderBrush="{DynamicResource EmphasisA08Brush}"
                                    BorderThickness="1"
                                    CornerRadius="{StaticResource RadiusWell}">
-                  <ui:SquircleBorder Background="{DynamicResource EmphasisA08Brush}" ClipToBounds="True" CornerRadius="11">
+                  <s:SSquircleBorder Background="{DynamicResource EmphasisA08Brush}" ClipToBounds="True" CornerRadius="11">
                     <ItemsControl ItemsSource="{TemplateBinding Parameters}">
                       <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -382,11 +330,11 @@
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                  </ui:SquircleBorder>
-                </ui:SquircleBorder>
+                  </s:SSquircleBorder>
+                </s:SSquircleBorder>
                 <!--  the count sits over the button's right end: a button's content is a stack and can't stretch  -->
                 <Panel Name="PART_AllParameters" Margin="0,0,0,-4" IsVisible="False">
-                  <ui:DisclosureButton Height="32"
+                  <s:SDisclosureButton Height="32"
                                        Padding="10,0"
                                        HorizontalAlignment="Stretch"
                                        HorizontalContentAlignment="Left"
@@ -396,26 +344,26 @@
                                        FontSize="{StaticResource FontSizeCaption}"
                                        FontWeight="Normal"
                                        IsExpanded="{TemplateBinding AllParametersOpen, Mode=TwoWay}" />
-                  <ui:Badge Margin="0,0,10,0"
+                  <s:SBadge Margin="0,0,10,0"
                             HorizontalAlignment="Right"
                             IsHitTestVisible="False"
                             Kind="Count"
                             Text="{TemplateBinding ParameterCount}" />
                 </Panel>
-                <ui:ExpandPanel IsExpanded="{TemplateBinding AllParametersOpen}">
-                  <ui:KeyValueList Margin="2,4,2,2" Items="{TemplateBinding MoreParameters}" />
-                </ui:ExpandPanel>
+                <s:SExpandPanel IsExpanded="{TemplateBinding AllParametersOpen}">
+                  <s:SKeyValueList Margin="2,4,2,2" Items="{TemplateBinding MoreParameters}" />
+                </s:SExpandPanel>
               </StackPanel>
 
               <!--  models: three, then "n more"  -->
               <StackPanel Name="PART_ModelsSection" IsVisible="False" Spacing="4">
                 <TextBlock Height="24"
                            Padding="0,5,0,0"
-                           tok:Typography.Role="Overline"
+                           s:Typography.Role="Overline"
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            Text="{TemplateBinding ModelsTitle}" />
-                <ui:SquircleBorder BorderBrush="{DynamicResource EmphasisA08Brush}" BorderThickness="1" CornerRadius="{StaticResource RadiusWell}">
-                  <ui:SquircleBorder ClipToBounds="True" CornerRadius="11">
+                <s:SSquircleBorder BorderBrush="{DynamicResource EmphasisA08Brush}" BorderThickness="1" CornerRadius="{StaticResource RadiusWell}">
+                  <s:SSquircleBorder ClipToBounds="True" CornerRadius="11">
                     <StackPanel>
                       <ItemsControl ItemsSource="{TemplateBinding Models}">
                         <ItemsControl.ItemTemplate>
@@ -424,7 +372,7 @@
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
-                      <ui:ExpandPanel IsExpanded="{TemplateBinding AllModelsOpen}">
+                      <s:SExpandPanel IsExpanded="{TemplateBinding AllModelsOpen}">
                         <ItemsControl ItemsSource="{TemplateBinding MoreModels}">
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="ui:AiModelView">
@@ -432,12 +380,12 @@
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                      </ui:ExpandPanel>
+                      </s:SExpandPanel>
                       <Border Name="PART_MoreModels"
                               BorderBrush="{DynamicResource EmphasisA07Brush}"
                               BorderThickness="0,1,0,0"
                               IsVisible="False">
-                        <ui:DisclosureButton Height="36"
+                        <s:SDisclosureButton Height="36"
                                              Padding="12,0"
                                              HorizontalAlignment="Stretch"
                                              HorizontalContentAlignment="Left"
@@ -450,8 +398,8 @@
                                              IsExpanded="{TemplateBinding AllModelsOpen, Mode=TwoWay}" />
                       </Border>
                     </StackPanel>
-                  </ui:SquircleBorder>
-                </ui:SquircleBorder>
+                  </s:SSquircleBorder>
+                </s:SSquircleBorder>
               </StackPanel>
 
               <!--  the workflow summary (D25): counts, size and formats; Save workflow... and Copy JSON  -->
@@ -462,55 +410,55 @@
                       <DockPanel Height="24">
                         <ui:SourceLink DockPanel.Dock="Right" SourceKey="{Binding SourceKey}" />
                         <TextBlock VerticalAlignment="Center"
-                                   tok:Typography.Role="Overline"
+                                   s:Typography.Role="Overline"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    Text="{l:Lang Ai_WorkflowOverline}" />
                       </DockPanel>
-                      <ui:SquircleBorder Padding="10" Background="{DynamicResource EmphasisA035Brush}" CornerRadius="{StaticResource RadiusWell}">
+                      <s:SSquircleBorder Padding="10" Background="{DynamicResource EmphasisA035Brush}" CornerRadius="{StaticResource RadiusWell}">
                         <StackPanel Spacing="8">
                           <StackPanel Orientation="Horizontal" Spacing="10">
                             <StackPanel>
-                              <TextBlock tok:Typography.Role="Subtitle" FontFeatures="+tnum" Text="{Binding Nodes}" />
-                              <TextBlock tok:Typography.Role="Badge" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding NodesLabel}" />
+                              <TextBlock s:Typography.Role="Subtitle" FontFeatures="+tnum" Text="{Binding Nodes}" />
+                              <TextBlock s:Typography.Role="Badge" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding NodesLabel}" />
                             </StackPanel>
                             <Border Width="1" Background="{DynamicResource EmphasisA08Brush}" />
                             <StackPanel>
-                              <TextBlock tok:Typography.Role="Subtitle" FontFeatures="+tnum" Text="{Binding Samplers}" />
-                              <TextBlock tok:Typography.Role="Badge" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding SamplersLabel}" />
+                              <TextBlock s:Typography.Role="Subtitle" FontFeatures="+tnum" Text="{Binding Samplers}" />
+                              <TextBlock s:Typography.Role="Badge" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding SamplersLabel}" />
                             </StackPanel>
                             <Border Width="1" Background="{DynamicResource EmphasisA08Brush}" />
                             <StackPanel>
-                              <TextBlock tok:Typography.Role="Subtitle" FontFeatures="+tnum" Text="{Binding Models}" />
-                              <TextBlock tok:Typography.Role="Badge" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding ModelsLabel}" />
+                              <TextBlock s:Typography.Role="Subtitle" FontFeatures="+tnum" Text="{Binding Models}" />
+                              <TextBlock s:Typography.Role="Badge" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding ModelsLabel}" />
                             </StackPanel>
                             <Border Width="1" Background="{DynamicResource EmphasisA08Brush}" />
                             <StackPanel>
-                              <TextBlock tok:Typography.Role="Subtitle" FontFeatures="+tnum" Text="{Binding Size}" />
-                              <TextBlock tok:Typography.Role="Badge" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Text="{l:Lang _Json}" />
+                              <TextBlock s:Typography.Role="Subtitle" FontFeatures="+tnum" Text="{Binding Size}" />
+                              <TextBlock s:Typography.Role="Badge" FontWeight="Normal" Foreground="{DynamicResource TextSecondaryBrush}" Text="{l:Lang _Json}" />
                             </StackPanel>
                           </StackPanel>
-                          <TextBlock tok:Typography.Role="Meta"
+                          <TextBlock s:Typography.Role="Meta"
                                      Foreground="{DynamicResource TextSecondaryBrush}"
                                      Text="{Binding Summary}"
                                      TextWrapping="Wrap" />
                           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                            <ui:GlassButton HorizontalAlignment="Stretch"
-                                            Classes="card"
-                                            Content="{l:Lang Ai_SaveWorkflow}"
-                                            Icon="{x:Static ui:IconId.Save}"
-                                            IconSize="15"
-                                            Tag="{x:Static ui:AiAction.SaveWorkflow}"
-                                            ToolTip.Tip="{Binding SaveTip}" />
-                            <ui:GlassButton Grid.Column="1"
-                                            Classes="card"
-                                            Content="{l:Lang _CopyJson}"
-                                            Icon="{x:Static ui:IconId.Copy}"
-                                            IconSize="15"
-                                            Tag="{x:Static ui:AiAction.CopyWorkflowJson}"
-                                            ToolTip.Tip="{Binding CopyTip}" />
+                            <s:SButton HorizontalAlignment="Stretch"
+                                       Classes="card"
+                                       Content="{l:Lang Ai_SaveWorkflow}"
+                                       Icon="{x:Static s:Icons.Save}"
+                                       IconSize="15"
+                                       Tag="{x:Static ui:AiAction.SaveWorkflow}"
+                                       ToolTip.Tip="{Binding SaveTip}" />
+                            <s:SButton Grid.Column="1"
+                                       Classes="card"
+                                       Content="{l:Lang _CopyJson}"
+                                       Icon="{x:Static s:Icons.Copy}"
+                                       IconSize="15"
+                                       Tag="{x:Static ui:AiAction.CopyWorkflowJson}"
+                                       ToolTip.Tip="{Binding CopyTip}" />
                           </Grid>
                         </StackPanel>
-                      </ui:SquircleBorder>
+                      </s:SSquircleBorder>
                     </StackPanel>
                   </DataTemplate>
                 </ContentPresenter.ContentTemplate>
@@ -522,25 +470,25 @@
                   <DataTemplate x:DataType="ui:AiSectionView">
                     <StackPanel Spacing="4">
                       <DockPanel Height="24">
-                        <ui:Badge Height="20"
+                        <s:SBadge Height="20"
                                   Padding="5,0,7,0"
                                   DockPanel.Dock="Right"
                                   FontSize="{StaticResource FontSizeBadge}"
-                                  Icon="{x:Static ui:IconId.AiShieldQuestion}"
+                                  Icon="{x:Static ui:AppIcons.AiShieldQuestion}"
                                   Kind="Neutral"
                                   Text="{l:Lang Ai_NotVerified}"
                                   ToolTip.Tip="{l:Lang Ai_NotVerifiedTip}" />
                         <TextBlock VerticalAlignment="Center"
-                                   tok:Typography.Role="Overline"
+                                   s:Typography.Role="Overline"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    Text="{l:Lang Ai_CredentialsOverline}" />
                       </DockPanel>
-                      <ui:SquircleBorder Padding="10"
+                      <s:SSquircleBorder Padding="10"
                                          BorderBrush="{DynamicResource EmphasisA08Brush}"
                                          BorderThickness="1"
                                          CornerRadius="{StaticResource RadiusWell}">
                         <StackPanel Spacing="8">
-                          <ui:KeyValueList Items="{Binding Rows}" />
+                          <s:SKeyValueList Items="{Binding Rows}" />
                           <ItemsControl IsVisible="{Binding HasIngredients}" ItemsSource="{Binding Ingredients}">
                             <ItemsControl.ItemsPanel>
                               <ItemsPanelTemplate>
@@ -551,18 +499,18 @@
                               <DataTemplate x:DataType="ui:AiIngredientView">
                                 <Border Padding="0,8,0,0" BorderBrush="{DynamicResource EmphasisA07Brush}" BorderThickness="0,1,0,0">
                                   <Grid ColumnDefinitions="16,*" ColumnSpacing="8">
-                                    <ui:GlassIcon Width="14"
-                                                  Height="14"
-                                                  Margin="0,2,0,0"
-                                                  VerticalAlignment="Top"
-                                                  Foreground="{DynamicResource TextSecondaryBrush}"
-                                                  Icon="{x:Static ui:IconId.Image}" />
+                                    <s:SIcon Width="14"
+                                             Height="14"
+                                             Margin="0,2,0,0"
+                                             VerticalAlignment="Top"
+                                             Foreground="{DynamicResource TextSecondaryBrush}"
+                                             Icon="{x:Static s:Icons.Image}" />
                                     <StackPanel Grid.Column="1" Spacing="1">
-                                      <TextBlock tok:Typography.Role="Caption" TextWrapping="Wrap">
+                                      <TextBlock s:Typography.Role="Caption" TextWrapping="Wrap">
                                         <Run FontWeight="Medium" Text="{Binding Title}" />
                                         <Run Foreground="{DynamicResource TextTertiaryBrush}" Text="{l:Lang Ai_IngredientSuffix}" />
                                       </TextBlock>
-                                      <TextBlock tok:Typography.Role="Meta"
+                                      <TextBlock s:Typography.Role="Meta"
                                                  Foreground="{DynamicResource TextSecondaryBrush}"
                                                  Text="{Binding Detail}"
                                                  TextWrapping="Wrap" />
@@ -573,11 +521,11 @@
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
                         </StackPanel>
-                      </ui:SquircleBorder>
+                      </s:SSquircleBorder>
                       <DockPanel>
                         <TextBlock VerticalAlignment="Center"
                                    DockPanel.Dock="Right"
-                                   tok:Typography.Role="Badge"
+                                   s:Typography.Role="Badge"
                                    FontWeight="Normal"
                                    Foreground="{DynamicResource TextTertiaryBrush}"
                                    Text="{l:Lang Ai_SignerNotShown}" />
@@ -595,11 +543,11 @@
                       <DockPanel Height="24">
                         <ui:SourceLink DockPanel.Dock="Right" OtherSources="{Binding OtherSources}" SourceKey="{Binding SourceKey}" />
                         <TextBlock VerticalAlignment="Center"
-                                   tok:Typography.Role="Overline"
+                                   s:Typography.Role="Overline"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    Text="{x:Static eg:UiText.IPTC_OVERLINE}" />
                       </DockPanel>
-                      <ui:KeyValueList Margin="2,0" Items="{Binding Rows}" />
+                      <s:SKeyValueList Margin="2,0" Items="{Binding Rows}" />
                     </StackPanel>
                   </DataTemplate>
                 </ContentPresenter.ContentTemplate>
@@ -612,11 +560,11 @@
                       <DockPanel Height="24">
                         <ui:SourceLink DockPanel.Dock="Right" OtherSources="{Binding OtherSources}" SourceKey="{Binding SourceKey}" />
                         <TextBlock VerticalAlignment="Center"
-                                   tok:Typography.Role="Overline"
+                                   s:Typography.Role="Overline"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    Text="{l:Lang Ai_AigcOverline}" />
                       </DockPanel>
-                      <ui:KeyValueList Margin="2,0" Items="{Binding Rows}" />
+                      <s:SKeyValueList Margin="2,0" Items="{Binding Rows}" />
                     </StackPanel>
                   </DataTemplate>
                 </ContentPresenter.ContentTemplate>
@@ -629,34 +577,34 @@
                       <DockPanel Height="24">
                         <ui:SourceLink DockPanel.Dock="Right" OtherSources="{Binding OtherSources}" SourceKey="{Binding SourceKey}" />
                         <TextBlock VerticalAlignment="Center"
-                                   tok:Typography.Role="Overline"
+                                   s:Typography.Role="Overline"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    Text="{l:Lang Ai_TrainingOverline}" />
                       </DockPanel>
-                      <ui:KeyValueList Margin="2,0" Items="{Binding Rows}" />
+                      <s:SKeyValueList Margin="2,0" Items="{Binding Rows}" />
                     </StackPanel>
                   </DataTemplate>
                 </ContentPresenter.ContentTemplate>
               </ContentPresenter>
 
-              <ui:InlineNote Name="PART_ProvenanceNote" IsVisible="False" Text="{l:Lang Ai_ProvenanceOnly}" />
+              <s:SInlineNote Name="PART_ProvenanceNote" IsVisible="False" Text="{l:Lang Ai_ProvenanceOnly}" />
 
               <!--  Copy generation parameters (A1111 text), or Copy AI data as JSON for provenance alone; More opens the rest  -->
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                <ui:GlassButton Name="PART_MainAction"
-                                HorizontalAlignment="Stretch"
-                                Content="{TemplateBinding MainActionText}"
-                                Icon="{TemplateBinding MainActionIcon}"
-                                IconSize="14"
-                                Tag="{x:Static ui:AiAction.CopyJson}" />
-                <ui:GlassDropDownButton Name="PART_Menu"
-                                        Grid.Column="1"
-                                        Icon="{x:Static ui:IconId.AiMore}"
-                                        ToolTip.Tip="{l:Lang Ai_MenuTip}" />
+                <s:SButton Name="PART_MainAction"
+                           HorizontalAlignment="Stretch"
+                           Content="{TemplateBinding MainActionText}"
+                           Icon="{TemplateBinding MainActionIcon}"
+                           IconSize="14"
+                           Tag="{x:Static ui:AiAction.CopyJson}" />
+                <s:SDropDownButton Name="PART_Menu"
+                                   Grid.Column="1"
+                                   Icon="{x:Static ui:AppIcons.AiMore}"
+                                   ToolTip.Tip="{l:Lang Ai_MenuTip}" />
               </Grid>
             </StackPanel>
           </Panel>
-        </ui:SquircleBorder>
+        </s:SSquircleBorder>
       </ControlTemplate>
     </Setter>
 
@@ -669,14 +617,14 @@
     <Style Selector="^:unknown /template/ Border#PART_Tile">
       <Setter Property="Background" Value="{DynamicResource EmphasisA06Brush}" />
     </Style>
-    <Style Selector="^:unknown /template/ ui|GlassIcon#PART_TileIcon">
-      <Setter Property="Icon" Value="{x:Static ui:IconId.AiQuestion}" />
+    <Style Selector="^:unknown /template/ s|SIcon#PART_TileIcon">
+      <Setter Property="Icon" Value="{x:Static ui:AppIcons.AiQuestion}" />
       <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
-    <Style Selector="^:unknown /template/ ui|Badge#PART_Generator">
+    <Style Selector="^:unknown /template/ s|SBadge#PART_Generator">
       <Setter Property="Kind" Value="Neutral" />
     </Style>
-    <Style Selector="^:unknown /template/ ui|InlineNote#PART_UnknownNote">
+    <Style Selector="^:unknown /template/ s|SInlineNote#PART_UnknownNote">
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="^:not(:prompt) /template/ StackPanel#PART_PromptSection">
@@ -685,7 +633,7 @@
     <Style Selector="^:not(:negative):not(:negative-note) /template/ StackPanel#PART_NegativeSection">
       <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="^:not(:negative) /template/ ui|GlassButton#PART_CopyNegative">
+    <Style Selector="^:not(:negative) /template/ s|SButton#PART_CopyNegative">
       <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="^:not(:negative) /template/ SelectableTextBlock#PART_Negative">
@@ -712,16 +660,16 @@
     <Style Selector="^:more-models /template/ Border#PART_MoreModels">
       <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="^:provenance-only /template/ ui|InlineNote#PART_ProvenanceNote">
+    <Style Selector="^:provenance-only /template/ s|SInlineNote#PART_ProvenanceNote">
       <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="^:copyable /template/ ui|GlassButton#PART_MainAction">
+    <Style Selector="^:copyable /template/ s|SButton#PART_MainAction">
       <Setter Property="Tag" Value="{x:Static ui:AiAction.CopyGenerationParameters}" />
     </Style>
-    <Style Selector="^:clamped /template/ ui|GlassButton#PART_More">
+    <Style Selector="^:clamped /template/ s|SButton#PART_More">
       <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="^:expanded /template/ ui|GlassButton#PART_More">
+    <Style Selector="^:expanded /template/ s|SButton#PART_More">
       <Setter Property="IsVisible" Value="True" />
       <Setter Property="Content" Value="{l:Lang _ShowLess}" />
     </Style>
@@ -733,7 +681,7 @@
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <ui:SquircleBorder Padding="14"
+        <s:SSquircleBorder Padding="14"
                            Background="{DynamicResource BgPanelBrush}"
                            BorderBrush="{DynamicResource Accent2A40Brush}"
                            BorderThickness="1"
@@ -744,49 +692,49 @@
                       Spacing="12">
             <DockPanel Height="24">
               <!--  Close and the copy buttons: one size, 7 from the card's edge, as the selected tag's (owner after G7)  -->
-              <ui:GlassButton Name="PART_Close"
-                              Margin="2,-2,-8,-2"
-                              Classes="ghost small"
-                              Command="{TemplateBinding CloseCommand}"
-                              DockPanel.Dock="Right"
-                              Foreground="{DynamicResource TextSecondaryBrush}"
-                              Icon="{x:Static ui:IconId.Dismiss}"
-                              ToolTip.Tip="{l:Lang _Close}" />
-              <ui:SquircleBorder Height="22"
+              <s:SButton Name="PART_Close"
+                         Margin="2,-2,-8,-2"
+                         Classes="ghost small"
+                         Command="{TemplateBinding CloseCommand}"
+                         DockPanel.Dock="Right"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         Icon="{x:Static s:Icons.Dismiss}"
+                         ToolTip.Tip="{l:Lang _Close}" />
+              <s:SSquircleBorder Height="22"
                                  Padding="9,0"
                                  HorizontalAlignment="Left"
                                  Background="{DynamicResource EmphasisA06Brush}"
                                  CornerRadius="{StaticResource RadiusControl22}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <ui:GlassIcon Width="11"
-                                Height="11"
-                                VerticalAlignment="Center"
-                                Foreground="{DynamicResource Accent2TextBrush}"
-                                Icon="{x:Static ui:IconId.Sparkle}" />
+                  <s:SIcon Width="11"
+                           Height="11"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource Accent2TextBrush}"
+                           Icon="{x:Static s:Icons.Sparkle}" />
                   <TextBlock VerticalAlignment="Center"
                              FontSize="{StaticResource FontSizeMeta}"
                              FontWeight="Medium"
                              Text="{l:Lang _AiGeneration}" />
                 </StackPanel>
-              </ui:SquircleBorder>
+              </s:SSquircleBorder>
             </DockPanel>
 
             <!--  the field's name, with the value's Copy at the line's end as the selected tag's (owner at G7)  -->
             <DockPanel>
-              <ui:GlassButton Margin="8,-3,-8,-3"
-                              VerticalAlignment="Top"
-                              Classes="small"
-                              DockPanel.Dock="Right"
-                              Foreground="{DynamicResource TextSecondaryBrush}"
-                              Icon="{x:Static ui:IconId.Copy}"
-                              Tag="{x:Static ui:AiAction.CopyText}"
-                              ToolTip.Tip="{l:Lang _CopyValue}" />
-              <TextBlock tok:Typography.Role="Title" Text="{Binding Name}" TextWrapping="Wrap" />
+              <s:SButton Margin="8,-3,-8,-3"
+                         VerticalAlignment="Top"
+                         Classes="small"
+                         DockPanel.Dock="Right"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         Icon="{x:Static s:Icons.Copy}"
+                         Tag="{x:Static ui:AiAction.CopyText}"
+                         ToolTip.Tip="{l:Lang _CopyValue}" />
+              <TextBlock s:Typography.Role="Title" Text="{Binding Name}" TextWrapping="Wrap" />
             </DockPanel>
 
             <!--  the value: a prompt in the UI font with its tints (question 14), anything else in mono; up to 240 high, then it scrolls, its bar at the well's edge  -->
             <Panel Name="PART_Well">
-              <ui:SquircleBorder MinHeight="40"
+              <s:SSquircleBorder MinHeight="40"
                                  Background="{DynamicResource BgSubtleBrush}"
                                  ClipToBounds="True"
                                  CornerRadius="{StaticResource RadiusWell}">
@@ -804,26 +752,26 @@
                                    LineHeight="19"
                                    Prompt="{Binding ShownValue}" />
                     <SelectableTextBlock Name="PART_Value"
-                                         tok:Typography.Role="MonoValue"
+                                         s:Typography.Role="MonoValue"
                                          FocusAdorner="{x:Null}"
                                          Text="{Binding ShownValue}"
                                          TextWrapping="Wrap" />
                   </Panel>
                 </ScrollViewer>
-              </ui:SquircleBorder>
+              </s:SSquircleBorder>
               <!--  the ring while the text has focus (owner at G7, finding 12), in place of Avalonia's dotted rectangle  -->
-              <ui:SquircleBorder Name="PART_WellRing"
+              <s:SSquircleBorder Name="PART_WellRing"
                                  BorderBrush="{DynamicResource AccentBrush}"
                                  BorderThickness="2"
                                  CornerRadius="{StaticResource RadiusWell}"
                                  IsHitTestVisible="False"
                                  Opacity="0">
-                <ui:SquircleBorder.Transitions>
+                <s:SSquircleBorder.Transitions>
                   <Transitions>
                     <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
                   </Transitions>
-                </ui:SquircleBorder.Transitions>
-              </ui:SquircleBorder>
+                </s:SSquircleBorder.Transitions>
+              </s:SSquircleBorder>
             </Panel>
 
             <!--  Source tag, Parsed as, Length: label 70 (wider for a longer translation), gap 12, rows 6 apart  -->
@@ -834,57 +782,57 @@
               </Grid.ColumnDefinitions>
               <TextBlock Name="PART_SourceLabel"
                          VerticalAlignment="Center"
-                         tok:Typography.Role="Caption"
+                         s:Typography.Role="Caption"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Ai_SourceTag}" />
               <DockPanel Name="PART_SourceRow"
                          Grid.Column="1"
                          Height="20"
                          Margin="12,0,0,0">
-                <ui:GlassButton Margin="4,-4,-8,-4"
-                                Classes="small"
-                                DockPanel.Dock="Right"
-                                Foreground="{DynamicResource TextSecondaryBrush}"
-                                Icon="{x:Static ui:IconId.Copy}"
-                                Tag="{x:Static ui:AiAction.CopyTagKey}"
-                                ToolTip.Tip="{l:Lang Inspector_CopyTagKey}" />
+                <s:SButton Margin="4,-4,-8,-4"
+                           Classes="small"
+                           DockPanel.Dock="Right"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           Icon="{x:Static s:Icons.Copy}"
+                           Tag="{x:Static ui:AiAction.CopyTagKey}"
+                           ToolTip.Tip="{l:Lang Inspector_CopyTagKey}" />
                 <TextBlock VerticalAlignment="Center"
-                           tok:Typography.Role="Mono"
+                           s:Typography.Role="Mono"
                            Text="{Binding SourceArgument}"
                            TextTrimming="CharacterEllipsis"
                            ToolTip.Tip="{Binding SourceArgument}" />
               </DockPanel>
               <TextBlock Grid.Row="2"
-                         tok:Typography.Role="Caption"
+                         s:Typography.Role="Caption"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Ai_ParsedAs}" />
               <TextBlock Grid.Row="2"
                          Grid.Column="1"
                          Margin="12,0,0,0"
-                         tok:Typography.Role="Caption"
+                         s:Typography.Role="Caption"
                          Text="{Binding ParsedAs}"
                          TextWrapping="Wrap" />
               <TextBlock Grid.Row="4"
-                         tok:Typography.Role="Caption"
+                         s:Typography.Role="Caption"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Ai_Length}" />
               <TextBlock Grid.Row="4"
                          Grid.Column="1"
                          Margin="12,0,0,0"
-                         tok:Typography.Role="Caption"
+                         s:Typography.Role="Caption"
                          FontFeatures="+tnum"
                          Text="{Binding Length}" />
             </Grid>
 
-            <ui:GlassButton Name="PART_ShowSource"
-                            HorizontalAlignment="Right"
-                            Classes="primary"
-                            Content="{l:Lang Ai_ShowSourceTag}"
-                            Icon="{x:Static ui:IconId.AiSource}"
-                            IconSize="15"
-                            Tag="{x:Static ui:AiAction.ShowSourceTag}" />
+            <s:SButton Name="PART_ShowSource"
+                       HorizontalAlignment="Right"
+                       Classes="primary"
+                       Content="{l:Lang Ai_ShowSourceTag}"
+                       Icon="{x:Static ui:AppIcons.AiSource}"
+                       IconSize="15"
+                       Tag="{x:Static ui:AiAction.ShowSourceTag}" />
           </StackPanel>
-        </ui:SquircleBorder>
+        </s:SSquircleBorder>
       </ControlTemplate>
     </Setter>
 
@@ -897,7 +845,7 @@
     <Style Selector="^:prompt /template/ SelectableTextBlock#PART_Value">
       <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="^:not(:source) /template/ ui|GlassButton#PART_ShowSource">
+    <Style Selector="^:not(:source) /template/ s|SButton#PART_ShowSource">
       <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="^:not(:source) /template/ DockPanel#PART_SourceRow">
@@ -913,47 +861,47 @@
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <ui:SquircleBorder Padding="12"
+        <s:SSquircleBorder Padding="12"
                            Background="{DynamicResource BgPanelBrush}"
                            BorderBrush="{DynamicResource StrokeHairlineBrush}"
                            BorderThickness="1"
                            CornerRadius="{StaticResource RadiusPanel}">
           <StackPanel Spacing="12">
             <DockPanel Height="24">
-              <ui:SquircleBorder Width="24"
+              <s:SSquircleBorder Width="24"
                                  Height="24"
                                  Margin="0,0,8,0"
                                  Background="{DynamicResource EmphasisA06Brush}"
                                  CornerRadius="{StaticResource RadiusControl24}"
                                  DockPanel.Dock="Left">
-                <ui:GlassIcon Width="14"
-                              Height="14"
-                              Foreground="{DynamicResource TextSecondaryBrush}"
-                              Icon="{x:Static ui:IconId.AiCharacter}" />
-              </ui:SquircleBorder>
-              <ui:Badge MaxWidth="150"
+                <s:SIcon Width="14"
+                         Height="14"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         Icon="{x:Static ui:AppIcons.AiCharacter}" />
+              </s:SSquircleBorder>
+              <s:SBadge MaxWidth="150"
                         Margin="8,0,0,0"
                         DockPanel.Dock="Right"
                         Kind="Neutral"
                         Text="{TemplateBinding Spec}" />
               <TextBlock VerticalAlignment="Center"
-                         tok:Typography.Role="Overline"
+                         s:Typography.Role="Overline"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Ai_CharacterCardOverline}" />
             </DockPanel>
-            <ui:InlineNote Kind="Info" Text="{l:Lang Ai_CharacterNote}" />
+            <s:SInlineNote Kind="Info" Text="{l:Lang Ai_CharacterNote}" />
             <StackPanel Spacing="4">
-              <TextBlock tok:Typography.Role="Title" Text="{TemplateBinding CharacterName}" TextWrapping="Wrap" />
+              <TextBlock s:Typography.Role="Title" Text="{TemplateBinding CharacterName}" TextWrapping="Wrap" />
               <TextBlock Name="PART_Description"
                          IsVisible="False"
                          MaxLines="3"
-                         tok:Typography.Role="Caption"
+                         s:Typography.Role="Caption"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{TemplateBinding Description}"
                          TextTrimming="CharacterEllipsis"
                          TextWrapping="Wrap" />
             </StackPanel>
-            <ui:KeyValueList Name="PART_Rows" IsVisible="False" Items="{TemplateBinding Rows}" />
+            <s:SKeyValueList Name="PART_Rows" IsVisible="False" Items="{TemplateBinding Rows}" />
             <ItemsControl Name="PART_Tags" IsVisible="False" ItemsSource="{TemplateBinding Tags}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -962,7 +910,7 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
-                  <ui:Badge Height="20"
+                  <s:SBadge Height="20"
                             FontSize="{StaticResource FontSizeBadge}"
                             Kind="Neutral"
                             Text="{Binding}" />
@@ -971,26 +919,26 @@
             </ItemsControl>
             <ui:SourceLink OtherSources="{TemplateBinding OtherSources}" SourceKey="{TemplateBinding SourceKey}" />
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-              <ui:GlassButton HorizontalAlignment="Stretch"
-                              Content="{l:Lang Ai_CopyCardJson}"
-                              Icon="{x:Static ui:IconId.Braces}"
-                              IconSize="14"
-                              Tag="{x:Static ui:AiAction.CopyCharacterJson}" />
-              <ui:GlassButton Grid.Column="1"
-                              Icon="{x:Static ui:IconId.Save}"
-                              IconSize="15"
-                              Tag="{x:Static ui:AiAction.SaveCharacterJson}"
-                              ToolTip.Tip="{l:Lang Ai_SaveCardJson}" />
+              <s:SButton HorizontalAlignment="Stretch"
+                         Content="{l:Lang Ai_CopyCardJson}"
+                         Icon="{x:Static s:Icons.Braces}"
+                         IconSize="14"
+                         Tag="{x:Static ui:AiAction.CopyCharacterJson}" />
+              <s:SButton Grid.Column="1"
+                         Icon="{x:Static s:Icons.Save}"
+                         IconSize="15"
+                         Tag="{x:Static ui:AiAction.SaveCharacterJson}"
+                         ToolTip.Tip="{l:Lang Ai_SaveCardJson}" />
             </Grid>
           </StackPanel>
-        </ui:SquircleBorder>
+        </s:SSquircleBorder>
       </ControlTemplate>
     </Setter>
 
     <Style Selector="^:description /template/ TextBlock#PART_Description">
       <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="^:rows /template/ ui|KeyValueList#PART_Rows">
+    <Style Selector="^:rows /template/ s|SKeyValueList#PART_Rows">
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="^:tags /template/ ItemsControl#PART_Tags">

@@ -31,6 +31,7 @@ using ExifGlass.Core.Query;
 using ExifGlass.UI.Controls;
 using ExifGlass.ViewModels;
 using ExifGlass.Views;
+using SusanooUI.Controls;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;
@@ -100,7 +101,7 @@ public sealed class AiTests
 
         Assert.Contains(card.Credentials!.Rows, r => r is { Key: "Claimed by", Value: "ChatGPT" });
         Assert.Equal(new AiIngredientView("image.png", "Created by GPT-4o, Trained algorithmic media"), card.Credentials.Ingredients.Single());
-        Assert.Contains(card.GetVisualDescendants().OfType<Badge>(), b => b.Text == Lang.Current[LangId.Ai_NotVerified]);
+        Assert.Contains(card.GetVisualDescendants().OfType<SBadge>(), b => b.Text == Lang.Current[LangId.Ai_NotVerified]);
         Assert.True(Part<Control>(card, "PART_ProvenanceNote").IsVisible);
         Assert.Equal(AiAction.CopyJson, Part<Button>(card, "PART_MainAction").Tag);
         window.Close();
@@ -379,17 +380,17 @@ public sealed class AiTests
         TextRange[] matches = [new(1, 5), new(ShownText.CELL + 10, 5)];
 
         // a cell lays out the first 2,048 characters, and drops the matches past them
-        var cell = new HighlightTextBlock();
+        var cell = new MatchText();
         cell.SetText(huge, matches);
         Assert.Equal(ShownText.CELL + 1, cell.Text!.Length);
         Assert.EndsWith("…", cell.Text, StringComparison.Ordinal);
-        Assert.Equal([matches[0]], ShownText.Matches(matches, ShownText.CELL));
+        Assert.Equal([matches[0]], MatchText.Matches(matches, ShownText.CELL));
 
         // the value well shows 10,000 and says how many more there are; Copy still has them all
         var tag = new SelectedTagView("PNG:Workflow", "PNG", "Workflow", "Workflow", huge, huge, "string", "-PNG:Workflow", false);
         Assert.StartsWith(huge[..ShownText.WELL], tag.ShownValue, StringComparison.Ordinal);
         Assert.EndsWith(UiText.MoreCharacters(huge.Length - ShownText.WELL), tag.ShownValue, StringComparison.Ordinal);
-        Assert.Equal("short", ShownText.Well("short"));
+        Assert.Equal("short", UiText.Well("short"));
 
         // a cut never splits a surrogate pair
         var emoji = new string('a', ShownText.CELL - 1) + "😀";
@@ -425,7 +426,7 @@ public sealed class AiTests
 
 
     private static List<string?> Marked(TestShell shell) => [.. shell.Window.Table.Table.GetVisualDescendants().OfType<NameCell>()
-        .Where(c => c.IsEffectivelyVisible && c.GetVisualChildren().OfType<GlassButton>().Any(b => b is { IsVisible: true } and not SourceLink)).Select(c => c.Text)];
+        .Where(c => c.IsEffectivelyVisible && c.GetVisualChildren().OfType<SButton>().Any(b => b is { IsVisible: true } and not SourceLink)).Select(c => c.Text)];
 
 
     private static Window Show(Control content, double width = 320)

@@ -22,7 +22,7 @@ using ExifGlass.Core.Metadata;
 using ExifGlass.Core.Settings;
 using ExifGlass.Core.Update;
 using ExifGlass.Services;
-using ExifGlass.UI.Controls;
+using SusanooUI.Controls;
 
 namespace ExifGlass.ViewModels;
 

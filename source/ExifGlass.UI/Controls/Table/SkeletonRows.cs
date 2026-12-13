@@ -19,7 +19,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 using Avalonia;
 using Avalonia.Controls;
 using ExifGlass.Core.Export;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Controls;
+using SusanooUI.Tokens;
 
 namespace ExifGlass.UI.Controls;
 
@@ -35,7 +36,7 @@ public sealed class SkeletonRows : Panel
     private static readonly TableColumns[] COLUMNS = [TableColumns.Index, TableColumns.TagId, TableColumns.TagName, TableColumns.Value];
 
     private readonly MetadataTable _table;
-    private readonly Skeleton[,] _bars = new Skeleton[ROWS, 4];
+    private readonly SSkeleton[,] _bars = new SSkeleton[ROWS, 4];
     private readonly Border[] _lines = new Border[ROWS];
     private bool _isPulsing;
 
@@ -53,7 +54,7 @@ public sealed class SkeletonRows : Panel
         {
             for (var c = 0; c < COLUMNS.Length; c++)
             {
-                var bar = new Skeleton { Index = r, Classes = { "table-skeleton", ClassOf(COLUMNS[c]) } };
+                var bar = new SSkeleton { Index = r, Classes = { "table-skeleton", ClassOf(COLUMNS[c]) } };
                 _bars[r, c] = bar;
                 Children.Add(bar);
             }

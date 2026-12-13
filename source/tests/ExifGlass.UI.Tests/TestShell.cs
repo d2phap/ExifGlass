@@ -22,11 +22,11 @@ using Avalonia.Threading;
 using ExifGlass.Core.Export;
 using ExifGlass.Core.Settings;
 using ExifGlass.Services;
-using ExifGlass.UI.Controls;
-using ExifGlass.UI.Tokens;
-using ExifGlass.UI.Windows;
 using ExifGlass.ViewModels;
 using ExifGlass.Windows;
+using SusanooUI.Controls;
+using SusanooUI.Tokens;
+using SusanooUI.Windows;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;

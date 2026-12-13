@@ -22,8 +22,8 @@ using CommunityToolkit.Mvvm.Input;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Metadata;
 using ExifGlass.Core.Query;
-using ExifGlass.UI;
 using ExifGlass.UI.Controls;
+using SusanooUI.Controls;
 using System.Globalization;
 
 namespace ExifGlass.ViewModels;
@@ -79,7 +79,7 @@ public sealed partial class RailGroupItem : ObservableObject
 /// <summary>
 /// One rail quick filter (DS 6.6): its chip, live count and state.
 /// </summary>
-public sealed partial class QuickFilterItem(QuickFilter filter, LangId label, IconId icon, LangId? tip = null) : ObservableObject
+public sealed partial class QuickFilterItem(QuickFilter filter, LangId label, IconKey icon, LangId? tip = null) : ObservableObject
 {
     #region Properties
 
@@ -87,7 +87,7 @@ public sealed partial class QuickFilterItem(QuickFilter filter, LangId label, Ic
 
     public string Label => Lang.Current[label];
 
-    public IconId Icon { get; } = icon;
+    public IconKey Icon { get; } = icon;
 
     public string? Tip => tip is { } key ? Lang.Current[key] : null;
 
@@ -158,10 +158,10 @@ public sealed partial class MainViewModel
     /// </summary>
     public IReadOnlyList<QuickFilterItem> AiQuickFilters { get; } =
     [
-        new(QuickFilter.Ai, LangId._AiGeneration, IconId.Sparkle, LangId.Filter_AiTip),
-        new(QuickFilter.AiPrompts, LangId.Filter_Prompts, IconId.AiPrompt, LangId.Filter_PromptsTip),
-        new(QuickFilter.AiModels, LangId.Filter_Models, IconId.AiModel, LangId.Filter_ModelsTip),
-        new(QuickFilter.AiProvenance, LangId.Filter_Provenance, IconId.AiShieldCheck, LangId.Filter_ProvenanceTip),
+        new(QuickFilter.Ai, LangId._AiGeneration, Icons.Sparkle, LangId.Filter_AiTip),
+        new(QuickFilter.AiPrompts, LangId.Filter_Prompts, AppIcons.AiPrompt, LangId.Filter_PromptsTip),
+        new(QuickFilter.AiModels, LangId.Filter_Models, AppIcons.AiModel, LangId.Filter_ModelsTip),
+        new(QuickFilter.AiProvenance, LangId.Filter_Provenance, AppIcons.AiShieldCheck, LangId.Filter_ProvenanceTip),
     ];
 
     /// <summary>
@@ -172,10 +172,10 @@ public sealed partial class MainViewModel
 
     public IReadOnlyList<QuickFilterItem> QuickFilters { get; } =
     [
-        new(QuickFilter.DateTime, LangId.Filter_DateTime, IconId.Clock),
-        new(QuickFilter.Gps, LangId.Filter_Gps, IconId.Location),
-        new(QuickFilter.Converted, LangId.Filter_Converted, IconId.ArrowSync),
-        new(QuickFilter.HasTagId, LangId.Filter_HasTagId, IconId.Key),
+        new(QuickFilter.DateTime, LangId.Filter_DateTime, Icons.Clock),
+        new(QuickFilter.Gps, LangId.Filter_Gps, Icons.Location),
+        new(QuickFilter.Converted, LangId.Filter_Converted, Icons.ArrowSync),
+        new(QuickFilter.HasTagId, LangId.Filter_HasTagId, Icons.Key),
     ];
 
     public string FileTitle => Document?.FileName ?? (IsLoading ? Lang.Current[LangId.Rail_FileReading] : Lang.Current[LangId.Rail_FileNone]);

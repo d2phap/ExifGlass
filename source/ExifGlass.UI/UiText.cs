@@ -18,6 +18,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 using ExifGlass.Core.Localization;
 using System.Globalization;
+using SusanooUI;
+using SusanooUI.Controls;
 
 namespace ExifGlass.UI;
 
@@ -39,15 +41,7 @@ public static class UiText
 
     #region Public methods
 
-    /// <summary>
-    /// Writes a shortcut as the OS does: "Ctrl+K" on Windows and Linux, Command-K on macOS (DS 6.2).
-    /// </summary>
-    public static string Shortcut(string key, bool shift = false)
-    {
-        if (OperatingSystem.IsMacOS()) return (shift ? "⇧" : "") + "⌘" + key;
-
-        return (shift ? "Ctrl+Shift+" : "Ctrl+") + key;
-    }
+    public static string Shortcut(string key, bool shift = false) => ShortcutText.Format(key, shift);
 
 
     /// <summary>
@@ -75,6 +69,18 @@ public static class UiText
 
 
     public static string MoreCharacters(int n) => Lang.Current[LangId.Ai_MoreCharacters, Characters(n)];
+
+
+    /// <summary>
+    /// The text's first characters for a value well, with how many more there are.
+    /// </summary>
+    public static string Well(string text)
+    {
+        if (text.Length <= ShownText.WELL) return text;
+
+        var end = ShownText.End(text, ShownText.WELL);
+        return text[..end] + "…\n\n" + MoreCharacters(text.Length - end);
+    }
 
 
     public static string CharactersTitle(int n) => Lang.Current[LangId.Ai_CharactersTitle, n];

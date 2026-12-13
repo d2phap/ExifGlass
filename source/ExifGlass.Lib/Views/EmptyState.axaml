@@ -1,9 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:l="using:ExifGlass.UI.Localization"
              xmlns:app="using:ExifGlass"
-             xmlns:tok="using:ExifGlass.UI.Tokens"
-             xmlns:ui="using:ExifGlass.UI.Controls"
              xmlns:vm="using:ExifGlass.ViewModels"
              x:Class="ExifGlass.Views.EmptyState"
              x:DataType="vm:MainViewModel"
@@ -14,32 +13,32 @@
     <Panel Width="60"
            Height="60"
            HorizontalAlignment="Center">
-      <ui:FloatingPanel IsFloating="{Binding ShowEmptyCard}" IsVisible="{Binding !HasExifToolProblem}">
-        <ui:ScaledImage Width="60"
+      <s:SFloatingPanel IsFloating="{Binding ShowEmptyCard}" IsVisible="{Binding !HasExifToolProblem}">
+        <s:SScaledImage Width="60"
                         Height="60"
                         Source="avares://ExifGlass.UI/Assets/Logo/logo-{0}.png" />
-      </ui:FloatingPanel>
-      <ui:SquircleBorder Background="{DynamicResource DangerA08Brush}"
+      </s:SFloatingPanel>
+      <s:SSquircleBorder Background="{DynamicResource DangerA08Brush}"
                          CornerRadius="20"
                          IsVisible="{Binding HasExifToolProblem}">
-        <ui:GlassIcon Width="28"
-                      Height="28"
-                      Foreground="{DynamicResource DangerTextBrush}"
-                      Icon="{x:Static ui:IconId.ErrorCircle}" />
-      </ui:SquircleBorder>
+        <s:SIcon Width="28"
+                 Height="28"
+                 Foreground="{DynamicResource DangerTextBrush}"
+                 Icon="{x:Static s:Icons.ErrorCircle}" />
+      </s:SSquircleBorder>
     </Panel>
 
     <!--  the title keeps to one line; only the ExifTool problem wraps at these widths  -->
     <StackPanel Spacing="4">
       <TextBlock Name="TitleText"
                  MaxWidth="320"
-                 tok:Typography.Role="EmptyTitle"
+                 s:Typography.Role="EmptyTitle"
                  Text="{l:Lang Empty_Title}"
                  TextAlignment="Center"
                  TextWrapping="Wrap" />
       <TextBlock Name="CaptionText"
                  MaxWidth="250"
-                 tok:Typography.Role="Body"
+                 s:Typography.Role="Body"
                  Foreground="{DynamicResource TextSecondaryBrush}"
                  Text="{l:Lang Empty_Caption}"
                  TextAlignment="Center"
@@ -49,25 +48,25 @@
     <WrapPanel HorizontalAlignment="Center"
                ItemSpacing="8"
                LineSpacing="8">
-      <ui:GlassButton Name="OpenButton"
-                      Classes="primary"
-                      Command="{Binding OpenCommand}"
-                      Content="{l:Lang Toolbar_OpenFile}"
-                      Icon="{x:Static ui:IconId.FolderOpen}"
-                      IsVisible="{Binding !HasExifToolProblem}"
-                      ToolTip.Tip="{l:Lang Toolbar_OpenFileTip}" />
-      <ui:GlassButton Name="SettingsButton"
-                      Classes="primary"
-                      Command="{Binding OpenSettingsCommand}"
-                      Content="{l:Lang _OpenSettings}"
-                      Icon="{x:Static ui:IconId.Settings}"
-                      IsVisible="{Binding HasExifToolProblem}"
-                      ToolTip.Tip="{l:Lang Toolbar_SettingsTip}" />
-      <ui:GlassButton Name="RetryButton"
-                      Command="{Binding RetryExifToolCommand}"
-                      Content="{l:Lang _Retry}"
-                      Icon="{x:Static ui:IconId.ArrowSync}"
-                      IsVisible="{Binding HasExifToolProblem}" />
+      <s:SButton Name="OpenButton"
+                 Classes="primary"
+                 Command="{Binding OpenCommand}"
+                 Content="{l:Lang Toolbar_OpenFile}"
+                 Icon="{x:Static s:Icons.FolderOpen}"
+                 IsVisible="{Binding !HasExifToolProblem}"
+                 ToolTip.Tip="{l:Lang Toolbar_OpenFileTip}" />
+      <s:SButton Name="SettingsButton"
+                 Classes="primary"
+                 Command="{Binding OpenSettingsCommand}"
+                 Content="{l:Lang _OpenSettings}"
+                 Icon="{x:Static s:Icons.Settings}"
+                 IsVisible="{Binding HasExifToolProblem}"
+                 ToolTip.Tip="{l:Lang Toolbar_SettingsTip}" />
+      <s:SButton Name="RetryButton"
+                 Command="{Binding RetryExifToolCommand}"
+                 Content="{l:Lang _Retry}"
+                 Icon="{x:Static s:Icons.ArrowSync}"
+                 IsVisible="{Binding HasExifToolProblem}" />
     </WrapPanel>
   </StackPanel>
 

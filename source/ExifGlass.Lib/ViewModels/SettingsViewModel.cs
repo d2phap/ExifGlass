@@ -23,7 +23,7 @@ using ExifGlass.Core.ExifTool;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Settings;
 using ExifGlass.Services;
-using ExifGlass.UI.Controls;
+using SusanooUI.Controls;
 using System.ComponentModel;
 
 namespace ExifGlass.ViewModels;
@@ -194,7 +194,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ArgumentHintIcon))]
     public partial NoteKind ArgumentHintKind { get; private set; }
 
-    public IconId ArgumentHintIcon => IconFor(ArgumentHintKind);
+    public IconKey ArgumentHintIcon => IconFor(ArgumentHintKind);
 
     /// <summary>
     /// What the path row says when it matters: a missing file, an ExifTool too old for AI data (R19), none at all.
@@ -207,7 +207,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PathHintIcon))]
     public partial NoteKind PathHintKind { get; private set; }
 
-    public IconId PathHintIcon => IconFor(PathHintKind);
+    public IconKey PathHintIcon => IconFor(PathHintKind);
 
     public bool HasPathHint => PathHint is not null;
 
@@ -403,11 +403,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool CanSave() => ArgumentHintKind != NoteKind.Danger;
 
 
-    private static IconId IconFor(NoteKind kind) => kind switch
+    private static IconKey IconFor(NoteKind kind) => kind switch
     {
-        NoteKind.Danger => IconId.ErrorCircle,
-        NoteKind.Warning => IconId.Warning,
-        _ => IconId.Info,
+        NoteKind.Danger => Icons.ErrorCircle,
+        NoteKind.Warning => Icons.Warning,
+        _ => Icons.Info,
     };
 
 

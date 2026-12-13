@@ -32,26 +32,12 @@ internal sealed class Win32ShellProvider : IShellProvider
 
     #region Properties
 
-    public bool AnimatesOwnedWindows => !User32.SystemParametersInfoW(User32.SPI_GETCLIENTAREAANIMATION, 0, out var on, 0) || on != 0;
-
     public string? PackageFamilyName => _packageFamilyName.Value;
 
     #endregion // Properties
 
 
     #region Public methods
-
-    public bool TrySetMicaBackdrop(nint windowHandle)
-    {
-        if (windowHandle == 0 || Environment.OSVersion.Version.Build < DwmApi.BUILD_SYSTEM_BACKDROP) return false;
-
-        var type = DwmApi.DWMSBT_MAINWINDOW;
-        return DwmApi.DwmSetWindowAttribute(windowHandle, DwmApi.DWMWA_SYSTEMBACKDROP_TYPE, ref type, sizeof(int)) >= 0;
-    }
-
-
-    public bool IsTopmost(nint windowHandle) => windowHandle != 0 && (User32.GetWindowLongPtrW(windowHandle, User32.GWL_EXSTYLE) & User32.WS_EX_TOPMOST) != 0;
-
 
     public void AllowForegroundActivation() => User32.AllowSetForegroundWindow(User32.ASFW_ANY);
 

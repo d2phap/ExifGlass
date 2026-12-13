@@ -20,6 +20,7 @@ using Avalonia;
 using Avalonia.Headless;
 using ExifGlass;
 using ExifGlass.UI.Tests;
+using SusanooUI.Windows;
 
 [assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
 
@@ -32,7 +33,10 @@ public static class TestAppBuilder
 {
     #region Public methods
 
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
+    public static AppBuilder BuildAvaloniaApp()
+    {
+        WindowShell.Current = new HeadlessShell();
+        return AppBuilder.Configure<App>()
         .UseSkia()
         .UseHarfBuzz()
         .WithInterFont()
@@ -42,6 +46,18 @@ public static class TestAppBuilder
             // Real Skia, so captured frames hold actual glyphs and antialiasing.
             UseHeadlessDrawing = false,
         });
+    }
 
     #endregion // Public methods
+
+
+    // the desktop's own setting would decide UsesContentMotion and differ between machines
+    private sealed class HeadlessShell : IWindowShell
+    {
+        public bool AnimatesOwnedWindows => false;
+
+        public bool TrySetMicaBackdrop(nint windowHandle) => false;
+
+        public bool IsTopmost(nint windowHandle) => false;
+    }
 }

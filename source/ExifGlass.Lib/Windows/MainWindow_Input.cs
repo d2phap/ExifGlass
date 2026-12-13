@@ -22,8 +22,8 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using ExifGlass.Services;
-using ExifGlass.UI.Motion;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Motion;
+using SusanooUI.Tokens;
 
 namespace ExifGlass.Windows;
 

@@ -1,6 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:tok="using:ExifGlass.UI.Tokens"
+        xmlns:s="https://github.com/d2phap/susanoo-ui"
         xmlns:ui="using:ExifGlass.UI.Controls"
         x:Class="ExifGlass.UI.Themes.TableStyles">
 
@@ -23,7 +23,7 @@
   </Style>
 
   <!--  the staged-edit badge after a value (Proto): 18 high, radius 8, 6 px from the text  -->
-  <Style Selector="ui|Badge.table-badge">
+  <Style Selector="s|SBadge.table-badge">
     <Setter Property="Height" Value="18" />
     <Setter Property="Padding" Value="6,0" />
     <Setter Property="Margin" Value="6,0,0,0" />
@@ -31,23 +31,23 @@
   </Style>
 
   <!--  the copy button: hidden until its row is hovered or selected, then 140 ms; green while it shows the check  -->
-  <Style Selector="ui|GlassButton.table-copy">
+  <Style Selector="s|SButton.table-copy">
     <Setter Property="Opacity" Value="0" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="Transitions">
       <Transitions>
-        <DoubleTransition Easing="{x:Static tok:MotionTokens.CopyButtonEasing}" Property="Opacity" Duration="0:0:0.14" />
-        <BrushTransition Easing="{x:Static tok:MotionTokens.HoverEasing}" Property="Foreground" Duration="0:0:0.16" />
+        <DoubleTransition Easing="{x:Static s:MotionTokens.CopyButtonEasing}" Property="Opacity" Duration="0:0:0.14" />
+        <BrushTransition Easing="{x:Static s:MotionTokens.HoverEasing}" Property="Foreground" Duration="0:0:0.16" />
       </Transitions>
     </Setter>
   </Style>
-  <Style Selector="DataGridRow:pointerover ui|GlassButton.table-copy, DataGridRow.selected ui|GlassButton.table-copy, ui|GlassButton.table-copy.copied">
+  <Style Selector="DataGridRow:pointerover s|SButton.table-copy, DataGridRow.selected s|SButton.table-copy, s|SButton.table-copy.copied">
     <Setter Property="Opacity" Value="1" />
   </Style>
-  <Style Selector="ui|GlassButton.table-copy:pointerover">
+  <Style Selector="s|SButton.table-copy:pointerover">
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
-  <Style Selector="ui|GlassButton.table-copy.copied">
+  <Style Selector="s|SButton.table-copy.copied">
     <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}" />
   </Style>
 
@@ -64,16 +64,16 @@
   </Style>
 
   <!--  skeleton rows (Proto): Emphasis 5, 6, 8 and 10% across the columns; the hairline between rows is SkeletonRows' own  -->
-  <Style Selector="ui|Skeleton.table-skeleton.index">
+  <Style Selector="s|SSkeleton.table-skeleton.index">
     <Setter Property="Background" Value="{DynamicResource EmphasisA05Brush}" />
   </Style>
-  <Style Selector="ui|Skeleton.table-skeleton.id">
+  <Style Selector="s|SSkeleton.table-skeleton.id">
     <Setter Property="Background" Value="{DynamicResource EmphasisA06Brush}" />
   </Style>
-  <Style Selector="ui|Skeleton.table-skeleton.name">
+  <Style Selector="s|SSkeleton.table-skeleton.name">
     <Setter Property="Background" Value="{DynamicResource EmphasisA08Brush}" />
   </Style>
-  <Style Selector="ui|Skeleton.table-skeleton.value">
+  <Style Selector="s|SSkeleton.table-skeleton.value">
     <Setter Property="Background" Value="{DynamicResource EmphasisA10Brush}" />
   </Style>
 

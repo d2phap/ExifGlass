@@ -22,9 +22,10 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using ExifGlass.Core.Metadata;
 using ExifGlass.UI.Controls;
-using ExifGlass.UI.Motion;
-using ExifGlass.UI.Tokens;
 using ExifGlass.ViewModels;
+using SusanooUI.Controls;
+using SusanooUI.Motion;
+using SusanooUI.Tokens;
 using System.ComponentModel;
 
 namespace ExifGlass.Views;
@@ -124,7 +125,7 @@ public partial class RailPanel : UserControl
 
     private void Filter_Click(object? sender, RoutedEventArgs e)
     {
-        if (e.Source is Chip { DataContext: QuickFilterItem item }) _viewModel?.ToggleQuickFilterCommand.Execute(item);
+        if (e.Source is SChip { DataContext: QuickFilterItem item }) _viewModel?.ToggleQuickFilterCommand.Execute(item);
     }
 
     #endregion // Event handlers

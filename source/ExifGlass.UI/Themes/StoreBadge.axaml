@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="https://github.com/d2phap/susanoo-ui"
+                    xmlns:ui="using:ExifGlass.UI.Controls">
+
+  <!--  DS 6.15 Store badge: inverse fill, no shadow, radius 16, 52 high; hover brightness 1.15, pressed 0.9 and scale 0.97  -->
+  <ControlTheme x:Key="{x:Type ui:StoreBadge}" TargetType="ui:StoreBadge">
+    <Setter Property="Height" Value="{StaticResource StoreBadgeHeight}" />
+    <Setter Property="Padding" Value="16,0,20,0" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusStoreBadge}" />
+    <Setter Property="Background" Value="{DynamicResource InverseBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource InverseFgBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Easing="{x:Static s:MotionTokens.DisabledEasing}" Property="Opacity" Duration="0:0:0.16" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Name="PART_Root" Background="Transparent" RenderTransformOrigin="50%,50%">
+          <s:SSquircleBorder Name="PART_Background" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" />
+          <s:SInteractionOverlay Name="PART_Overlay"
+                                 CornerRadius="{TemplateBinding CornerRadius}"
+                                 HoverBrush="{DynamicResource InverseHoverLayerBrush}"
+                                 PressBrush="{DynamicResource InversePressedLayerBrush}"
+                                 PressScale="0.97"
+                                 RestBrush="{DynamicResource InverseRestLayerBrush}" />
+          <s:SSquircleBorder Name="PART_FocusRing"
+                             BorderBrush="{DynamicResource AccentBrush}"
+                             BorderThickness="2"
+                             CornerRadius="{TemplateBinding CornerRadius}"
+                             IsHitTestVisible="False"
+                             Opacity="0">
+            <s:SSquircleBorder.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+              </Transitions>
+            </s:SSquircleBorder.Transitions>
+          </s:SSquircleBorder>
+          <StackPanel Margin="{TemplateBinding Padding}"
+                      VerticalAlignment="Center"
+                      Orientation="Horizontal"
+                      Spacing="12">
+            <s:SIcon Width="24" Height="24" VerticalAlignment="Center" Icon="{TemplateBinding Glyph}" />
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <TextBlock FontSize="{StaticResource FontSizeBadge}" Opacity="0.75" Text="{TemplateBinding Caption}" />
+              <TextBlock FontSize="{StaticResource FontSizeStoreTitle}" FontWeight="SemiBold" Text="{TemplateBinding Target}" />
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="{x:Static s:MotionTokens.DISABLED_OPACITY}" />
+    </Style>
+  </ControlTheme>
+
+</ResourceDictionary>

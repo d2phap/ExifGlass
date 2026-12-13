@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:ui="using:ExifGlass.UI.Controls"
              xmlns:vm="using:ExifGlass.ViewModels"
              x:Class="ExifGlass.Views.InspectorPanel"
@@ -12,7 +13,7 @@
                 HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="3,3,8,3">
       <!--  the cards that come and go on top open their room as a panel opens its column, pushing the cards below (owner at G8); each room holds its 8 gap, and a closing card keeps its tag until it is gone (code)  -->
-      <ui:CardSlot Name="AddTagSlot"
+      <s:SCardSlot Name="AddTagSlot"
                    Padding="0,0,0,8"
                    IsOpen="{Binding IsAddingTag}">
         <ui:AddTagCard Name="AddTagCard"
@@ -24,15 +25,15 @@
                        Suggestions="{Binding AddSuggestions}"
                        TagName="{Binding AddName, Mode=TwoWay}"
                        Value="{Binding AddValue, Mode=TwoWay}" />
-      </ui:CardSlot>
-      <ui:CardSlot Name="AiFieldSlot"
+      </s:SCardSlot>
+      <s:SCardSlot Name="AiFieldSlot"
                    Padding="0,0,0,8"
                    IsOpen="{Binding HasFocusedAiField}">
         <ui:AiFieldCard Name="AiFieldCard"
                         ActionCommand="{Binding AiActionCommand}"
                         CloseCommand="{Binding CloseFocusCommand}" />
-      </ui:CardSlot>
-      <ui:CardSlot Name="TagSlot"
+      </s:SCardSlot>
+      <s:SCardSlot Name="TagSlot"
                    Padding="0,0,0,8"
                    IsOpen="{Binding HasFocusedTag}">
         <ui:SelectedTagCard Name="TagCard"
@@ -50,7 +51,7 @@
                             IsEditing="{Binding IsEditing}"
                             RevertCommand="{Binding RevertFocusCommand}"
                             SaveBinaryCommand="{Binding SaveBinaryCommand}" />
-      </ui:CardSlot>
+      </s:SCardSlot>
       <StackPanel Name="Cards" Spacing="8">
         <ui:AiCard Name="AiCard"
                    ActionCommand="{Binding AiActionCommand}"

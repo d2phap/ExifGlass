@@ -50,7 +50,8 @@ UPDATE_INFO=""
 if [[ "${SKIP_PUBLISH:-0}" == "1" ]]; then
 	echo "==> SKIP_PUBLISH=1: reusing $PUBLISH_DIR (local iteration only)"
 else
-	bash "$SOURCE_DIR/scripts/publish-aot.sh" linux-x64
+	# a release takes the Susanoo UI package (D7), never the sibling checkout's projects
+	SusanooUIUsePackage=true bash "$SOURCE_DIR/scripts/publish-aot.sh" linux-x64
 fi
 [[ -x "$PUBLISH_DIR/ExifGlass" ]] || { echo "Error: no published build at $PUBLISH_DIR" >&2; exit 1; }
 if ! head -c 4 "$PUBLISH_DIR/exiftool" 2>/dev/null | grep -q 'ELF'; then

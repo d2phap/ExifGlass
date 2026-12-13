@@ -21,8 +21,8 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Settings;
-using ExifGlass.UI.Controls;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Controls;
+using SusanooUI.Tokens;
 
 namespace ExifGlass.Services;
 
@@ -122,7 +122,7 @@ public static class AccentService
     {
         var list = new List<SwatchItem>(Presets.Count + 1)
         {
-            new(Lang.Current[LangId.Settings_AccentSystem], AccentPalette.Fill(SystemAccent() ?? AccentPalette.DefaultAccent), IconId.DarkTheme),
+            new(Lang.Current[LangId.Settings_AccentSystem], AccentPalette.Fill(SystemAccent() ?? AccentPalette.DefaultAccent), Icons.DarkTheme),
         };
 
         foreach (var preset in Presets) list.Add(new SwatchItem(Lang.Current[preset.Label], preset.Color));

@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:l="using:ExifGlass.UI.Localization"
              xmlns:app="using:ExifGlass"
-             xmlns:tok="using:ExifGlass.UI.Tokens"
              xmlns:ui="using:ExifGlass.UI.Controls"
              xmlns:vm="using:ExifGlass.ViewModels"
              x:Class="ExifGlass.Views.RailPanel"
@@ -29,23 +29,23 @@
                   Margin="0,14,0,0"
                   Spacing="4">
         <DockPanel Height="22" Margin="10,0">
-          <ui:GlassButton Name="AllGroupsButton"
-                          Height="22"
-                          Margin="0,0,-6,0"
-                          Classes="link"
-                          Command="{Binding ToggleAllGroupsCommand}"
-                          Content="{Binding AllGroupsLabel}"
-                          CornerRadius="{StaticResource RadiusControl22}"
-                          DockPanel.Dock="Right"
-                          FontSize="{StaticResource FontSizeMeta}" />
+          <s:SButton Name="AllGroupsButton"
+                     Height="22"
+                     Margin="0,0,-6,0"
+                     Classes="link"
+                     Command="{Binding ToggleAllGroupsCommand}"
+                     Content="{Binding AllGroupsLabel}"
+                     CornerRadius="{StaticResource RadiusControl22}"
+                     DockPanel.Dock="Right"
+                     FontSize="{StaticResource FontSizeMeta}" />
           <StackPanel VerticalAlignment="Center"
                       Orientation="Horizontal"
                       Spacing="6">
             <TextBlock VerticalAlignment="Center"
-                       tok:Typography.Role="Overline"
+                       s:Typography.Role="Overline"
                        Foreground="{DynamicResource TextSecondaryBrush}"
                        Text="{l:Lang Rail_Groups}" />
-            <ui:Badge Name="GroupCountBadge"
+            <s:SBadge Name="GroupCountBadge"
                       VerticalAlignment="Center"
                       Kind="Count"
                       Text="{Binding GroupCountLabel}" />
@@ -80,7 +80,7 @@
         <TextBlock Height="22"
                    Margin="10,0"
                    Padding="0,4,0,0"
-                   tok:Typography.Role="Overline"
+                   s:Typography.Role="Overline"
                    Foreground="{DynamicResource TextSecondaryBrush}"
                    Text="{l:Lang Rail_QuickFilters}" />
         <!--  AI chips first, on a line of their own (AI addendum question 3)  -->
@@ -93,7 +93,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:QuickFilterItem">
-                <ui:Chip Classes.ai="{Binding IsAi}"
+                <s:SChip Classes.highlight="{Binding IsAi}"
                          Content="{Binding Label}"
                          Count="{Binding Count}"
                          Icon="{Binding Icon}"
@@ -111,7 +111,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:QuickFilterItem">
-                <ui:Chip Content="{Binding Label}"
+                <s:SChip Content="{Binding Label}"
                          Count="{Binding Count}"
                          Icon="{Binding Icon}"
                          IsChecked="{Binding IsOn, Mode=OneWay}"

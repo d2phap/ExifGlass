@@ -23,9 +23,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
-using ExifGlass.UI.Controls;
-using ExifGlass.UI.Gallery;
-using ExifGlass.UI.Tokens;
+using ExifGlass.Gallery;
+using SusanooUI.Controls;
+using SusanooUI.Tokens;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;
@@ -121,7 +121,7 @@ public class GalleryTests
             var count = 0;
             Render.CaptureSettled(content, WIDTH, HEIGHT, ThemeVariant.Light, _ =>
             {
-                foreach (var border in content.GetVisualDescendants().OfType<SquircleBorder>())
+                foreach (var border in content.GetVisualDescendants().OfType<SSquircleBorder>())
                 {
                     if (border.TemplatedParent is not Visual owner) continue;
 
@@ -159,7 +159,7 @@ public class GalleryTests
         MotionTokens.IsFrozen = true;
         try
         {
-            var window = new GalleryWindow();
+            var window = new GalleryWindow("ExifGlass Design Gallery", DesignGalleryCatalog.Build);
             window.Show();
             window.Rebuild();
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
@@ -181,8 +181,8 @@ public class GalleryTests
 
     #region Private methods
 
-    // what a part paints: its own box (an outset focus ring) and where its outset shadows are still clearly visible, spread and offset plus one blur sigma (SquircleBorder's conversion)
-    private static Rect PaintReach(SquircleBorder border)
+    // what a part paints: its own box (an outset focus ring) and where its outset shadows are still clearly visible, spread and offset plus one blur sigma (SSquircleBorder's conversion)
+    private static Rect PaintReach(SSquircleBorder border)
     {
         var reach = new Rect(border.Bounds.Size);
         var shadows = border.BoxShadow;

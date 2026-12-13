@@ -30,9 +30,10 @@ using ExifGlass.Core.Export;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Metadata;
 using ExifGlass.UI.Controls;
-using ExifGlass.UI.Tokens;
 using ExifGlass.ViewModels;
 using ExifGlass.Views;
+using SusanooUI.Controls;
+using SusanooUI.Tokens;
 using System.Buffers;
 using System.Text;
 using Xunit;
@@ -70,7 +71,7 @@ public class EditingTests
         Assert.Null(bar.Note);
         Assert.Equal(58, bar.Bounds.Height, 0.5);
         Assert.Equal(viewport - 58, table.Scroller.Viewport.Height, 0.5);
-        var panel = shell.Window.Table.Table.FindAncestorOfType<SquircleBorder>()!;
+        var panel = shell.Window.Table.Table.FindAncestorOfType<SSquircleBorder>()!;
         Assert.Equal(panel.Bounds.Bottom, bar.Bounds.Top, 0.5);
 
         var recorder = new RecordingShell();
@@ -459,8 +460,8 @@ public class EditingTests
         Assert.True(vm.FocusedTag!.IsBinary);
         Assert.True(vm.FocusedTag.IsReadOnly);
         var card = Inspector(shell).TagCard;
-        Assert.True(Part<GlassButton>(card, "PART_SaveBinary").IsVisible);
-        Assert.False(Part<GlassButton>(card, "PART_Edit").IsVisible);
+        Assert.True(Part<SButton>(card, "PART_SaveBinary").IsVisible);
+        Assert.False(Part<SButton>(card, "PART_Edit").IsVisible);
 
         var recorder = new RecordingShell();
         vm.Shell = recorder;
@@ -483,7 +484,7 @@ public class EditingTests
         shell.Settle();
 
         var card = Inspector(shell).TagCard;
-        var ring = Part<SquircleBorder>(card, "PART_WellRing");
+        var ring = Part<SSquircleBorder>(card, "PART_WellRing");
         var value = Part<SelectableTextBlock>(card, "PART_Value");
         Assert.Null(value.FocusAdorner);
         Assert.Equal(0, ring.Opacity);
@@ -492,7 +493,7 @@ public class EditingTests
         shell.Settle(250);
         Assert.Equal(1, ring.Opacity);
 
-        Part<GlassButton>(card, "PART_Close").Focus(NavigationMethod.Tab);
+        Part<SButton>(card, "PART_Close").Focus(NavigationMethod.Tab);
         shell.Settle(250);
         Assert.Equal(0, ring.Opacity);
     }
@@ -531,7 +532,7 @@ public class EditingTests
             var window = Show(panel, 480);
             var host = Part<Panel>(panel, "PART_TextHost");
             var text = Part<SelectableTextBlock>(panel, "PART_Text");
-            var copy = Part<GlassButton>(panel, "PART_Copy");
+            var copy = Part<SButton>(panel, "PART_Copy");
             var buttons = Part<Panel>(panel, "PART_Buttons");
 
             // DS 6.12: one line of 20 with an ellipsis, Copy beside Expand
@@ -561,7 +562,7 @@ public class EditingTests
             panel.IsWrite = true;
             panel.Tokens = [new("exiftool", CommandTokenKind.Executable), new("\"-XMP:Title=a\nb\"", CommandTokenKind.Write), new("a.jpg", CommandTokenKind.Path)];
             Dispatcher.UIThread.RunJobs();
-            Assert.True(Part<Badge>(panel, "PART_Write").IsVisible);
+            Assert.True(Part<SBadge>(panel, "PART_Write").IsVisible);
             Assert.Equal("exiftool \"-XMP:Title=a↵b\" a.jpg", string.Concat(text.Inlines!.OfType<Run>().Select(r => r.Text)));
             window.Close();
         }
@@ -606,7 +607,7 @@ public class EditingTests
     public void ACardSlotPushesTheCardsBelowAsItOpensAndCloses()
     {
         var card = new Border { Height = 100 };
-        var slot = new CardSlot { Padding = new Thickness(0, 0, 0, 8), Child = card };
+        var slot = new SCardSlot { Padding = new Thickness(0, 0, 0, 8), Child = card };
         var below = new Border { Height = 50 };
         var stack = new StackPanel { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, Children = { slot, below } };
         var window = Show(stack, 300);
@@ -702,14 +703,14 @@ public class EditingTests
             bar.Padding = new Thickness(0, 8, 0, 0);
             Dispatcher.UIThread.RunJobs();
             Assert.InRange(bar.Bounds.Height, 58, 58.5);
-            Assert.Equal(8, Part<SquircleBorder>(bar, "PART_Card").Bounds.Top, 0.5);
+            Assert.Equal(8, Part<SSquircleBorder>(bar, "PART_Card").Bounds.Top, 0.5);
 
             bar.Note = "The location in the Content Credentials stays";
             bar.IsSaving = true;
             Dispatcher.UIThread.RunJobs();
             Assert.True(Part<DockPanel>(bar, "PART_Note").IsVisible);
             Assert.True(Part<TextBlock>(bar, "PART_SavingText").IsVisible);
-            Assert.True(bar.GetVisualDescendants().OfType<SpinningIcon>().Single().IsSpinning);
+            Assert.True(bar.GetVisualDescendants().OfType<SSpinningIcon>().Single().IsSpinning);
 
             bar.IsOpen = false;
             Wait(20);

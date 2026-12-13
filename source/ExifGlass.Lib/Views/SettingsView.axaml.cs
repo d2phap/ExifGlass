@@ -21,9 +21,9 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using ExifGlass.Core.Localization;
-using ExifGlass.UI.Controls;
 using ExifGlass.UI.Localization;
 using ExifGlass.ViewModels;
+using SusanooUI.Controls;
 using System.ComponentModel;
 
 namespace ExifGlass.Views;

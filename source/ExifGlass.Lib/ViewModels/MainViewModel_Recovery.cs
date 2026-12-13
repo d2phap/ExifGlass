@@ -18,7 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 using ExifGlass.Core.Editing;
 using ExifGlass.Core.Localization;
-using ExifGlass.UI.Controls;
+using SusanooUI.Controls;
 
 namespace ExifGlass.ViewModels;
 
@@ -71,7 +71,7 @@ public sealed partial class MainViewModel
 
         var changed = recovery.FileChanged(file.Length, file.LastWriteTimeUtc);
         var answer = await Shell.AskAsync(new DialogRequest(AppText.RecoveryTitle(recovery.FileName), AppText.RecoveryBody(recovery.PendingCount, changed),
-            Lang.Current[LangId._Restore], Lang.Current[LangId._Discard], Lang.Current[LangId._NotNow], Icon: IconId.History));
+            Lang.Current[LangId._Restore], Lang.Current[LangId._Discard], Lang.Current[LangId._NotNow], Icon: Icons.History));
 
         if (answer == DialogAnswer.Secondary) RecoveryFile.Delete(directory);
         if (answer != DialogAnswer.Primary) return false;

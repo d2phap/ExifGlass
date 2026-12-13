@@ -29,8 +29,9 @@ using ExifGlass.Core.Localization;
 using ExifGlass.Core.Metadata;
 using ExifGlass.Services;
 using ExifGlass.UI.Controls;
-using ExifGlass.UI.Tokens;
 using SkiaSharp;
+using SusanooUI.Controls;
+using SusanooUI.Tokens;
 using System.Runtime.InteropServices;
 using Xunit;
 
@@ -94,7 +95,7 @@ public class PanelTests
         var row = new RailGroupRow { Width = 220, Group = "EXIF", Text = "EXIF", Count = "57" };
         var window = Show(row);
         var (check, jump) = (Part<Button>(row, "PART_Check"), Part<Button>(row, "PART_Jump"));
-        bool Held(Button b) => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(b).OfType<InteractionOverlay>().Single().IsHeld;
+        bool Held(Button b) => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(b).OfType<SInteractionOverlay>().Single().IsHeld;
 
         Assert.False(Held(check) || Held(jump));
         window.MouseMove(row.TranslatePoint(new Point(80, 16), window)!.Value);
@@ -174,9 +175,9 @@ public class PanelTests
         // the button comes with the first hover and copies the value as shown, named for its toast
         foreach (var label in new[] { "Shutter", "Lens" })
         {
-            var host = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(cards).OfType<CopyHost>().Single(h => h.CopyLabel == label);
+            var host = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(cards).OfType<SCopyHost>().Single(h => h.CopyLabel == label);
             window.MouseMove(host.TranslatePoint(new Point(40, 20), window)!.Value);
-            var button = host.Children.OfType<GlassButton>().Single();
+            var button = host.Children.OfType<SButton>().Single();
             Dispatcher.UIThread.RunJobs();
             Assert.Equal((28, 28), (button.Bounds.Width, button.Bounds.Height));
             var at = button.TranslatePoint(new Point(11, 11), window)!.Value;
@@ -214,7 +215,7 @@ public class PanelTests
         Assert.Null(cells[1].Prefix);
         Assert.False(cells[2].HasValue);
         Assert.False(cells[3].HasValue);
-        Assert.Equal("1/250", CountUpText.FormatValue(cells[1].Value, cells[1].Format));
+        Assert.Equal("1/250", SCountUpText.FormatValue(cells[1].Value, cells[1].Format));
 
         // the card hides when none of the four has a value
         Assert.True(ExposureCard.HasReadout(items));
@@ -230,7 +231,7 @@ public class PanelTests
         var rows = DetailsCard.BuildRows(items);
 
         Assert.Equal(["Camera", "Location"], rows.Select(r => r.Label));
-        Assert.Equal([IconId.Camera, IconId.Location], rows.Select(r => r.Icon));
+        Assert.Equal([Icons.Camera, Icons.Location], rows.Select(r => r.Icon));
         Assert.True(rows[0].IsFirst);
         Assert.False(rows[1].IsFirst);
         Assert.True(rows[1].HasLink);

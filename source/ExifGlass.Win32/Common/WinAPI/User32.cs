@@ -24,25 +24,12 @@ internal static partial class User32
 {
     #region Constants
 
-    // "Animation effects" in Settings; off also turns off DWM's window transitions
-    public const uint SPI_GETCLIENTAREAANIMATION = 0x1042;
-
-    public const int GWL_EXSTYLE = -20;
-    public const long WS_EX_TOPMOST = 0x8;
-
     public const uint ASFW_ANY = uint.MaxValue;
 
     #endregion // Constants
 
 
     #region Native methods
-
-    [LibraryImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    public static partial bool SystemParametersInfoW(uint action, uint param, out int value, uint winIni);
-
-    [LibraryImport("user32.dll")]
-    public static partial nint GetWindowLongPtrW(nint windowHandle, int index);
 
     [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

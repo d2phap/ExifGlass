@@ -54,6 +54,8 @@ function Invoke-FreshPublish([string]$Arch, [switch]$Reuse) {
         Write-Host "    reusing $publishDir (local iteration only)"
     }
     else {
+        # A release takes the Susanoo UI package (D7), never the sibling checkout's projects
+        $env:SusanooUIUsePackage = 'true'
         & pwsh -NoProfile -ExecutionPolicy Bypass -File $PublishAot $rid | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "publish-aot failed for $rid (exit $LASTEXITCODE)" }
     }

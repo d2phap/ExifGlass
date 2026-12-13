@@ -28,8 +28,9 @@ using ExifGlass.Core.Editing;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Metadata;
 using ExifGlass.UI.Localization;
-using ExifGlass.UI.Motion;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Controls;
+using SusanooUI.Motion;
+using SusanooUI.Tokens;
 using System.Globalization;
 using System.Windows.Input;
 
@@ -70,7 +71,7 @@ public sealed record SelectedTagView(
 
     public bool HasFormat => Format != TagIdRule.NONE;
 
-    public string ShownValue => ShownText.Well(Value);
+    public string ShownValue => UiText.Well(Value);
 
     public string ShownRaw => IsRawSame ? Lang.Current[LangId.Inspector_SameAsValue] : ShownText.Cut(Raw, ShownText.CELL);
 
@@ -282,7 +283,7 @@ public class SelectedTagCard : TemplatedControl
     /// <summary>
     /// Plays the inspector's entry: fade and a 12 px rise in 400 ms (DS 5.2).
     /// </summary>
-    public void Appear() => Card.PlayAppear(this);
+    public void Appear() => SCard.PlayAppear(this);
 
 
     /// <summary>
@@ -769,7 +770,7 @@ public sealed record ExposureCellView(string Label, double Value, CountUpFormat 
     /// <summary>
     /// Gets the readout as shown once it has counted up, "f/1.5" or "1/5882": what its copy button copies.
     /// </summary>
-    public string? Text => HasValue ? string.Concat(Prefix, CountUpText.FormatValue(Value, Format), Suffix) : null;
+    public string? Text => HasValue ? string.Concat(Prefix, SCountUpText.FormatValue(Value, Format), Suffix) : null;
 
     #endregion // Properties
 }
@@ -875,7 +876,7 @@ public class ExposureCard : TemplatedControl
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        CopyHost.Route(this, () => CopyCommand);
+        CopyRoute.To(this, () => CopyCommand);
     }
 
     #endregion // Protected methods
@@ -885,7 +886,7 @@ public class ExposureCard : TemplatedControl
 /// <summary>
 /// One Details row: icon, label, value, an optional sub-label and link; the first has no line above it.
 /// </summary>
-public sealed record DetailRowView(IconId Icon, string Label, string Value, string Sub, string? Link, bool IsFirst)
+public sealed record DetailRowView(IconKey Icon, string Label, string Value, string Sub, string? Link, bool IsFirst)
 {
     #region Properties
 
@@ -913,10 +914,10 @@ public class DetailsCard : TemplatedControl
     public const string AI_TRAINING = "AI training";
 
     // DerivedInfo's labels find the rows; the text is what the card shows
-    private static readonly (string Label, IconId Icon, LangId Text)[] ROWS =
+    private static readonly (string Label, IconKey Icon, LangId Text)[] ROWS =
     [
-        ("Camera", IconId.Camera, LangId.Inspector_Camera), ("Lens", IconId.Aperture, LangId.Inspector_Lens), ("Captured", IconId.Clock, LangId.Inspector_Captured),
-        ("Location", IconId.Location, LangId.Inspector_Location), ("Software", IconId.WindowConsole, LangId.Inspector_Software), (AI_TRAINING, IconId.AiNoTraining, LangId.Inspector_AiTraining),
+        ("Camera", Icons.Camera, LangId.Inspector_Camera), ("Lens", Icons.Aperture, LangId.Inspector_Lens), ("Captured", Icons.Clock, LangId.Inspector_Captured),
+        ("Location", Icons.Location, LangId.Inspector_Location), ("Software", Icons.WindowConsole, LangId.Inspector_Software), (AI_TRAINING, AppIcons.AiNoTraining, LangId.Inspector_AiTraining),
     ];
 
     public static readonly StyledProperty<IReadOnlyList<DetailItem>?> ItemsProperty =
@@ -938,7 +939,7 @@ public class DetailsCard : TemplatedControl
     public DetailsCard()
     {
         UpdatePseudoClasses();
-        CopyHost.Route(this, () => CopyCommand);
+        CopyRoute.To(this, () => CopyCommand);
     }
 
     #endregion // Constructors

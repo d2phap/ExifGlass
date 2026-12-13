@@ -22,16 +22,16 @@ using Avalonia.Input;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Settings;
 using ExifGlass.UI.Localization;
-using ExifGlass.UI.Windows;
 using ExifGlass.ViewModels;
 using ExifGlass.Views;
+using SusanooUI.Windows;
 
 namespace ExifGlass.Windows;
 
 /// <summary>
 /// The Settings window (DS 6.15): 560 wide at least, owned by the main window, placement saved; OK saves, Cancel, Esc or the close button restores the theme.
 /// </summary>
-public sealed class SettingsWindow : OwnedWindow
+public sealed class SettingsWindow : SOwnedWindow
 {
     #region Fields and constants
 
@@ -68,7 +68,7 @@ public sealed class SettingsWindow : OwnedWindow
 /// <summary>
 /// The About window, sized as FewerPhotos's (owner at the P9 review): 520 wide at least, owned by the main window, placement saved.
 /// </summary>
-public sealed class AboutWindow : OwnedWindow
+public sealed class AboutWindow : SOwnedWindow
 {
     #region Fields and constants
 

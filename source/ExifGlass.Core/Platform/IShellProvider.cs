@@ -26,11 +26,6 @@ public interface IShellProvider
     #region Properties
 
     /// <summary>
-    /// Gets whether the OS animates owned windows itself as they open and close (S4: DWM does unless Animation effects are off).
-    /// </summary>
-    bool AnimatesOwnedWindows => false;
-
-    /// <summary>
     /// Gets the MSIX package family the app runs from, which tells the Store build from the sideload one; null without a package (the ZIP, macOS, Linux).
     /// </summary>
     string? PackageFamilyName => null;
@@ -39,16 +34,6 @@ public interface IShellProvider
 
 
     #region Methods
-
-    /// <summary>
-    /// Gives the window the native Mica backdrop; false when the OS can't.
-    /// </summary>
-    bool TrySetMicaBackdrop(nint windowHandle);
-
-    /// <summary>
-    /// Whether the OS keeps a window above all others, whoever set it (the app's Pin, or a tool such as PowerToys Always On Top).
-    /// </summary>
-    bool IsTopmost(nint windowHandle) => false;
 
     /// <summary>
     /// Lets the open window come to the front when this launch hands it a file: Windows refuses a background process otherwise.

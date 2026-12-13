@@ -19,7 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Tokens;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -27,7 +27,7 @@ using Xunit;
 namespace ExifGlass.UI.Tests;
 
 /// <summary>
-/// Source checks over the XAML of the design system and the app (plan 5.1, 5.3, S1, S3).
+/// Source checks over ExifGlass's own XAML and code (plan 5.1, 5.3, S1, S3); the design system's run in SusanooUI.Tests.
 /// </summary>
 public partial class LintTests
 {
@@ -79,7 +79,7 @@ public partial class LintTests
 
 
     [Fact]
-    public void SquircleBorderPartsAreStyledAsBorder()
+    public void SSquircleBorderPartsAreStyledAsBorder()
     {
         var offenders = new List<string>();
         foreach (var file in ViewFiles())
@@ -113,18 +113,50 @@ public partial class LintTests
         Assert.True(missing.Count == 0, "Missing resources:\n" + string.Join("\n", missing));
     }
 
+
+    [Fact]
+    public void NoTypeKeepsTheOldPrefix()
+    {
+        // Appendix D (D2): the design system's types take S; ExifGlass and ImageGlass are product names, and About's logo writes a Glass run
+        var offenders = new List<string>();
+        foreach (var file in SourceFiles())
+        {
+            foreach (Match m in OldPrefixWord().Matches(File.ReadAllText(file)))
+            {
+                var word = m.Value;
+                if (word == "Glass" || word.Contains("ExifGlass", StringComparison.OrdinalIgnoreCase) || word.Contains("ImageGlass", StringComparison.OrdinalIgnoreCase)) continue;
+
+                offenders.Add($"{Rel(file)}: {word}");
+            }
+        }
+
+        Assert.True(offenders.Count == 0, "Names with the old prefix (Appendix D):\n" + string.Join("\n", offenders));
+    }
+
     #endregion // Tests
 
 
     #region Private methods
 
-    // the design system's themes and every view of the app; the token and icon sources are generated
+    // the app's own themes and every view of the app
     private static IEnumerable<string> ViewFiles()
     {
         var source = Render.SourceDir;
-        var ui = Directory.GetFiles(Path.Combine(source, "ExifGlass.UI", "Themes"), "*.axaml").Where(f => !f.EndsWith("Icons.axaml", StringComparison.Ordinal));
+        var ui = Directory.GetFiles(Path.Combine(source, "ExifGlass.UI", "Themes"), "*.axaml");
         var lib = Directory.GetFiles(Path.Combine(source, "ExifGlass.Lib"), "*.axaml", SearchOption.AllDirectories).Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal) && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal));
         return ui.Concat(lib);
+    }
+
+
+    // every C# and XAML source of the UI, the app, its heads and these tests
+    private static IEnumerable<string> SourceFiles()
+    {
+        var source = Render.SourceDir;
+        string[] roots = ["ExifGlass.UI", "ExifGlass.Lib", "ExifGlass.Win32", "ExifGlass.Mac", "ExifGlass.Linux", Path.Combine("tests", "ExifGlass.UI.Tests")];
+        return roots
+            .SelectMany(r => Directory.EnumerateFiles(Path.Combine(source, r), "*.*", SearchOption.AllDirectories))
+            .Where(f => f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".axaml", StringComparison.Ordinal))
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal) && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal));
     }
 
 
@@ -178,12 +210,16 @@ public partial class LintTests
     private static partial Regex ElementWithLineHeight();
 
 
-    [GeneratedRegex(@"Selector=""[^""]*\|SquircleBorder[^""]*""")]
+    [GeneratedRegex(@"Selector=""[^""]*\|SSquircleBorder[^""]*""")]
     private static partial Regex SquircleSelector();
 
 
     [GeneratedRegex(@"\{(DynamicResource|StaticResource)\s+([^}\s]+)\}")]
     private static partial Regex ResourceReference();
+
+
+    [GeneratedRegex(@"\b\w*Glass\w*\b")]
+    private static partial Regex OldPrefixWord();
 
     #endregion // Private methods
 }

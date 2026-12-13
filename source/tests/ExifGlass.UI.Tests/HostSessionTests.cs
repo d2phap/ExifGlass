@@ -23,8 +23,8 @@ using ExifGlass.Core.Export;
 using ExifGlass.Core.Integration;
 using ExifGlass.Core.Settings;
 using ExifGlass.Integration;
-using ExifGlass.UI.Controls;
 using ExifGlass.ViewModels;
+using SusanooUI.Controls;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;

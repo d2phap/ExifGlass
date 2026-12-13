@@ -20,9 +20,9 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using ExifGlass.Core.Localization;
-using ExifGlass.UI;
 using ExifGlass.ViewModels;
 using ExifGlass.Windows;
+using SusanooUI;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;
@@ -42,6 +42,8 @@ public sealed class LanguageTests
           "Items": {
             "_About": "Giới thiệu",
             "_Settings": "Cài đặt",
+            "_Cancel": "Hủy",
+            "_ClearSearch": "Xóa tìm kiếm",
             "_Tags": "{0:N0} thẻ",
             "Toolbar_Search": "Tìm kiếm",
             "Toolbar_OpenFileTip": "Mở tệp ({0})",
@@ -88,6 +90,8 @@ public sealed class LanguageTests
             Assert.EndsWith(" thẻ", shell.ViewModel.Summary, StringComparison.Ordinal);
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "NHÓM");
             Assert.Contains(window.GetVisualDescendants().OfType<DataGridColumnHeader>(), h => Equals(h.Content, "TÊN THẺ"));
+            Assert.Equal("Hủy", SusanooStrings.Get(SusanooText.Cancel));
+            Assert.True(window.TryFindResource(SusanooText.ClearSearch, out var clear) && Equals(clear, "Xóa tìm kiếm"));
 
             vm.OkCommand.Execute(null);
             shell.Settle(300);
@@ -108,6 +112,7 @@ public sealed class LanguageTests
             Assert.Equal("Search", window.Toolbar.Search.PlaceholderText);
             Assert.Equal("About", about.Title);
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "GROUPS");
+            Assert.True(window.TryFindResource(SusanooText.ClearSearch, out clear) && Equals(clear, "Clear search"));
             about.Close();
         }
         finally

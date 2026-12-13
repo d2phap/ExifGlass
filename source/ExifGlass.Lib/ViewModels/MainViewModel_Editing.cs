@@ -23,7 +23,7 @@ using ExifGlass.Core.Editing;
 using ExifGlass.Core.ExifTool;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Metadata;
-using ExifGlass.UI.Controls;
+using SusanooUI.Controls;
 
 namespace ExifGlass.ViewModels;
 
@@ -133,7 +133,7 @@ public sealed partial class MainViewModel
         if (!HasPending || Shell is null || Document is not { } doc) return true;
 
         var answer = await Shell.AskAsync(new DialogRequest(AppText.UnsavedTitle(doc.FileName), AppText.UnsavedBody(PendingCount),
-            Lang.Current[LangId._Save], Lang.Current[LangId._Discard], Icon: IconId.Save));
+            Lang.Current[LangId._Save], Lang.Current[LangId._Discard], Icon: Icons.Save));
 
         switch (answer)
         {
@@ -328,7 +328,7 @@ public sealed partial class MainViewModel
         if (Shell is { } shell && doc.HasChangedOnDisk())
         {
             var answer = await shell.AskAsync(new DialogRequest(AppText.ChangedTitle(doc.FileName), AppText.ChangedBody(edits.PendingCount),
-                Lang.Current[LangId._Save], Lang.Current[LangId._Reload], Icon: IconId.ArrowSync));
+                Lang.Current[LangId._Save], Lang.Current[LangId._Reload], Icon: Icons.ArrowSync));
 
             if (answer == DialogAnswer.Secondary)
             {

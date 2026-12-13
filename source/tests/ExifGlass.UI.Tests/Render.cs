@@ -22,7 +22,7 @@ using Avalonia.Headless;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using ExifGlass.UI.Windows;
+using SusanooUI.Windows;
 
 namespace ExifGlass.UI.Tests;
 
@@ -73,7 +73,7 @@ public static class Render
     public static WriteableBitmap CaptureSettled(Control content, double width, double height, ThemeVariant theme, Action<Window>? inspect = null, int settleMs = 700)
     {
         var window = new Window { Width = width, Height = height, RequestedThemeVariant = theme, Content = content };
-        AppWindow.Prepare(window);
+        WindowChrome.Prepare(window);
         window.Show();
 
         var clock = System.Diagnostics.Stopwatch.StartNew();

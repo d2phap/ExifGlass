@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:l="using:ExifGlass.UI.Localization"
              xmlns:app="using:ExifGlass"
-             xmlns:tok="using:ExifGlass.UI.Tokens"
              xmlns:ui="using:ExifGlass.UI.Controls"
              xmlns:vm="using:ExifGlass.ViewModels"
              x:Class="ExifGlass.Views.SettingsView"
@@ -14,7 +14,7 @@
     <ScrollViewer Name="Scroller" HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="24,8,24,20">
         <TextBlock Margin="0,10,0,4"
-                   tok:Typography.Role="Overline"
+                   s:Typography.Role="Overline"
                    Foreground="{DynamicResource TextSecondaryBrush}"
                    Text="{l:Lang Settings_General}" />
 
@@ -24,27 +24,27 @@
                 BorderThickness="0,0,0,1">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
             <StackPanel VerticalAlignment="Center">
-              <TextBlock tok:Typography.Role="BodyStrong" Text="{l:Lang Settings_AppTheme}" />
-              <TextBlock tok:Typography.Role="Meta"
+              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_AppTheme}" />
+              <TextBlock s:Typography.Role="Meta"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Settings_AppThemeDesc}"
                          TextWrapping="Wrap" />
             </StackPanel>
-            <ui:SegmentedControl Name="ThemeChoice"
+            <s:SSegmentedControl Name="ThemeChoice"
                                  Grid.Column="1"
                                  MinWidth="246"
                                  VerticalAlignment="Center"
                                  AutomationProperties.Name="{l:Lang Settings_AppTheme}"
                                  SelectedIndex="{Binding ThemeIndex}">
-              <ui:SegmentedControl.ItemsPanel>
+              <s:SSegmentedControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <UniformGrid Rows="1" />
                 </ItemsPanelTemplate>
-              </ui:SegmentedControl.ItemsPanel>
-              <ui:SegmentedItem Content="{l:Lang Settings_ThemeSystem}" Icon="{x:Static ui:IconId.DarkTheme}" />
-              <ui:SegmentedItem Content="{l:Lang Settings_ThemeLight}" Icon="{x:Static ui:IconId.WeatherSunny}" />
-              <ui:SegmentedItem Content="{l:Lang Settings_ThemeDark}" Icon="{x:Static ui:IconId.WeatherMoon}" />
-            </ui:SegmentedControl>
+              </s:SSegmentedControl.ItemsPanel>
+              <s:SSegmentedItem Content="{l:Lang Settings_ThemeSystem}" Icon="{x:Static s:Icons.DarkTheme}" />
+              <s:SSegmentedItem Content="{l:Lang Settings_ThemeLight}" Icon="{x:Static s:Icons.WeatherSunny}" />
+              <s:SSegmentedItem Content="{l:Lang Settings_ThemeDark}" Icon="{x:Static s:Icons.WeatherMoon}" />
+            </s:SSegmentedControl>
           </Grid>
         </Border>
 
@@ -55,13 +55,13 @@
                 BorderThickness="0,0,0,1">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
             <StackPanel VerticalAlignment="Center">
-              <TextBlock tok:Typography.Role="BodyStrong" Text="{l:Lang Settings_AccentColor}" />
-              <TextBlock tok:Typography.Role="Meta"
+              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_AccentColor}" />
+              <TextBlock s:Typography.Role="Meta"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Settings_AccentColorDesc}"
                          TextWrapping="Wrap" />
             </StackPanel>
-            <ui:SwatchPicker Name="AccentChoice"
+            <s:SSwatchPicker Name="AccentChoice"
                              Grid.Column="1"
                              VerticalAlignment="Center"
                              AutomationProperties.Name="{l:Lang Settings_AccentColor}"
@@ -77,34 +77,34 @@
                 BorderThickness="0,0,0,1">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
             <StackPanel VerticalAlignment="Center">
-              <TextBlock tok:Typography.Role="BodyStrong" Text="{l:Lang Settings_Language}" />
+              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_Language}" />
               <TextBlock Name="ContributorsText"
-                         tok:Typography.Role="Meta"
+                         s:Typography.Role="Meta"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          IsVisible="{Binding HasLanguageContributors}"
                          Text="{Binding LanguageContributors}"
                          TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-              <ui:GlassButton Name="LanguageMenuButton"
-                              VerticalAlignment="Center"
-                              AutomationProperties.Name="{l:Lang Settings_LanguageMore}"
-                              Classes="ghost"
-                              Icon="{x:Static ui:IconId.MoreHorizontal}"
-                              ToolTip.Tip="{l:Lang Settings_LanguageMore}">
-                <ui:GlassButton.Flyout>
+              <s:SButton Name="LanguageMenuButton"
+                         VerticalAlignment="Center"
+                         AutomationProperties.Name="{l:Lang Settings_LanguageMore}"
+                         Classes="ghost"
+                         Icon="{x:Static s:Icons.MoreHorizontal}"
+                         ToolTip.Tip="{l:Lang Settings_LanguageMore}">
+                <s:SButton.Flyout>
                   <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                    <ui:GlassMenuItem Name="InstallLanguageItem"
-                                      Click="InstallLanguageItem_Click"
-                                      Glyph="{x:Static ui:IconId.ArrowDownload}"
-                                      Header="{l:Lang Settings_LanguageInstall}" />
-                    <ui:GlassMenuItem Name="ExportLanguageItem"
-                                      Click="ExportLanguageItem_Click"
-                                      Glyph="{x:Static ui:IconId.ArrowUpload}"
-                                      Header="{l:Lang Settings_LanguageExport}" />
+                    <s:SMenuItem Name="InstallLanguageItem"
+                                 Click="InstallLanguageItem_Click"
+                                 Glyph="{x:Static s:Icons.ArrowDownload}"
+                                 Header="{l:Lang Settings_LanguageInstall}" />
+                    <s:SMenuItem Name="ExportLanguageItem"
+                                 Click="ExportLanguageItem_Click"
+                                 Glyph="{x:Static s:Icons.ArrowUpload}"
+                                 Header="{l:Lang Settings_LanguageExport}" />
                   </MenuFlyout>
-                </ui:GlassButton.Flyout>
-              </ui:GlassButton>
+                </s:SButton.Flyout>
+              </s:SButton>
               <ComboBox Name="LanguageChoice"
                         Width="246"
                         VerticalAlignment="Center"
@@ -133,8 +133,8 @@
                 BorderThickness="0,0,0,1">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel VerticalAlignment="Center">
-              <TextBlock tok:Typography.Role="BodyStrong" Text="{l:Lang Settings_AlwaysOnTop}" />
-              <TextBlock tok:Typography.Role="Meta"
+              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_AlwaysOnTop}" />
+              <TextBlock s:Typography.Role="Meta"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Settings_AlwaysOnTopDesc}"
                          TextWrapping="Wrap" />
@@ -153,8 +153,8 @@
                 BorderThickness="0,0,0,1">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel VerticalAlignment="Center">
-              <TextBlock tok:Typography.Role="BodyStrong" Text="{l:Lang Settings_EnableMultiInstances}" />
-              <TextBlock tok:Typography.Role="Meta"
+              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_EnableMultiInstances}" />
+              <TextBlock s:Typography.Role="Meta"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Settings_EnableMultiInstancesDesc}"
                          TextWrapping="Wrap" />
@@ -174,8 +174,8 @@
                 IsVisible="{Binding ShowsUpdates}">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel VerticalAlignment="Center">
-              <TextBlock tok:Typography.Role="BodyStrong" Text="{l:Lang Settings_CheckUpdates}" />
-              <TextBlock tok:Typography.Role="Meta"
+              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_CheckUpdates}" />
+              <TextBlock s:Typography.Role="Meta"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Settings_CheckUpdatesDesc}"
                          TextWrapping="Wrap" />
@@ -189,14 +189,14 @@
         </Border>
 
         <TextBlock Margin="0,18,0,6"
-                   tok:Typography.Role="Overline"
+                   s:Typography.Role="Overline"
                    Foreground="{DynamicResource TextSecondaryBrush}"
                    Text="{l:Lang Settings_ExifTool}" />
 
         <StackPanel Margin="0,0,0,14"
                     IsVisible="{Binding ShowsExifToolPath}"
                     Spacing="6">
-          <TextBlock tok:Typography.Role="BodyStrong" Text="{l:Lang Settings_ExecutablePath}" />
+          <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_ExecutablePath}" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <TextBox Name="PathBox"
                      AutomationProperties.Name="{l:Lang Settings_ExecutablePath}"
@@ -204,22 +204,22 @@
                      FontSize="{StaticResource FontSizeMono}"
                      PlaceholderText="{Binding ExifToolPlaceholder}"
                      Text="{Binding ExifToolPath}" />
-            <ui:GlassButton Name="BrowseButton"
-                            Grid.Column="1"
-                            Click="BrowseButton_Click"
-                            Content="{l:Lang _Browse}"
-                            Icon="{x:Static ui:IconId.FolderOpen}"
-                            ToolTip.Tip="{l:Lang Settings_BrowseTip}" />
+            <s:SButton Name="BrowseButton"
+                       Grid.Column="1"
+                       Click="BrowseButton_Click"
+                       Content="{l:Lang _Browse}"
+                       Icon="{x:Static s:Icons.FolderOpen}"
+                       ToolTip.Tip="{l:Lang Settings_BrowseTip}" />
           </Grid>
-          <ui:InlineNote Name="PathNote"
+          <s:SInlineNote Name="PathNote"
                          Icon="{Binding PathHintIcon}"
                          IsVisible="{Binding HasPathHint}"
                          Kind="{Binding PathHintKind}"
                          Text="{Binding PathHint}" />
         </StackPanel>
 
-        <ui:InlineNote Margin="0,0,0,14"
-                       Icon="{x:Static ui:IconId.LockClosed}"
+        <s:SInlineNote Margin="0,0,0,14"
+                       Icon="{x:Static s:Icons.LockClosed}"
                        IsVisible="{Binding ShowsSandboxNote}"
                        Kind="Info"
                        Text="{l:Lang Settings_SandboxNote}" />
@@ -227,38 +227,38 @@
         <StackPanel Spacing="6">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <TextBlock VerticalAlignment="Bottom"
-                       tok:Typography.Role="BodyStrong"
+                       s:Typography.Role="BodyStrong"
                        Text="{l:Lang Settings_Arguments}" />
             <TextBlock Grid.Column="1"
                        VerticalAlignment="Bottom"
-                       tok:Typography.Role="Meta"
+                       s:Typography.Role="Meta"
                        Foreground="{DynamicResource TextSecondaryBrush}"
                        Text="{l:Lang Settings_ArgumentsKeys}" />
           </Grid>
-          <ui:TokenField Name="ArgumentField" AutomationProperties.Name="{l:Lang Settings_Arguments}">
-            <ui:TokenField.Note>
-              <ui:InlineNote Name="ArgumentNote"
+          <s:STokenField Name="ArgumentField" AutomationProperties.Name="{l:Lang Settings_Arguments}" Placeholder="{l:Lang Settings_AddArgument}">
+            <s:STokenField.Note>
+              <s:SInlineNote Name="ArgumentNote"
                              Icon="{Binding ArgumentHintIcon}"
                              Kind="{Binding ArgumentHintKind}"
                              Text="{Binding ArgumentHint}" />
-            </ui:TokenField.Note>
-          </ui:TokenField>
+            </s:STokenField.Note>
+          </s:STokenField>
         </StackPanel>
 
         <!--  owner at the P9 review: Copy at the top right, above the command  -->
         <Grid Margin="0,12,0,0" ColumnDefinitions="*,Auto">
           <TextBlock VerticalAlignment="Center"
-                     tok:Typography.Role="Overline"
+                     s:Typography.Role="Overline"
                      Foreground="{DynamicResource TextSecondaryBrush}"
                      Text="{l:Lang Settings_CommandPreview}" />
-          <ui:GlassButton Name="CopyPreviewButton"
-                          Grid.Column="1"
-                          Margin="0,0,-6,0"
-                          AutomationProperties.Name="{l:Lang _CopyCommand}"
-                          Classes="ghost small"
-                          Command="{Binding CopyCommandLineCommand}"
-                          Icon="{x:Static ui:IconId.Copy}"
-                          ToolTip.Tip="{l:Lang _CopyCommand}" />
+          <s:SButton Name="CopyPreviewButton"
+                     Grid.Column="1"
+                     Margin="0,0,-6,0"
+                     AutomationProperties.Name="{l:Lang _CopyCommand}"
+                     Classes="ghost small"
+                     Command="{Binding CopyCommandLineCommand}"
+                     Icon="{x:Static s:Icons.Copy}"
+                     ToolTip.Tip="{l:Lang _CopyCommand}" />
         </Grid>
         <ui:CommandPreview Name="Preview" Tokens="{Binding PreviewTokens}" />
       </StackPanel>
@@ -272,28 +272,28 @@
             BorderBrush="{DynamicResource EmphasisA07Brush}"
             BorderThickness="0,1,0,0">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
-        <ui:GlassButton Name="ResetButton"
-                        Classes="ghost"
-                        Command="{Binding ResetCommand}"
-                        Content="{l:Lang _Reset}"
-                        Foreground="{DynamicResource TextSecondaryBrush}"
-                        Icon="{x:Static ui:IconId.ArrowReset}"
-                        ToolTip.Tip="{l:Lang Settings_ResetTip}" />
-        <ui:GlassButton Name="OkButton"
-                        Grid.Column="2"
-                        MinWidth="80"
-                        Classes="primary"
-                        Command="{Binding OkCommand}"
-                        Content="{l:Lang _Ok}" />
-        <ui:GlassButton Name="CancelButton"
-                        Grid.Column="3"
-                        MinWidth="80"
-                        Command="{Binding CancelCommand}"
-                        Content="{l:Lang _Cancel}" />
+        <s:SButton Name="ResetButton"
+                   Classes="ghost"
+                   Command="{Binding ResetCommand}"
+                   Content="{l:Lang _Reset}"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Icon="{x:Static s:Icons.ArrowReset}"
+                   ToolTip.Tip="{l:Lang Settings_ResetTip}" />
+        <s:SButton Name="OkButton"
+                   Grid.Column="2"
+                   MinWidth="80"
+                   Classes="primary"
+                   Command="{Binding OkCommand}"
+                   Content="{l:Lang _Ok}" />
+        <s:SButton Name="CancelButton"
+                   Grid.Column="3"
+                   MinWidth="80"
+                   Command="{Binding CancelCommand}"
+                   Content="{l:Lang _Cancel}" />
       </Grid>
     </Border>
 
-    <ui:ToastHost Name="Toasts" Grid.RowSpan="2" />
+    <s:SToastHost Name="Toasts" Grid.RowSpan="2" />
   </Grid>
 
 </UserControl>

@@ -26,6 +26,8 @@ using ExifGlass.Core.Settings;
 using ExifGlass.Diagnostics;
 using ExifGlass.Services;
 using ExifGlass.UI;
+using ExifGlass.UI.Localization;
+using SusanooUI.Windows;
 
 namespace ExifGlass;
 
@@ -44,7 +46,7 @@ public partial class App : Application
     #region Properties
 
     /// <summary>
-    /// Gets the running app's services; null in the gallery and in tests.
+    /// Gets the running app's services; null in tests.
     /// </summary>
     public static AppServices? Services { get; private set; }
 
@@ -57,7 +59,8 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         AppText.RegisterResources();
-        DesignSystem.Initialize(this);
+        LangResources.Attach(Resources);
+        WindowChrome.Icon = AppIcon.Create;
         if (OperatingSystem.IsMacOS()) Windows.MacMenuBar.AttachAppMenu(this, () => Services?.ViewModel);
     }
 
@@ -71,16 +74,6 @@ public partial class App : Application
         }
 
         var args = desktop.Args ?? [];
-
-#if DEBUG
-        if (AppBootstrap.IsGallery(args))
-        {
-            if (AppBootstrap.ReadTheme(args) is { } galleryTheme) RequestedThemeVariant = galleryTheme;
-            desktop.MainWindow = new UI.Gallery.GalleryWindow();
-            base.OnFrameworkInitializationCompleted();
-            return;
-        }
-#endif
 
         StartupClock.Mark("framework initialized");
         var services = Services = AppServices.Create(args);

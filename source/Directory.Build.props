@@ -1,4 +1,7 @@
 <Project>
+  <!-- Susanoo UI (D7): SusanooUIPath, the sibling susanoo-ui/source checkout, goes in this git-ignored file -->
+  <Import Project="$(MSBuildThisFileDirectory)Directory.Build.local.props" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.local.props')" />
+
   <PropertyGroup>
     <!-- Central app version: change it only here -->
     <ExifGlassVersion>3.0.0.1106</ExifGlassVersion>

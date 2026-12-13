@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 using Avalonia.Controls;
 using Avalonia.Threading;
 using ExifGlass.ViewModels;
+using SusanooUI.Controls;
 using System.ComponentModel;
 
 namespace ExifGlass.Views;
@@ -91,9 +92,9 @@ public partial class InspectorPanel : UserControl
         if (_appeared) return;
 
         _appeared = true;
-        UI.Controls.Card.PlayAppear(FrameCard);
-        UI.Controls.Card.PlayAppear(ExposureCard);
-        UI.Controls.Card.PlayAppear(DetailsCard);
+        SCard.PlayAppear(FrameCard);
+        SCard.PlayAppear(ExposureCard);
+        SCard.PlayAppear(DetailsCard);
     }
 
 
@@ -141,15 +142,15 @@ public partial class InspectorPanel : UserControl
 
             // a standing card that was hidden for an earlier file rises in when this one has something for it
             case nameof(MainViewModel.ShowPreviewCard):
-                if (_viewModel.ShowPreviewCard && !FrameCard.IsVisible) UI.Controls.Card.PlayAppear(FrameCard);
+                if (_viewModel.ShowPreviewCard && !FrameCard.IsVisible) SCard.PlayAppear(FrameCard);
                 break;
 
             case nameof(MainViewModel.ShowExposureCard):
-                if (_viewModel.ShowExposureCard && !ExposureCard.IsVisible) UI.Controls.Card.PlayAppear(ExposureCard);
+                if (_viewModel.ShowExposureCard && !ExposureCard.IsVisible) SCard.PlayAppear(ExposureCard);
                 break;
 
             case nameof(MainViewModel.ShowDetailsCard):
-                if (_viewModel.ShowDetailsCard && !DetailsCard.IsVisible) UI.Controls.Card.PlayAppear(DetailsCard);
+                if (_viewModel.ShowDetailsCard && !DetailsCard.IsVisible) SCard.PlayAppear(DetailsCard);
                 break;
 
             // on top of the cards (owner at G7): the inspector scrolls to it

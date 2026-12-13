@@ -24,8 +24,8 @@ using ExifGlass.Core.Localization;
 using ExifGlass.Core.Metadata;
 using ExifGlass.Core.Query;
 using ExifGlass.Services;
-using ExifGlass.UI;
 using ExifGlass.UI.Controls;
+using SusanooUI.Controls;
 using System.Globalization;
 
 namespace ExifGlass.ViewModels;

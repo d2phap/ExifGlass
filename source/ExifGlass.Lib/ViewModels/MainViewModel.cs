@@ -27,7 +27,7 @@ using ExifGlass.Core.Metadata;
 using ExifGlass.Core.Query;
 using ExifGlass.Core.Settings;
 using ExifGlass.Services;
-using ExifGlass.UI.Controls;
+using SusanooUI.Controls;
 
 namespace ExifGlass.ViewModels;
 
@@ -268,11 +268,11 @@ public sealed partial class MainViewModel : ObservableObject
     // Proto: "in 8 groups" makes room for the filter chips
     public bool ShowSummaryDetail => Document is not null && GroupCountFits && !HasFilterChips;
 
-    public IconId ThemeIcon => Theme switch
+    public IconKey ThemeIcon => Theme switch
     {
-        AppTheme.Light => IconId.WeatherSunny,
-        AppTheme.Dark => IconId.WeatherMoon,
-        _ => IconId.DarkTheme,
+        AppTheme.Light => Icons.WeatherSunny,
+        AppTheme.Dark => Icons.WeatherMoon,
+        _ => Icons.DarkTheme,
     };
 
     public string ThemeTooltip => AppText.ThemeTooltip(Theme, ThemeService.Next(Theme));

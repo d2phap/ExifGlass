@@ -29,6 +29,7 @@ using ExifGlass.Core.Export;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Query;
 using ExifGlass.UI.Localization;
+using SusanooUI.Controls;
 using System.Collections;
 using System.Collections.Specialized;
 using System.Diagnostics;
@@ -82,7 +83,7 @@ public partial class MetadataTable : Panel
     private readonly ItemSource _source = new();
     private readonly Panel _rowsArea;
     private readonly Canvas _ghostLayer;
-    private readonly SquircleBorder _ring;
+    private readonly SSquircleBorder _ring;
     private readonly SkeletonRows _skeleton;
     private readonly ContentControl _placeholder;
     private readonly StickyGroupHeader _sticky;
@@ -141,7 +142,7 @@ public partial class MetadataTable : Panel
         _grid.TemplateApplied += Grid_TemplateApplied;
 
         _ghostLayer = new Canvas { IsHitTestVisible = false };
-        _ring = new SquircleBorder { Classes = { "table-ring" }, IsHitTestVisible = false, IsVisible = false, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+        _ring = new SSquircleBorder { Classes = { "table-ring" }, IsHitTestVisible = false, IsVisible = false, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         _skeleton = new SkeletonRows(this) { IsVisible = false };
         _placeholder = new ContentControl { IsVisible = false, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Top };
         _sticky = new StickyGroupHeader { IsVisible = false, VerticalAlignment = VerticalAlignment.Top, Height = GROUP_HEADER_HEIGHT };

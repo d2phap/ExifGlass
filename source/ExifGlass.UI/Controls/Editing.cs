@@ -25,8 +25,9 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
-using ExifGlass.UI.Motion;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Controls;
+using SusanooUI.Motion;
+using SusanooUI.Tokens;
 using System.Windows.Input;
 
 namespace ExifGlass.UI.Controls;
@@ -335,7 +336,7 @@ public class AddTagCard : TemplatedControl
     /// <summary>
     /// Plays the inspector's entry: fade and a 12 px rise in 400 ms (DS 5.2).
     /// </summary>
-    public void Appear() => Card.PlayAppear(this);
+    public void Appear() => SCard.PlayAppear(this);
 
 
     /// <summary>

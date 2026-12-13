@@ -25,8 +25,10 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Styling;
 using ExifGlass.Core.Ai;
-using ExifGlass.UI.Motion;
 using ExifGlass.UI.Tokens;
+using SusanooUI.Controls;
+using SusanooUI.Motion;
+using SusanooUI.Tokens;
 using System.Windows.Input;
 
 namespace ExifGlass.UI.Controls;
@@ -271,10 +273,10 @@ public class FileCard : TemplatedControl
     public static readonly StyledProperty<ICommand?> AiBadgeCommandProperty =
         AvaloniaProperty.Register<FileCard, ICommand?>(nameof(AiBadgeCommand));
 
-    public static readonly DirectProperty<FileCard, IconId> AiIconProperty =
-        AvaloniaProperty.RegisterDirect<FileCard, IconId>(nameof(AiIcon), c => c.AiIcon);
+    public static readonly DirectProperty<FileCard, IconKey> AiIconProperty =
+        AvaloniaProperty.RegisterDirect<FileCard, IconKey>(nameof(AiIcon), c => c.AiIcon);
 
-    private IconId _aiIcon = IconId.Sparkle;
+    private IconKey _aiIcon = Icons.Sparkle;
 
     private CompositionBar? _bar;
     private Control? _image;
@@ -341,7 +343,7 @@ public class FileCard : TemplatedControl
     /// <summary>
     /// Gets the badge's icon: the sparkle, the question for Unknown AI, the character for a character card.
     /// </summary>
-    public IconId AiIcon
+    public IconKey AiIcon
     {
         get => _aiIcon;
         private set => SetAndRaise(AiIconProperty, ref _aiIcon, value);

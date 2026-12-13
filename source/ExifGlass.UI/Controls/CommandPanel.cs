@@ -26,7 +26,7 @@ using Avalonia.Threading;
 using ExifGlass.Core.Editing;
 using ExifGlass.Core.Localization;
 using ExifGlass.UI.Localization;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Tokens;
 using System.Windows.Input;
 
 namespace ExifGlass.UI.Controls;

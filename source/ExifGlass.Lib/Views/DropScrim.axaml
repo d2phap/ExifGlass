@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:l="using:ExifGlass.UI.Localization"
              xmlns:app="using:ExifGlass"
-             xmlns:ui="using:ExifGlass.UI.Controls"
              x:Class="ExifGlass.Views.DropScrim"
              IsHitTestVisible="False"
              IsVisible="False">
@@ -16,12 +16,12 @@
       <Panel Width="96"
              Height="96"
              HorizontalAlignment="Center">
-        <ui:PulseRing Name="Ring"
+        <s:SPulseRing Name="Ring"
                       BorderBrush="{DynamicResource AccentBrush}"
                       BorderThickness="2"
                       CornerRadius="30"
                       Opacity="0" />
-        <ui:ScaledImage Width="80"
+        <s:SScaledImage Width="80"
                         Height="80"
                         Source="avares://ExifGlass.UI/Assets/Logo/logo-{0}.png" />
       </Panel>

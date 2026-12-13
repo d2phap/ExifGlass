@@ -31,12 +31,11 @@ using ExifGlass.Core.Common;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Settings;
 using ExifGlass.Services;
-using ExifGlass.UI.Controls;
-using ExifGlass.UI.Tokens;
-using ExifGlass.UI.Windows;
 using ExifGlass.ViewModels;
 using ExifGlass.Views;
 using ExifGlass.Windows;
+using SusanooUI.Controls;
+using SusanooUI.Windows;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;
@@ -83,7 +82,6 @@ public class MainWindowTests
     [InlineData(new[] { "--render", "software" }, false)]
     [InlineData(new[] { "--perf", "photo.jpg" }, false)]
     [InlineData(new[] { "--selftest" }, false)]
-    [InlineData(new[] { "--gallery" }, false)]
     public void OnlyAPlainLaunchJoinsSingleInstance(string[] args, bool joins)
     {
         Assert.Equal(joins, AppBootstrap.JoinsSingleInstance(CommandLine.Parse(args), args));
@@ -484,7 +482,7 @@ public class MainWindowTests
         {
             shell.ViewModel.CycleThemeCommand.Execute(null);
             Assert.Equal(ThemeVariant.Light, app.RequestedThemeVariant);
-            Assert.Equal(IconId.WeatherSunny, shell.ViewModel.ThemeIcon);
+            Assert.Equal(Icons.WeatherSunny, shell.ViewModel.ThemeIcon);
             Assert.Equal("Theme: Light (click for Dark)", shell.ViewModel.ThemeTooltip);
 
             shell.ViewModel.CycleThemeCommand.Execute(null);

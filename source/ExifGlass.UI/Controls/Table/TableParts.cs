@@ -27,7 +27,8 @@ using ExifGlass.Core.Localization;
 using ExifGlass.Core.Metadata;
 using ExifGlass.Core.Query;
 using ExifGlass.UI.Localization;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Controls;
+using SusanooUI.Tokens;
 using System.Globalization;
 
 namespace ExifGlass.UI.Controls;
@@ -48,11 +49,11 @@ public sealed class GroupHeaderView : Grid
     private static readonly TransformOperations OPEN = TransformOperations.Parse("rotate(0deg)");
     private static readonly TransformOperations CLOSED = TransformOperations.Parse("rotate(-90deg)");
 
-    private readonly GlassIcon _chevron;
+    private readonly SIcon _chevron;
     private readonly GroupDot _dot;
-    private readonly GlassIcon _sparkle;
+    private readonly SIcon _sparkle;
     private readonly TextBlock _name;
-    private readonly Badge _count;
+    private readonly SBadge _count;
     private readonly TextBlock _description;
     private StackPanel? _from;
     private SourceLink? _link;
@@ -68,9 +69,9 @@ public sealed class GroupHeaderView : Grid
         ColumnSpacing = 10;
         Background = Brushes.Transparent;
 
-        _chevron = new GlassIcon
+        _chevron = new SIcon
         {
-            Icon = IconId.ChevronDown,
+            Icon = Icons.ChevronDown,
             Width = 14,
             Height = 14,
             VerticalAlignment = VerticalAlignment.Center,
@@ -78,10 +79,10 @@ public sealed class GroupHeaderView : Grid
             RenderTransform = OPEN,
         };
         _dot = new GroupDot { VerticalAlignment = VerticalAlignment.Center };
-        _sparkle = new GlassIcon { Icon = IconId.Sparkle, Width = 14, Height = 14, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
+        _sparkle = new SIcon { Icon = Icons.Sparkle, Width = 14, Height = 14, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
         _name = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
         Typography.SetRole(_name, TextRole.BodyStrong);
-        _count = new Badge { Kind = BadgeKind.Count };
+        _count = new SBadge { Kind = BadgeKind.Count };
         _description = new TextBlock
         {
             VerticalAlignment = VerticalAlignment.Center,
@@ -91,8 +92,8 @@ public sealed class GroupHeaderView : Grid
         Typography.SetRole(_description, TextRole.Meta);
 
         // set here, not by class styles: each of those would cost every icon and text block in the table (G6 finding 2)
-        _chevron[!GlassIcon.ForegroundProperty] = _chevron.GetResourceObservable(TokenKeys.TEXT_SECONDARY_BRUSH).ToBinding();
-        _sparkle[!GlassIcon.ForegroundProperty] = _sparkle.GetResourceObservable(TokenKeys.ACCENT2_TEXT_BRUSH).ToBinding();
+        _chevron[!SIcon.ForegroundProperty] = _chevron.GetResourceObservable(TokenKeys.TEXT_SECONDARY_BRUSH).ToBinding();
+        _sparkle[!SIcon.ForegroundProperty] = _sparkle.GetResourceObservable(TokenKeys.ACCENT2_TEXT_BRUSH).ToBinding();
         _description[!TextBlock.ForegroundProperty] = _description.GetResourceObservable(TokenKeys.TEXT_TERTIARY_BRUSH).ToBinding();
 
         SetColumn(_dot, 1);
@@ -219,7 +220,7 @@ public sealed class RowChrome : Panel
     #region Fields and constants
 
     private GroupHeaderView? _header;
-    private InteractionOverlay? _overlay;
+    private SInteractionOverlay? _overlay;
     private MetadataTable? _table;
 
     #endregion // Fields and constants
@@ -276,7 +277,7 @@ public sealed class RowChrome : Panel
     {
         if (TemplatedParent is not Control row) return;
 
-        _overlay ??= (Parent as Panel)?.Children.OfType<InteractionOverlay>().FirstOrDefault();
+        _overlay ??= (Parent as Panel)?.Children.OfType<SInteractionOverlay>().FirstOrDefault();
         _overlay?.Snap(pointer is { } at && row.IsVisible && row.Bounds.Contains(at));
     }
 

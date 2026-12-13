@@ -42,7 +42,8 @@ EG_BUILD="$(prop ExifGlassBundleBuild)"
 if [[ "${SKIP_PUBLISH:-0}" == "1" ]]; then
 	echo "==> SKIP_PUBLISH=1: reusing $PUBLISH_DIR (local iteration only)"
 else
-	bash "$SOURCE_DIR/scripts/publish-aot.sh" osx-arm64 --channel "$CHANNEL"
+	# a release takes the Susanoo UI package (D7), never the sibling checkout's projects
+	SusanooUIUsePackage=true bash "$SOURCE_DIR/scripts/publish-aot.sh" osx-arm64 --channel "$CHANNEL"
 fi
 [[ -x "$PUBLISH_DIR/ExifGlass" ]] || { echo "Error: no published build at $PUBLISH_DIR" >&2; exit 1; }
 [[ -f "$PUBLISH_DIR/exiftool" ]] || { echo "Error: no exiftool in $PUBLISH_DIR: drop ExifTool's Perl distribution into __assets/exiftool/unix (its README)" >&2; exit 1; }

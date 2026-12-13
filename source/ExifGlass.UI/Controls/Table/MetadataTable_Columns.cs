@@ -24,7 +24,7 @@ using Avalonia.Rendering.Composition;
 using ExifGlass.Core.Export;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Query;
-using ExifGlass.UI.Tokens;
+using SusanooUI.Tokens;
 using System.Diagnostics;
 
 namespace ExifGlass.UI.Controls;

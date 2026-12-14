@@ -192,7 +192,8 @@ public static class AppText
     /// A copied AI value's toast: "Copied seed", "Copied character 1"; "Copied value" without a label.
     /// </summary>
     public static string CopiedField(string? label) => string.IsNullOrEmpty(label) ? Lang.Current[LangId.Toast_CopiedValue]
-        : Lang.Current[LangId.Toast_CopiedField, label.Length > 1 && char.IsUpper(label[1]) ? label : char.ToLowerInvariant(label[0]) + label[1..]];
+        // lower case mid-sentence is English's rule: German capitalizes its nouns
+        : Lang.Current[LangId.Toast_CopiedField, !Lang.Current.IsBuiltIn || label.Length > 1 && char.IsUpper(label[1]) ? label : char.ToLowerInvariant(label[0]) + label[1..]];
 
     /// <summary>
     /// R19 in the AI card: "Your ExifTool 12.40 can't read every AI field. C2PA Content Credentials in every container need 12.75."

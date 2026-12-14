@@ -125,6 +125,7 @@ public sealed partial class Lang
         new(LangId.Table_ColumnsHeader, "COLUMNS"),
         new(LangId.Table_Export, "Export"),
         new(LangId.Table_Selected, "selected"),
+        new(LangId.Table_SelectedOne, "selected"),
         new(LangId.Table_ClearAll, "Clear all"),
         new(LangId.Table_RemoveFilter, "Remove filter"),
         new(LangId.Table_CopyRowsTip, "Copy as tab-separated name and value"),
@@ -152,6 +153,7 @@ public sealed partial class Lang
         new(LangId.Table_Hiding, "Hiding {0} groups"),
         new(LangId.Table_SummaryFiltered, "{0} of {1} tags"),
         new(LangId.Table_AiSummaryFiltered, "{0} of {1} AI fields"),
+        new(LangId.Table_SummarySeparator, ", "),
 
         #endregion // Table
 

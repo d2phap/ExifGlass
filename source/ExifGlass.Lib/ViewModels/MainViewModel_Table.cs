@@ -86,7 +86,7 @@ public sealed partial class MainViewModel
     public partial TableColumns Columns { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasRowSelection), nameof(ShowTableLabels), nameof(ShowSummaryRow))]
+    [NotifyPropertyChangedFor(nameof(HasRowSelection), nameof(SelectedLabel), nameof(ShowTableLabels), nameof(ShowSummaryRow))]
     [NotifyPropertyChangedFor(nameof(CollapseAllContent), nameof(EditContent), nameof(ColumnsContent), nameof(ExportContent))]
     public partial int SelectedCount { get; private set; }
 
@@ -108,6 +108,11 @@ public sealed partial class MainViewModel
     public partial string? ActiveGroup { get; set; }
 
     public bool HasRowSelection => SelectedCount > 0;
+
+    /// <summary>
+    /// The word after the selection count; its own key for one, where a language makes it agree with the count.
+    /// </summary>
+    public string SelectedLabel => Lang.Current[SelectedCount == 1 ? LangId.Table_SelectedOne : LangId.Table_Selected];
 
     public bool ShowSummaryRow => !HasRowSelection;
 

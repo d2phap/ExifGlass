@@ -52,7 +52,7 @@
                          VerticalAlignment="Center"
                          IsVisible="{Binding HasAiSummary}"
                          TextTrimming="CharacterEllipsis">
-                <Run Foreground="{DynamicResource TextSecondaryBrush}" Text=", " />
+                <Run Foreground="{DynamicResource TextSecondaryBrush}" Text="{l:Lang Table_SummarySeparator}" />
                 <Run Foreground="{DynamicResource Accent2TextBrush}" Text="{Binding AiSummary}" />
               </TextBlock>
               <ItemsControl Name="Chips"
@@ -102,7 +102,7 @@
               <TextBlock Margin="0,0,4,0"
                          VerticalAlignment="Center"
                          FontWeight="Medium"
-                         Text="{l:Lang Table_Selected}" />
+                         Text="{Binding SelectedLabel}" />
               <s:SButton Name="CopyRowsButton"
                          Classes="card"
                          AutomationProperties.Name="{l:Lang Table_CopyRowsTip}"

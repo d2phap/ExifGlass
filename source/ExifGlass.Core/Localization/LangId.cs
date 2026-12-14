@@ -125,6 +125,7 @@ public enum LangId
     Table_ColumnsHeader,
     Table_Export,
     Table_Selected,
+    Table_SelectedOne,
     Table_ClearAll,
     Table_RemoveFilter,
     Table_CopyRowsTip,
@@ -152,6 +153,7 @@ public enum LangId
     Table_Hiding,
     Table_SummaryFiltered,
     Table_AiSummaryFiltered,
+    Table_SummarySeparator,
 
     #endregion // Table
 

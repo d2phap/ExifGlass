@@ -55,8 +55,6 @@ public sealed partial class Lang
         new(LangId._BackTip, "Back (Esc)"),
         new(LangId._Download, "Download"),
         new(LangId._ShowFewer, "Show fewer"),
-        new(LangId._On, "On"),
-        new(LangId._Off, "Off"),
         new(LangId._ClearSearch, "Clear search"),
         new(LangId._Remove, "Remove"),
         new(LangId._ShowMore, "Show more"),

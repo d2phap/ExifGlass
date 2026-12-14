@@ -55,8 +55,6 @@ public enum LangId
     _BackTip,
     _Download,
     _ShowFewer,
-    _On,
-    _Off,
     _ClearSearch,
     _Remove,
     _ShowMore,

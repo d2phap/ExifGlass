@@ -115,8 +115,6 @@ public static class LangResources
         SusanooText.CopyValue => LangId._CopyValue,
         SusanooText.Remove => LangId._Remove,
         SusanooText.ClearSearch => LangId._ClearSearch,
-        SusanooText.On => LangId._On,
-        SusanooText.Off => LangId._Off,
         SusanooText.ScrollUp => LangId._ScrollUp,
         SusanooText.ScrollDown => LangId._ScrollDown,
         SusanooText.ScrollLeft => LangId._ScrollLeft,

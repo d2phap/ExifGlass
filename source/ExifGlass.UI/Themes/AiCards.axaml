@@ -441,7 +441,8 @@
                                      Foreground="{DynamicResource TextSecondaryBrush}"
                                      Text="{Binding Summary}"
                                      TextWrapping="Wrap" />
-                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                          <!--  side by side while both labels fit, else stacked: a label never trims  -->
+                          <ui:FitRow Spacing="6">
                             <s:SButton HorizontalAlignment="Stretch"
                                        Classes="card"
                                        Content="{l:Lang Ai_SaveWorkflow}"
@@ -449,14 +450,14 @@
                                        IconSize="15"
                                        Tag="{x:Static ui:AiAction.SaveWorkflow}"
                                        ToolTip.Tip="{Binding SaveTip}" />
-                            <s:SButton Grid.Column="1"
+                            <s:SButton HorizontalAlignment="Stretch"
                                        Classes="card"
                                        Content="{l:Lang _CopyJson}"
                                        Icon="{x:Static s:Icons.Copy}"
                                        IconSize="15"
                                        Tag="{x:Static ui:AiAction.CopyWorkflowJson}"
                                        ToolTip.Tip="{Binding CopyTip}" />
-                          </Grid>
+                          </ui:FitRow>
                         </StackPanel>
                       </s:SSquircleBorder>
                     </StackPanel>
@@ -590,7 +591,7 @@
               <s:SInlineNote Name="PART_ProvenanceNote" IsVisible="False" Text="{l:Lang Ai_ProvenanceOnly}" />
 
               <!--  Copy generation parameters (A1111 text), or Copy AI data as JSON for provenance alone; More opens the rest  -->
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <ui:FitRow Spacing="6">
                 <s:SButton Name="PART_MainAction"
                            HorizontalAlignment="Stretch"
                            Content="{TemplateBinding MainActionText}"
@@ -598,10 +599,10 @@
                            IconSize="14"
                            Tag="{x:Static ui:AiAction.CopyJson}" />
                 <s:SDropDownButton Name="PART_Menu"
-                                   Grid.Column="1"
+                                   HorizontalAlignment="Right"
                                    Icon="{x:Static ui:AppIcons.AiMore}"
                                    ToolTip.Tip="{l:Lang Ai_MenuTip}" />
-              </Grid>
+              </ui:FitRow>
             </StackPanel>
           </Panel>
         </s:SSquircleBorder>

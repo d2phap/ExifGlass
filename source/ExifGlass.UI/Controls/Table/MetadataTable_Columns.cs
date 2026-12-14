@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
 using Avalonia.Rendering.Composition;
@@ -43,6 +44,9 @@ public partial class MetadataTable
     private const double INSET_NARROW = 28;
     private const double CELL_PADDING = 12;
 
+    // the header theme's sort arrow and the gap before it
+    private const double SORT_ARROW = 12 + 6;
+
     private static readonly TableColumns[] ORDER = [TableColumns.Index, TableColumns.TagId, TableColumns.TagName, TableColumns.Value];
 
     private DataGridColumn? _colIndex;
@@ -55,6 +59,7 @@ public partial class MetadataTable
     private int _columnGeneration;
     private TableColumns _classFirst = TableColumns.None;
     private bool _classNarrow;
+    private TextBlock? _headerProbe;
 
     #endregion // Fields and constants
 
@@ -211,13 +216,33 @@ public partial class MetadataTable
         if ((shown & column) == 0) return 0;
 
         var extra = column == first ? (IsNarrow ? INSET_NARROW : INSET) - CELL_PADDING : 0;
-        return column switch
+        var width = column switch
         {
-            TableColumns.Index => INDEX_WIDTH + extra,
-            TableColumns.TagId => ID_WIDTH + extra,
-            TableColumns.TagName => Math.Max(NAME_MIN_WIDTH, Math.Round(tableWidth * (IsNarrow ? 0.44 : 0.36))) + extra,
+            TableColumns.Index => INDEX_WIDTH,
+            TableColumns.TagId => ID_WIDTH,
+            TableColumns.TagName => Math.Max(NAME_MIN_WIDTH, Math.Round(tableWidth * (IsNarrow ? 0.44 : 0.36))),
             _ => 0,
         };
+
+        // a translated header widens its column rather than hide its sort arrow
+        return Math.Max(width, HeaderWidth(ColumnFor(column))) + extra;
+    }
+
+
+    private double HeaderWidth(DataGridColumn? column)
+    {
+        if (column?.Header is not string { Length: > 0 } text) return 0;
+
+        if (_headerProbe is null)
+        {
+            _headerProbe = new TextBlock();
+            Typography.SetRole(_headerProbe, TextRole.Overline);
+        }
+
+        _headerProbe.FontFamily = TextElement.GetFontFamily(this);
+        _headerProbe.Text = text;
+        _headerProbe.Measure(Size.Infinity);
+        return Math.Ceiling(CELL_PADDING + _headerProbe.DesiredSize.Width + SORT_ARROW + CELL_PADDING);
     }
 
 

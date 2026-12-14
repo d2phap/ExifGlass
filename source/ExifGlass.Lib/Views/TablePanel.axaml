@@ -28,12 +28,12 @@
           <Grid Name="ToolbarGrid"
                 Margin="16,0,8,0"
                 ColumnDefinitions="*,Auto">
-            <StackPanel Name="SummaryRow"
-                        VerticalAlignment="Center"
-                        ClipToBounds="True"
-                        IsVisible="{Binding ShowSummaryRow}"
-                        Orientation="Horizontal"
-                        Spacing="8">
+            <!--  out of room, the text at the edge ends in an ellipsis  -->
+            <ui:TrimStack Name="SummaryRow"
+                          VerticalAlignment="Center"
+                          ClipToBounds="True"
+                          IsVisible="{Binding ShowSummaryRow}"
+                          Spacing="8">
               <TextBlock Name="SummaryText"
                          s:Typography.Role="Subtitle"
                          VerticalAlignment="Center"
@@ -75,7 +75,7 @@
                          Command="{Binding ClearFiltersCommand}"
                          Content="{l:Lang Table_ClearAll}"
                          IsVisible="{Binding HasFilterChips}" />
-            </StackPanel>
+            </ui:TrimStack>
 
             <!--  DS 6.9: N selected, then Copy, JSON and Clear while rows are selected  -->
             <StackPanel Name="SelectionRow"

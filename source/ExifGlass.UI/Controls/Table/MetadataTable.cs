@@ -588,6 +588,7 @@ public partial class MetadataTable : Panel
     private void RefreshText()
     {
         ApplyHeaders();
+        ApplyColumns(animate: false);
         foreach (var chrome in _chromes) chrome.Refresh(animate: false);
         if (_sticky.View.Group is { } group) _sticky.View.Show(group, animate: false);
         if (_presenter is null || _colValue is null) return;

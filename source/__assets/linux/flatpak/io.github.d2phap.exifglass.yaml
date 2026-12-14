@@ -34,8 +34,8 @@ modules:
       - install -Dm644 io.github.d2phap.exifglass.png ${FLATPAK_DEST}/share/icons/hicolor/512x512/apps/io.github.d2phap.exifglass.png
     sources:
       - type: archive
-        url: https://github.com/d2phap/ExifGlass/releases/download/3.0.0.1105/ExifGlass_3.0.0.1105_linux-x64.tar.gz
-        sha256: 50386a9378d6edd27c03238829d53acb11bee04e0ce270a239b1398ceb2dbb5a
+        url: https://github.com/d2phap/ExifGlass/releases/download/3.1.0.1214/ExifGlass_3.1.0.1214_linux-x64.tar.gz
+        sha256: aed904d98a34d5bb98cf46803d3101377feca5a70983a5d4a611951b490a5500
         strip-components: 1
         dest: payload
       - type: file

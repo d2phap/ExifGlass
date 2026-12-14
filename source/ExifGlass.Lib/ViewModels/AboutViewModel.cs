@@ -23,9 +23,11 @@ using ExifGlass.Core.Common;
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Update;
 using ExifGlass.Services;
+using SusanooUI.Controls;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using AppIcons = ExifGlass.UI.Controls.AppIcons;
 
 namespace ExifGlass.ViewModels;
 
@@ -124,9 +126,17 @@ public sealed partial class AboutViewModel : ObservableObject
     };
 
     /// <summary>
-    /// D11: the Microsoft Store row in the Windows direct builds only.
+    /// D11: the store row in the direct builds, the Microsoft Store on Windows and the Mac App Store on macOS.
     /// </summary>
-    public bool ShowsStore => _main.Channel.StoreBadge == StoreBadgeKind.MicrosoftStore;
+    public bool ShowsStore => _main.Channel.StoreBadge != StoreBadgeKind.Hidden;
+
+    public string StoreTitle => IsMacStore ? AppText.MAC_STORE_TITLE : AppText.MS_STORE_TITLE;
+
+    public IconKey StoreIcon => IsMacStore ? AppIcons.BrandApple : AppIcons.BrandMicrosoftStore;
+
+    public string StoreUrl => IsMacStore ? AppText.MAC_STORE_URL : AppText.MS_STORE_URL;
+
+    private bool IsMacStore => _main.Channel.StoreBadge == StoreBadgeKind.MacAppStore;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShownNotices), nameof(NoticesToggleText))]
@@ -214,7 +224,7 @@ public sealed partial class AboutViewModel : ObservableObject
 
 
     [RelayCommand]
-    private Task OpenStoreAsync() => Open(AppText.STORE_URL);
+    private Task OpenStoreAsync() => Open(StoreUrl);
 
 
     [RelayCommand]

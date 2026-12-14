@@ -3,7 +3,6 @@
              xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:l="using:ExifGlass.UI.Localization"
              xmlns:app="using:ExifGlass"
-             xmlns:ui="using:ExifGlass.UI.Controls"
              xmlns:vm="using:ExifGlass.ViewModels"
              x:Class="ExifGlass.Views.AboutView"
              x:DataType="vm:AboutViewModel"
@@ -146,7 +145,7 @@
             </DockPanel>
           </Border>
 
-          <!--  D11: the Microsoft Store in the Windows direct builds  -->
+          <!--  D11: the Microsoft Store in the Windows direct builds, the Mac App Store in the macOS one  -->
           <Border Name="StoreRow"
                   Padding="0,14"
                   BorderBrush="{DynamicResource EmphasisA07Brush}"
@@ -160,9 +159,9 @@
                          Command="{Binding OpenStoreCommand}"
                          Content="{l:Lang About_StoreGet}"
                          DockPanel.Dock="Right"
-                         Icon="{x:Static ui:AppIcons.BrandMicrosoftStore}" />
+                         Icon="{Binding StoreIcon}" />
               <StackPanel VerticalAlignment="Center">
-                <TextBlock s:Typography.Role="BodyStrong" Text="{x:Static app:AppText.STORE_TITLE}" />
+                <TextBlock s:Typography.Role="BodyStrong" Text="{Binding StoreTitle}" />
                 <TextBlock s:Typography.Role="Body"
                            Classes="caption"
                            Text="{l:Lang About_StoreSub}" />

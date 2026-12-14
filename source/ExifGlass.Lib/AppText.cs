@@ -34,8 +34,10 @@ public static class AppText
     // names, addresses and specification terms every language keeps
     public const string COPYRIGHT = "Copyright © 2023 - 2027 Duong Dieu Phap";
     public const string HOMEPAGE_TEXT = "imageglass.org/exifglass";
-    public const string STORE_TITLE = "Microsoft Store";
-    public const string STORE_URL = "https://apps.microsoft.com/detail/9MX8S9HZ57W8";
+    public const string MS_STORE_TITLE = "Microsoft Store";
+    public const string MS_STORE_URL = "https://apps.microsoft.com/detail/9MX8S9HZ57W8?launch=true&cid=eg_app_about&mode=full";
+    public const string MAC_STORE_TITLE = "Mac App Store";
+    public const string MAC_STORE_URL = "https://apps.apple.com/app/apple-store/id6790062127?pt=128974924&ct=eg_app_about&mt=8";
     public const string PLUS_DATA_MINING = "PLUS DataMining";
     public const string EXIF_OPT_OUT = "Exif 3.1 LearningOptOutIn";
 

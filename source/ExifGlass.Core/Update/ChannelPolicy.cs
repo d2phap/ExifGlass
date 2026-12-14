@@ -44,6 +44,7 @@ public enum StoreBadgeKind
 {
     Hidden,
     MicrosoftStore,
+    MacAppStore,
 }
 
 
@@ -62,6 +63,7 @@ public sealed record ChannelPolicy(AppChannel Channel)
     public StoreBadgeKind StoreBadge => Channel switch
     {
         AppChannel.WindowsSideload or AppChannel.WindowsZip => StoreBadgeKind.MicrosoftStore,
+        AppChannel.MacDirect => StoreBadgeKind.MacAppStore,
         _ => StoreBadgeKind.Hidden,
     };
 

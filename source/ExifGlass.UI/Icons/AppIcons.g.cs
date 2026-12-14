@@ -52,6 +52,7 @@ public static class AppIcons
     public static readonly IconKey AiSource = new("AiSource", new(0, 0, 20, 1.5, true, false, false));
     public static readonly IconKey AiWarning = new("AiWarning", new(0, 0, 20, 1.5, true, true, false));
     public static readonly IconKey AiWorkflow = new("AiWorkflow", new(0, 0, 20, 1.5, true, false, false));
+    public static readonly IconKey BrandApple = new("BrandApple", new(0, 0, 24, 0, false, true, false));
     public static readonly IconKey BrandMicrosoftStore = new("BrandMicrosoftStore", new(2, 1, 16, 0, false, true, false));
 
 
@@ -84,6 +85,7 @@ public static class AppIcons
         AiSource,
         AiWarning,
         AiWorkflow,
+        BrandApple,
         BrandMicrosoftStore,
     ];
 }

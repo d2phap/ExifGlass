@@ -448,24 +448,25 @@ public class ChildWindowTests
 
 
     [AvaloniaTheory]
-    [InlineData(AppChannel.WindowsZip, true)]
-    [InlineData(AppChannel.WindowsSideload, true)]
-    [InlineData(AppChannel.MacDirect, false)]
-    [InlineData(AppChannel.LinuxAppImage, false)]
-    [InlineData(AppChannel.WindowsStore, false)]
-    [InlineData(AppChannel.MacAppStore, false)]
-    [InlineData(AppChannel.LinuxFlatpak, false)]
-    [InlineData(AppChannel.Development, false)]
-    public void TheStoreRowShowsOnlyInTheWindowsDirectBuilds(AppChannel channel, bool shows)
+    [InlineData(AppChannel.WindowsZip, AppText.MS_STORE_TITLE, AppText.MS_STORE_URL)]
+    [InlineData(AppChannel.WindowsSideload, AppText.MS_STORE_TITLE, AppText.MS_STORE_URL)]
+    [InlineData(AppChannel.MacDirect, AppText.MAC_STORE_TITLE, AppText.MAC_STORE_URL)]
+    [InlineData(AppChannel.LinuxAppImage, null, null)]
+    [InlineData(AppChannel.WindowsStore, null, null)]
+    [InlineData(AppChannel.MacAppStore, null, null)]
+    [InlineData(AppChannel.LinuxFlatpak, null, null)]
+    [InlineData(AppChannel.Development, null, null)]
+    public void TheStoreRowShowsOnlyInTheDirectBuildsOfWindowsAndMacOS(AppChannel channel, string? title, string? url)
     {
         var shell = new RecordingShell();
         var vm = new AboutViewModel(new MainViewModel(new SettingsStore(Path.GetTempPath()), new FakeReader()) { Channel = new ChannelPolicy(channel), Shell = shell });
 
-        Assert.Equal(shows, vm.ShowsStore);
-        if (!shows) return;
+        Assert.Equal(url is not null, vm.ShowsStore);
+        if (url is null) return;
 
+        Assert.Equal(title, vm.StoreTitle);
         vm.OpenStoreCommand.Execute(null);
-        Assert.Equal(AppText.STORE_URL, Assert.Single(shell.Opened));
+        Assert.Equal(url, Assert.Single(shell.Opened));
     }
 
 

@@ -111,7 +111,7 @@ public class UpdateTests
     [InlineData("win", "Direct", null, AppChannel.WindowsZip, true, StoreBadgeKind.MicrosoftStore, true)]
     [InlineData("win", "Direct", "DuongDieuPhap.ExifGlass_xyz", AppChannel.WindowsSideload, true, StoreBadgeKind.MicrosoftStore, true)]
     [InlineData("win", "Direct", "9662DuongDieuPhap.ExifGlass_xjrmsrdc1fgj6", AppChannel.WindowsStore, false, StoreBadgeKind.Hidden, true)]
-    [InlineData("mac", "Direct", null, AppChannel.MacDirect, true, StoreBadgeKind.Hidden, true)]
+    [InlineData("mac", "Direct", null, AppChannel.MacDirect, true, StoreBadgeKind.MacAppStore, true)]
     [InlineData("mac", "MacAppStore", null, AppChannel.MacAppStore, false, StoreBadgeKind.Hidden, false)]
     [InlineData("linux", "Direct", null, AppChannel.Development, false, StoreBadgeKind.Hidden, true)]
     public void DecidesWhatEachChannelAllows(string platform, string build, string? package, AppChannel channel, bool update, StoreBadgeKind badge, bool ig10)

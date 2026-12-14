@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 using ExifGlass.Core.Localization;
 using ExifGlass.Core.Settings;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace ExifGlass.Core.Tests.Localization;
@@ -34,6 +35,27 @@ public sealed class LangTests : IDisposable
     private readonly string? _userDirectory = Lang.UserDirectory;
 
     #endregion // Fields and constants
+
+
+    #region Properties
+
+    public static TheoryData<string> ShippedPacks
+    {
+        get
+        {
+            var data = new TheoryData<string>();
+            foreach (var file in Directory.GetFiles(ShippedDir, "*" + Lang.FILE_EXTENSION).Select(Path.GetFileName).Order(StringComparer.Ordinal))
+            {
+                data.Add(file!);
+            }
+
+            return data;
+        }
+    }
+
+    private static string ShippedDir => Path.Combine(TestEnvironment.SourceDir, "__assets", "__app", Lang.FOLDER);
+
+    #endregion // Properties
 
 
     #region Tests
@@ -53,6 +75,21 @@ public sealed class LangTests : IDisposable
     {
         // both read as machine-written in the owner's eyes: a comma, parentheses or another element instead
         Assert.DoesNotContain(Lang.DefaultLangMap, kv => kv.Value.Contains('—') || kv.Value.Contains('·'));
+    }
+
+
+    [Theory]
+    [MemberData(nameof(ShippedPacks))]
+    public void AShippedPackTranslatesEveryKeyWithItsPlaceholders(string fileName)
+    {
+        var lang = Lang.Load(Path.Combine(ShippedDir, fileName));
+
+        Assert.NotNull(lang);
+        Assert.DoesNotContain(Enum.GetValues<LangId>(), k => !lang.Items.ContainsKey(k));
+        // a lost placeholder drops a count or a file name from the text
+        Assert.Empty(lang.Items.Where(kv => Placeholders(kv.Value) != Placeholders(Lang.DefaultLangMap[kv.Key])).Select(kv => kv.Key));
+        Assert.DoesNotContain(lang.Items, kv => kv.Value.Contains('—') || kv.Value.Contains('·'));
+        Assert.Equal(12, lang[LangId.Inspector_MonthNames].Split(' ', StringSplitOptions.RemoveEmptyEntries).Length);
     }
 
 
@@ -259,6 +296,9 @@ public sealed class LangTests : IDisposable
 
 
     #region Private methods
+
+    private static string Placeholders(string text) => string.Join(' ', Regex.Matches(text, @"\{\d+(?::[^}]*)?\}").Select(m => m.Value).Order(StringComparer.Ordinal));
+
 
     private string Write(string name, string json)
     {

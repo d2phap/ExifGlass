@@ -128,6 +128,9 @@ public sealed class IdCell : MatchText
         Typography.SetRole(this, TextRole.Mono);
         IdCell.BindHighlight(this);
         VerticalAlignment = VerticalAlignment.Center;
+
+        // the Body line's height: the mono line alone is 13.36, whose centring in the cell rounds a device pixel off
+        LineHeight = Typography.Spec(TextRole.Body).LineHeight;
         TextTrimming = TextTrimming.CharacterEllipsis;
     }
 
@@ -322,9 +325,13 @@ public sealed class AiValueText : MatchText
 
     private const double CHIP_RADIUS = 8;
     private const double CHIP_PAD = 5;
+    private const double CHIP_PAD_Y = 2;
     private const double MONO_SCALE = 0.92;
 
-    private readonly List<(int Start, int Length, string BrushKey)> _fills = [];
+    private readonly List<(int Start, int Length, string FillKey, double Size, IBrush? Ink)> _fills = [];
+    private readonly List<(FormattedText Text, Point At)> _inks = [];
+    private FontFamily _mono = FontFamily.Default;
+    private string _shown = string.Empty;
     private AiRow? _row;
 
     #endregion // Fields and constants
@@ -371,20 +378,47 @@ public sealed class AiValueText : MatchText
     }
 
 
-    // chip fills go under the highlight and the text
+    // a chip's run only holds its width: on the UI font's baseline its smaller capitals would sit low, so its text draws here on the UI capitals' centre line
     protected override void RenderTextLayout(DrawingContext context, Point origin)
     {
-        foreach (var (start, length, key) in _fills)
+        var at = CapText.Centred(this, origin);
+        var face = new Typeface(_mono);
+        var metrics = face.GlyphTypeface.Metrics;
+        var caps = CapText.CapHeight(this);
+        var top = 0d;
+        _inks.Clear();
+        foreach (var line in TextLayout.TextLines)
         {
-            if (!this.TryFindResource(key, ActualThemeVariant, out var value) || value is not IBrush brush) continue;
-
-            foreach (var rect in TextLayout.HitTestTextRange(start, length))
+            foreach (var (start, length, key, size, ink) in _fills)
             {
-                context.DrawRectangle(brush, null, new RoundedRect(rect.Translate(origin).Inflate(new Thickness(CHIP_PAD, 0)), CHIP_RADIUS));
+                var from = Math.Max(start, line.FirstTextSourceIndex);
+                var to = Math.Min(start + length, line.FirstTextSourceIndex + line.Length);
+                if (from >= to) continue;
+
+                Rect? span = null;
+                foreach (var rect in TextLayout.HitTestTextRange(from, to - from)) span = span?.Union(rect) ?? rect;
+                if (span is not { Width: > 0 } r) continue;
+
+                var baseline = CapText.Snap(this, at.Y + top + line.Baseline - (caps - CapText.CapHeight(face, size)) / 2);
+                var scale = size / metrics.DesignEmHeight;
+                var above = CapText.Snap(this, baseline - Math.Abs(metrics.Ascent) * scale - CHIP_PAD_Y);
+                var below = CapText.Snap(this, baseline + Math.Abs(metrics.Descent) * scale + CHIP_PAD_Y);
+                if (this.TryFindResource(key, ActualThemeVariant, out var value) && value is IBrush fill)
+                {
+                    var chip = new Rect(at.X + r.Left - CHIP_PAD, above, r.Width + 2 * CHIP_PAD, below - above);
+                    context.DrawRectangle(fill, null, new RoundedRect(chip, CHIP_RADIUS));
+                }
+
+                if (ink is null) continue;
+                var text = new FormattedText(_shown[from..to], CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, size, ink);
+                _inks.Add((text, new Point(at.X + r.Left, baseline - text.Baseline)));
             }
+
+            top += line.Height;
         }
 
         base.RenderTextLayout(context, origin);
+        foreach (var (text, point) in _inks) context.DrawText(text, point);
     }
 
     #endregion // Protected methods
@@ -397,9 +431,9 @@ public sealed class AiValueText : MatchText
         _fills.Clear();
         if (_row is not { } row) return;
 
-        var text = ShownText.Cut(row.Display, ShownText.CELL);
+        var text = _shown = ShownText.Cut(row.Display, ShownText.CELL);
         var inlines = new InlineCollection();
-        var mono = this.TryFindResource(TokenKeys.FONT_MONO, out var m) && m is FontFamily family ? family : FontFamily.Default;
+        var mono = _mono = this.TryFindResource(TokenKeys.FONT_MONO, out var m) && m is FontFamily family ? family : FontFamily.Default;
         var badge = Typography.Spec(TextRole.MonoBadge).Size - AppFonts.SizeOffset;
         var at = 0;
         foreach (var span in row.Spans)
@@ -414,10 +448,7 @@ public sealed class AiValueText : MatchText
                     run.Foreground = Brush(TokenKeys.ACCENT_TEXT_BRUSH);
                     break;
                 case AiSpanKind.Lora:
-                    run.Foreground = Brush(TokenKeys.ACCENT2_TEXT_BRUSH);
-                    run.FontFamily = mono;
-                    run.FontSize = FontSize * MONO_SCALE;
-                    _fills.Add((span.Start, span.Length, TokenKeys.ACCENT2_A10_BRUSH));
+                    Chip(run, span, TokenKeys.ACCENT2_TEXT_BRUSH, TokenKeys.ACCENT2_A10_BRUSH, FontSize * MONO_SCALE);
                     break;
                 case AiSpanKind.Flag:
                     run.Foreground = Brush(TokenKeys.ACCENT_TEXT_BRUSH);
@@ -433,16 +464,10 @@ public sealed class AiValueText : MatchText
                     run.TextDecorations = [new TextDecoration { Location = TextDecorationLocation.Underline, StrokeDashArray = [1, 2], StrokeOffset = 2 }];
                     break;
                 case AiSpanKind.Chip:
-                    run.Foreground = Brush(TokenKeys.TEXT_SECONDARY_BRUSH);
-                    run.FontFamily = mono;
-                    run.FontSize = badge;
-                    _fills.Add((span.Start, span.Length, TokenKeys.EMPHASIS_A06_BRUSH));
+                    Chip(run, span, TokenKeys.TEXT_SECONDARY_BRUSH, TokenKeys.EMPHASIS_A06_BRUSH, badge);
                     break;
                 case AiSpanKind.WeightChip:
-                    run.Foreground = Brush(TokenKeys.ACCENT2_TEXT_BRUSH);
-                    run.FontFamily = mono;
-                    run.FontSize = badge;
-                    _fills.Add((span.Start, span.Length, TokenKeys.ACCENT2_A08_BRUSH));
+                    Chip(run, span, TokenKeys.ACCENT2_TEXT_BRUSH, TokenKeys.ACCENT2_A08_BRUSH, badge);
                     break;
                 case AiSpanKind.Note:
                     run.Foreground = Brush(TokenKeys.TEXT_TERTIARY_BRUSH);
@@ -461,6 +486,16 @@ public sealed class AiValueText : MatchText
 
 
     private IBrush? Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var value) ? value as IBrush : null;
+
+
+    // the run keeps the chip's width in the layout; RenderTextLayout draws its text
+    private void Chip(Run run, AiSpan span, string inkKey, string fillKey, double size)
+    {
+        run.FontFamily = _mono;
+        run.FontSize = size;
+        run.Foreground = Brushes.Transparent;
+        _fills.Add((span.Start, span.Length, fillKey, size, Brush(inkKey)));
+    }
 
     #endregion // Private methods
 

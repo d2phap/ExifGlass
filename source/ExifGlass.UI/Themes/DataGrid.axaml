@@ -118,9 +118,10 @@
                                      PressBrush="{DynamicResource EmphasisA035Brush}"
                                      RestBrush="{DynamicResource EmphasisA00Brush}" />
               <DataGridCellsPresenter Name="PART_CellsPresenter" />
+              <!--  centred above the bottom hairline, as the cells are  -->
               <s:SSquircleBorder Name="PART_Bar"
                                  Width="3"
-                                 Margin="14,8,0,8"
+                                 Margin="14,7.5,0,8.5"
                                  HorizontalAlignment="Left"
                                  Background="{DynamicResource AccentBrush}"
                                  CornerRadius="1.5"
@@ -179,7 +180,8 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Margin" Value="0,2" />
+        <!--  half the hairline higher: the row's bottom hairline is no part of the space the cell centres in  -->
+        <Setter Property="Margin" Value="0,1.5,0,2.5" />
         <Setter Property="Padding" Value="12,6" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
@@ -206,7 +208,7 @@
       <ControlTheme x:Key="{x:Type ui:StickyGroupHeader}" TargetType="ui:StickyGroupHeader">
         <Setter Property="Background" Value="{DynamicResource BgGroupHeaderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Padding" Value="{x:Static ui:GroupHeaderView.Inset}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="Template">

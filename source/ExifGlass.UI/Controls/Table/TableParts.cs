@@ -46,6 +46,11 @@ public sealed class GroupHeaderView : Grid
     public static readonly StyledProperty<bool> ShowsDescriptionProperty =
         AvaloniaProperty.Register<GroupHeaderView, bool>(nameof(ShowsDescription), true);
 
+    /// <summary>
+    /// The header's inset in its row: the hairline under the row is no part of the space it centres in.
+    /// </summary>
+    public static readonly Thickness Inset = new(12, 0, 12, 1);
+
     private static readonly TransformOperations OPEN = TransformOperations.Parse("rotate(0deg)");
     private static readonly TransformOperations CLOSED = TransformOperations.Parse("rotate(-90deg)");
 
@@ -80,10 +85,10 @@ public sealed class GroupHeaderView : Grid
         };
         _dot = new GroupDot { VerticalAlignment = VerticalAlignment.Center };
         _sparkle = new SIcon { Icon = Icons.Sparkle, Width = 14, Height = 14, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
-        _name = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+        _name = new CapText { VerticalAlignment = VerticalAlignment.Center };
         Typography.SetRole(_name, TextRole.BodyStrong);
         _count = new SBadge { Kind = BadgeKind.Count };
-        _description = new TextBlock
+        _description = new CapText
         {
             VerticalAlignment = VerticalAlignment.Center,
             TextAlignment = TextAlignment.Right,
@@ -187,7 +192,7 @@ public sealed class GroupHeaderView : Grid
     {
         if (key is not null && _from is null)
         {
-            var from = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+            var from = new CapText { VerticalAlignment = VerticalAlignment.Center };
             LangResources.Bind(from, TextBlock.TextProperty, LangId.Ai_From);
             Typography.SetRole(from, TextRole.Meta);
             from[!TextBlock.ForegroundProperty] = from.GetResourceObservable(TokenKeys.TEXT_TERTIARY_BRUSH).ToBinding();
@@ -261,7 +266,7 @@ public sealed class RowChrome : Panel
         // made with the first header this row shows, then kept as the row recycles
         if (_header is null)
         {
-            _header = new GroupHeaderView { Margin = new Thickness(12, 0) };
+            _header = new GroupHeaderView { Margin = GroupHeaderView.Inset };
             Children.Add(_header);
         }
 

@@ -70,6 +70,9 @@ public class MatchText : SHighlightTextBlock
 
     #region Protected methods
 
+    protected override void RenderTextLayout(DrawingContext context, Point origin) => base.RenderTextLayout(context, CapText.Centred(this, origin));
+
+
     /// <summary>
     /// Sets the match ranges alone, for text built from inlines.
     /// </summary>

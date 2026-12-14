@@ -16,7 +16,7 @@ but the app then has no ExifTool and `--selftest` fails its `exiftool` check).
 | `unix/` | Linux + macOS   | The Perl distribution: the `exiftool` script + `lib/`                    |
 
 > **Drop in, don't patch.** The release artifacts go in unmodified — a version bump is
-> just a re-drop, not a hand-curated merge. Currently bundled: **ExifTool 13.59**.
+> just a re-drop, not a hand-curated merge. Currently bundled: **ExifTool 13.68**.
 
 ## Getting the source
 
@@ -24,7 +24,7 @@ All downloads come from the official [exiftool.org](https://exiftool.org) home p
 
 ### Windows — `win/`
 
-1. Download the **Windows Executable** zip, e.g. `exiftool-13.59_64.zip` (the `_64` = 64-bit).
+1. Download the **Windows Executable** zip, e.g. `exiftool-13.68_64.zip` (the `_64` = 64-bit).
 2. Unzip it. It contains `exiftool(-k).exe` and an `exiftool_files/` folder.
 3. Rename `exiftool(-k).exe` → **`exiftool.exe`** (dropping `(-k)` makes it non-interactive —
    it won't pause for a keypress).
@@ -42,7 +42,7 @@ No compilation step — the exe is already self-contained.
 
 ### Linux + macOS — `unix/`
 
-1. Download the **macOS/Unix** tarball, e.g. `Image-ExifTool-13.59.tar.gz`.
+1. Download the **macOS/Unix** tarball, e.g. `Image-ExifTool-13.68.tar.gz`.
 2. Extract it. You get an `Image-ExifTool-<ver>/` folder containing the `exiftool` Perl
    script, `lib/`, and supporting files.
 3. Copy its contents into `unix/`. At minimum you need the `exiftool` script and `lib/`.

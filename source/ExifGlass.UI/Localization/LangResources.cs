@@ -128,6 +128,7 @@ public static class LangResources
     private static void Fill()
     {
         var lang = Lang.Current;
+        LangFonts.Apply(lang.Metadata.Code);
         var keys = Enum.GetValues<LangId>();
         var items = new KeyValuePair<object, object?>[keys.Length];
         for (var i = 0; i < keys.Length; i++)

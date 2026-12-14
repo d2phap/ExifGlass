@@ -24,6 +24,7 @@ using ExifGlass.Core.Integration;
 using ExifGlass.Core.Platform;
 using ExifGlass.Core.Settings;
 using ExifGlass.Diagnostics;
+using ExifGlass.UI.Localization;
 using SusanooUI.Tokens;
 
 namespace ExifGlass;
@@ -94,11 +95,12 @@ public static class AppBootstrap
 
 
     /// <summary>
-    /// What every head adds to its builder: the fonts and their size rule (plan 5.3) and the Skia GPU budget (plan 5.4).
+    /// What every head adds to its builder: the fonts with a CJK language's fallback, their size rule (plan 5.3) and the Skia GPU budget (plan 5.4).
     /// </summary>
     public static AppBuilder WithExifGlassDefaults(this AppBuilder builder) => builder
         .With(new SkiaOptions { MaxGpuResourceSizeBytes = SKIA_GPU_BUDGET })
         .WithAppFonts()
+        .WithLangFonts()
         .WithPlatformFontSizes();
 
 

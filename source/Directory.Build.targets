@@ -163,6 +163,14 @@ if (!System.IO.File.Exists(OutputPath) || System.IO.File.ReadAllText(OutputPath)
   </Target>
 
 
+  <!-- SkiaSharp and HarfBuzzSharp ship their .pdb as native runtime assets, which the symbol switches in Directory.Build.props miss -->
+  <Target Name="EgDropPublishSymbols" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb' Or '%(Extension)' == '.dbg'" />
+    </ItemGroup>
+  </Target>
+
+
   <!-- The built-in language packs next to each app head, where Lang.BuiltInDirectory looks; the packers ship the whole publish folder -->
   <ItemGroup Condition="'$(ExifGlassPlatformId)' != ''">
     <None Include="$(MSBuildThisFileDirectory)__assets\__app\_lang\*.eglang.json" Link="_lang\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

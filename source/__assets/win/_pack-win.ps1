@@ -70,12 +70,12 @@ function Invoke-FreshPublish([string]$Arch, [switch]$Reuse) {
 }
 
 
-# Copies a publish into a staging folder without symbols; the packers sign there, never in the shared publish folder.
+# Copies a publish into a staging folder without symbols or API docs (a reused older publish may hold them); the packers sign there, never in the shared publish folder.
 function Copy-Payload([string]$PublishDir, [string]$Destination) {
     if (Test-Path $Destination) { Remove-Item $Destination -Recurse -Force }
     New-Item -ItemType Directory -Path $Destination -Force | Out-Null
     Copy-Item -Path (Join-Path $PublishDir '*') -Destination $Destination -Recurse -Force
-    Get-ChildItem -Path $Destination -Recurse -Include '*.pdb' -File | Remove-Item -Force
+    Get-ChildItem -Path $Destination -Recurse -Include '*.pdb', 'SusanooUI.xml' -File | Remove-Item -Force
 }
 
 

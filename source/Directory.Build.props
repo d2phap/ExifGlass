@@ -41,6 +41,11 @@
     <!-- Reviewed third-party assemblies collapse into one IL2104/IL3053 each, which stay warnings -->
     <ExifGlassSingleWarnAssemblies>Avalonia.Controls.DataGrid</ExifGlassSingleWarnAssemblies>
     <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2104;IL3053</WarningsNotAsErrors>
+
+    <!-- A publish, and so every package made from it, carries no debug symbols (.pdb, .dbg, .dSYM) or reference API docs (SusanooUI.xml) -->
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <PublishReferencesSymbols>false</PublishReferencesSymbols>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
   </PropertyGroup>
 
 

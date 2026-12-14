@@ -67,7 +67,7 @@ STAGE_DIR="$WORK_DIR/stage"
 rm -rf "$WORK_DIR"
 mkdir -p "$STAGE_DIR/ExifGlass" "$OUT_DIR"
 ( cd "$PUBLISH_DIR" && cp -a . "$STAGE_DIR/ExifGlass/" )
-find "$STAGE_DIR/ExifGlass" -type f \( -name "*.dbg" -o -name "*.pdb" \) -delete
+find "$STAGE_DIR/ExifGlass" -type f \( -name "*.dbg" -o -name "*.pdb" -o -name "SusanooUI.xml" \) -delete
 
 # the tarball is also a direct download, run on the host glibc rather than the runtime's (#21)
 eg_check_glibc_floor "$GLIBC_MAX" "$STAGE_DIR/ExifGlass"

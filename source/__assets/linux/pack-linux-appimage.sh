@@ -66,7 +66,7 @@ mkdir -p "$APPDIR_STAGE/usr/lib/exifglass" "$APPDIR_STAGE/usr/bin" "$APPDIR_STAG
 
 # the whole payload: a file list would drop what a later version adds
 ( cd "$PUBLISH_DIR" && cp -a . "$APPDIR_STAGE/usr/lib/exifglass/" )
-find "$APPDIR_STAGE/usr/lib/exifglass" -type f \( -name "*.dbg" -o -name "*.pdb" \) -delete
+find "$APPDIR_STAGE/usr/lib/exifglass" -type f \( -name "*.dbg" -o -name "*.pdb" -o -name "SusanooUI.xml" \) -delete
 chmod +x "$APPDIR_STAGE/usr/lib/exifglass/ExifGlass" "$APPDIR_STAGE/usr/lib/exifglass/exiftool"
 ln -sf ../lib/exifglass/ExifGlass "$APPDIR_STAGE/usr/bin/exifglass"
 

@@ -59,7 +59,7 @@ fi
 echo "==> Staging ExifGlass.app $EG_SHORT_VERSION ($EG_BUILD), $CHANNEL"
 mkdir -p "$CONTENTS_DIR/MacOS" "$CONTENTS_DIR/Resources"
 cp -R "$PUBLISH_DIR/." "$CONTENTS_DIR/MacOS/"
-find "$CONTENTS_DIR" \( -name ".DS_Store" -o -name "._*" -o -name "*.pdb" \) -delete
+find "$CONTENTS_DIR" \( -name ".DS_Store" -o -name "._*" -o -name "*.pdb" -o -name "SusanooUI.xml" \) -delete
 find "$CONTENTS_DIR" -name "*.dSYM" -prune -exec rm -rf {} +
 
 # codesign rejects anything but Mach-O in Contents/MacOS ("code object is not signed at all"): ExifTool and its lib, its config, the

@@ -1,6 +1,6 @@
 <Project>
-  <!-- Susanoo UI (D7): while SusanooUIPath is set, its package becomes the sibling checkout's project, unless SusanooUIUsePackage asks for the package -->
-  <ItemGroup Condition="'$(SusanooUIPath)' != '' And '$(SusanooUIUsePackage)' != 'true'">
+  <!-- Susanoo UI (D7): while SusanooUIPath is set, its package becomes the sibling checkout's project, unless SusanooUIUsePackage asks for the package; Visual Studio keeps the package, as its restore can't see a project outside the solution (NU1105) -->
+  <ItemGroup Condition="'$(SusanooUIPath)' != '' And '$(SusanooUIUsePackage)' != 'true' And '$(BuildingInsideVisualStudio)' != 'true'">
     <_SusanooUIPackage Include="@(PackageReference->WithMetadataValue('Identity', 'D2Phap.SusanooUI'))" />
     <PackageReference Remove="D2Phap.SusanooUI" />
     <ProjectReference Include="$(SusanooUIPath)\SusanooUI\SusanooUI.csproj" Condition="'@(_SusanooUIPackage)' != ''" />

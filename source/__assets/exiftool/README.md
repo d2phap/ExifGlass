@@ -16,15 +16,15 @@ but the app then has no ExifTool and `--selftest` fails its `exiftool` check).
 | `unix/` | Linux + macOS   | The Perl distribution: the `exiftool` script + `lib/`                    |
 
 > **Drop in, don't patch.** The release artifacts go in unmodified — a version bump is
-> just a re-drop, not a hand-curated merge. Currently bundled: **ExifTool 13.68**.
+> just a re-drop, not a hand-curated merge. All platforms use **ExifTool 13.69**.
 
 ## Getting the source
 
-All downloads come from the official [exiftool.org](https://exiftool.org) home page.
+Releases are available from [exiftool.org](https://exiftool.org) and [SourceForge](https://sourceforge.net/projects/exiftool/files/).
 
 ### Windows — `win/`
 
-1. Download the **Windows Executable** zip, e.g. `exiftool-13.68_64.zip` (the `_64` = 64-bit).
+1. Download the **Windows Executable** zip [exiftool-13.69_64.zip](https://downloads.sourceforge.net/project/exiftool/exiftool-13.69_64.zip) from SourceForge (64-bit).
 2. Unzip it. It contains `exiftool(-k).exe` and an `exiftool_files/` folder.
 3. Rename `exiftool(-k).exe` → **`exiftool.exe`** (dropping `(-k)` makes it non-interactive —
    it won't pause for a keypress).
@@ -42,7 +42,7 @@ No compilation step — the exe is already self-contained.
 
 ### Linux + macOS — `unix/`
 
-1. Download the **macOS/Unix** tarball, e.g. `Image-ExifTool-13.68.tar.gz`.
+1. Download the **macOS/Unix** tarball [Image-ExifTool-13.69.tar.gz](https://downloads.sourceforge.net/project/exiftool/Image-ExifTool-13.69.tar.gz) from SourceForge.
 2. Extract it. You get an `Image-ExifTool-<ver>/` folder containing the `exiftool` Perl
    script, `lib/`, and supporting files.
 3. Copy its contents into `unix/`. At minimum you need the `exiftool` script and `lib/`.
@@ -111,6 +111,9 @@ first.
 > silently truncating the binary into a broken PAR loader.
 
 ## After a version bump
+
+Refresh both `win/` and `unix/` from the same release. On Linux, run
+`./__assets/linux/build-exiftool.sh x64 --force` from `source/` to replace any cached binary.
 
 The app embeds ExifTool's tag table (writable flag, type and groups of every tag) generated
 from the bundled build. Regenerate it whenever ExifTool changes, then run the tests:

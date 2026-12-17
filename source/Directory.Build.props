@@ -4,12 +4,12 @@
 
   <PropertyGroup>
     <!-- Central app version: change it only here -->
-    <ExifGlassVersion>3.1.0.1214</ExifGlassVersion>
+    <ExifGlassVersion>3.1.0.1219</ExifGlassVersion>
     <ExifGlassReleaseType></ExifGlassReleaseType>
 
     <!-- Store bundle version (Major.Minor.BundleBuild.0); BundleBuild only ever goes up -->
     <ExifGlassBundleShortVersion>3.1.0</ExifGlassBundleShortVersion>
-    <ExifGlassBundleBuild>1214</ExifGlassBundleBuild>
+    <ExifGlassBundleBuild>1219</ExifGlassBundleBuild>
 
     <!-- Direct or MacAppStore; Windows and Linux flavors are detected at run time -->
     <ExifGlassChannel Condition="'$(ExifGlassChannel)' == ''">Direct</ExifGlassChannel>

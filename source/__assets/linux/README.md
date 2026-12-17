@@ -55,6 +55,16 @@ NativeAOT links against the *build* machine's glibc. A plain publish from Zorin 
   than as root). Without `--container` the script builds against the host Perl, which is fine for
   development but not for a release.
 
+  If rootless Podman reports `newuidmap: write to uid_map failed: Operation not permitted`,
+  check `grep NoNewPrivs /proc/self/status` in the shell that launched the build. A value of
+  `1` prevents the setuid helper from mapping subordinate IDs. On a systemd desktop, run the
+  build from `source/` as a temporary job in your user session:
+
+  ```bash
+  systemd-run --user --wait --pipe --collect --working-directory="$PWD" \
+    bash __assets/linux/build-exiftool.sh x64 --container
+  ```
+
   `build-exiftool.sh` prints the floor it produced and warns when it is too high; the packers then
   refuse that binary. `unzip` is needed for the in-archive scan — without it the check says so and
   passes the modules unchecked.

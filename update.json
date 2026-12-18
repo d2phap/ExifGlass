@@ -1,9 +1,9 @@
 {
     "ApiVersion": 1,
-    "Version": "3.0.0.1105",
+    "Version": "3.1.0.1219",
     "Title": "ExifGlass 3 - UI Revamp for AI Prompt Inspection & Metadata Editing",
-    "Description": "- New beautiful app GUI\r\n- New metadata table with search, sorting, group filters and quick filters\r\n- New inspector panel with preview, exposure, camera, lens, date and location\r\n- Edit, add and delete tags\r\n- Remove GPS data, AI data, or all metadata\r\n- Show AI prompts and generation settings\r\n- Screen reader support",
+    "Description": "- Single instance support\r\n- Updated ExifTool to 13.69\r\n- Supports language packs (Chinese Simplified, Chinese Traditional, French, German, Japanese, Korean, Portuguese, Spanish, Vietnamese)\r\n- AppImage and tar.gz not starting on older distros like Ubuntu 22.04",
     "ChangelogUrl": "https://github.com/d2phap/ExifGlass/releases",
-    "PublishedDate": "2026-11-05T14:24:26",
+    "PublishedDate": "2026-12-18T14:24:26",
     "DownloadUrl": "https://github.com/d2phap/ExifGlass/releases"
 }

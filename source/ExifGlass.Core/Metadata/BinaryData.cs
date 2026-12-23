@@ -26,6 +26,20 @@ public static class BinaryData
     #region Public methods
 
     /// <summary>
+    /// Reads the byte count from ExifTool's binary placeholder.
+    /// </summary>
+    public static long? Size(string value)
+    {
+        const string prefix = "(Binary data ";
+        if (!value.StartsWith(prefix, StringComparison.Ordinal)) return null;
+
+        var rest = value.AsSpan(prefix.Length);
+        var end = rest.IndexOf(' ');
+        return end > 0 && long.TryParse(rest[..end], out var size) && size >= 0 ? size : null;
+    }
+
+
+    /// <summary>
     /// The extension without its dot: jpg, png, tif, gif, webp, icc, xml, json or bin.
     /// </summary>
     public static string Extension(ReadOnlySpan<byte> data)

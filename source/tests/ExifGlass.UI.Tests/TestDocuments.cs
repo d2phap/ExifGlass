@@ -186,6 +186,10 @@ public sealed class FakeReader : IMetadataReader
     /// </summary>
     public byte[]? Binary { get; set; }
 
+    public List<string> BinaryReads { get; } = [];
+
+    public TaskCompletionSource<byte[]?>? BinaryHold { get; set; }
+
     #endregion // Properties
 
 
@@ -220,7 +224,14 @@ public sealed class FakeReader : IMetadataReader
     }
 
 
-    public Task<byte[]?> ReadBinaryAsync(string path, string writeName, CancellationToken cancellationToken) => Task.FromResult(Binary);
+    /// <summary>
+    /// Records the precise target and allows a late reply after selection changes.
+    /// </summary>
+    public Task<byte[]?> ReadBinaryAsync(string path, string writeName, CancellationToken cancellationToken)
+    {
+        BinaryReads.Add(writeName);
+        return BinaryHold?.Task ?? Task.FromResult(Binary);
+    }
 
     #endregion // Public methods
 }

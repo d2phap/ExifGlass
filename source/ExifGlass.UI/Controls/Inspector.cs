@@ -73,6 +73,14 @@ public sealed record SelectedTagView(
 
     public string ShownValue => UiText.Well(Value);
 
+    public IImage? Preview { get; init; }
+
+    public bool IsPreviewPending { get; init; }
+
+    public bool ShowsPreview => Preview is not null || IsPreviewPending;
+
+    public string? PreviewSize => ShowsPreview && BinaryData.Size(Value) is { } bytes ? AiRows.FormatSize(bytes) : null;
+
     public string ShownRaw => IsRawSame ? Lang.Current[LangId.Inspector_SameAsValue] : ShownText.Cut(Raw, ShownText.CELL);
 
     public bool IsEdited => State == EditState.Edited;
@@ -348,6 +356,7 @@ public class SelectedTagCard : TemplatedControl
         PseudoClasses.Set(":deleted", tag?.IsDeleted ?? false);
         PseudoClasses.Set(":removed", tag?.IsRemoved ?? false);
         PseudoClasses.Set(":binary", tag?.IsBinary ?? false);
+        PseudoClasses.Set(":preview", tag?.ShowsPreview ?? false);
         PseudoClasses.Set(":edited", tag?.IsEdited ?? false);
         PseudoClasses.Set(":ai", tag?.IsAi ?? false);
         PseudoClasses.Set(":ai-source", tag?.AiFields > 0);

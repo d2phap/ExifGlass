@@ -33,6 +33,7 @@ using ExifGlass.Core.Metadata;
 using ExifGlass.UI.Controls;
 using ExifGlass.ViewModels;
 using ExifGlass.Views;
+using SkiaSharp;
 using SusanooUI.Controls;
 using SusanooUI.Tokens;
 using System.Buffers;
@@ -667,6 +668,123 @@ public class EditingTests
     }
 
 
+    /// <summary>
+    /// The inspector and the saved file use the selected tag at different resolutions.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task SelectedImageUsesTheExactTagAndReusesItsBitmapUntilReload()
+    {
+        using var shell = TestShell.Open(1400);
+        var vm = shell.ViewModel;
+        shell.Reader.Maker = ImageTags;
+        shell.Reader.Binary = ImageBytes(1800, 1200);
+        await vm.OpenFileAsync("sample.cr3");
+        await shell.WaitForAsync(() => vm.HasDocument);
+        vm.Selection.SelectCell(KeyOf(vm, "Preview Image"), TableColumns.Value);
+        await shell.WaitForAsync(() => vm.FocusedTag?.Preview is not null);
+        var card = Inspector(shell).TagCard;
+        var preview = Part<Image>(card, "PART_Preview");
+        var first = Assert.IsType<Avalonia.Media.Imaging.Bitmap>(preview.Source);
+        Assert.True(first.PixelSize.Width <= Math.Ceiling(278 * vm.Loader.PreviewScaling));
+        Assert.True(preview.IsEffectivelyVisible);
+        Assert.False(Part<Panel>(card, "PART_Well").IsEffectivelyVisible);
+        Assert.False(Part<TextBlock>(card, "PART_Raw").IsEffectivelyVisible);
+        Assert.True(Part<SButton>(card, "PART_SaveBinary").IsEffectivelyVisible);
+        Assert.Equal("846 KB", card.View?.PreviewSize);
+
+        shell.Reader.Binary = ImageBytes(64, 48);
+        vm.Selection.SelectCell(KeyOf(vm, "Thumbnail Image"), TableColumns.Value);
+        await shell.WaitForAsync(() => vm.FocusedTag?.Preview is not null);
+        Assert.NotSame(first, preview.Source);
+        Assert.Equal(64, preview.Source!.Size.Width);
+        vm.Selection.SelectCell(KeyOf(vm, "Preview Image"), TableColumns.Value);
+        Assert.Same(first, vm.FocusedTag?.Preview);
+        Assert.Equal(["QuickTime:PreviewImage", "Canon:ThumbnailImage"], shell.Reader.BinaryReads);
+
+        var recorder = new RecordingShell();
+        vm.Shell = recorder;
+        shell.Reader.Binary = ImageBytes(1800, 1200);
+        await vm.SaveBinaryCommand.ExecuteAsync(null);
+        Assert.Equal(shell.Reader.Binary, recorder.Saved.ToArray());
+
+        var old = vm.Document;
+        await vm.OpenFileAsync("sample.cr3");
+        await shell.WaitForAsync(() => !ReferenceEquals(old, vm.Document));
+        vm.Selection.SelectCell(KeyOf(vm, "Preview Image"), TableColumns.Value);
+        await shell.WaitForAsync(() => vm.FocusedTag?.Preview is not null);
+        Assert.NotSame(first, vm.FocusedTag!.Preview);
+        Assert.Equal(4, shell.Reader.BinaryReads.Count);
+    }
+
+
+    /// <summary>
+    /// Hidden inspectors skip extraction and closing the window releases its selected bitmap.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task SelectedImageFollowsInspectorAndWindowLifetime()
+    {
+        using var shell = TestShell.Open(1400);
+        var vm = shell.ViewModel;
+        shell.Reader.Maker = ImageTags;
+        shell.Reader.Binary = ImageBytes(80, 50);
+        await vm.OpenFileAsync("sample.cr3");
+        await shell.WaitForAsync(() => vm.HasDocument);
+        vm.ToggleInspectorCommand.Execute(null);
+        vm.Selection.SelectCell(KeyOf(vm, "Thumbnail Image"), TableColumns.Value);
+        shell.Settle();
+        Assert.Empty(shell.Reader.BinaryReads);
+        vm.ToggleInspectorCommand.Execute(null);
+        await shell.WaitForAsync(() => vm.FocusedTag?.Preview is not null);
+        var image = vm.FocusedTag!.Preview;
+        vm.ToggleInspectorCommand.Execute(null);
+        vm.ToggleInspectorCommand.Execute(null);
+        Assert.Same(image, vm.FocusedTag.Preview);
+        Assert.Single(shell.Reader.BinaryReads);
+        shell.Window.Close();
+        Assert.Null(vm.FocusedTag?.Preview);
+    }
+
+
+    /// <summary>
+    /// Late binary reads cannot replace a newer selection or a non-image value.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task SelectedImageIgnoresLateRepliesAndKeepsBinaryFallback()
+    {
+        using var shell = TestShell.Open(1400);
+        var vm = shell.ViewModel;
+        shell.Reader.Maker = ImageTags;
+        await vm.OpenFileAsync("sample.cr3");
+        await shell.WaitForAsync(() => vm.HasDocument);
+        var hold = shell.Reader.BinaryHold = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        vm.Selection.SelectCell(KeyOf(vm, "Jpg From Raw"), TableColumns.Value);
+        await shell.WaitForAsync(() => shell.Reader.BinaryReads.Count == 1);
+        Assert.True(vm.FocusedTag!.IsPreviewPending);
+        shell.Reader.BinaryHold = null;
+        shell.Reader.Binary = ImageBytes(72, 48);
+        vm.Selection.SelectCell(KeyOf(vm, "Photoshop Thumbnail"), TableColumns.Value);
+        await shell.WaitForAsync(() => vm.FocusedTag?.Preview is not null);
+        var current = vm.FocusedTag!.Preview;
+        hold.SetResult(ImageBytes(500, 400));
+        shell.Settle();
+        Assert.Same(current, vm.FocusedTag.Preview);
+        Assert.Equal(["Track1:JpgFromRaw", "Photoshop:PhotoshopThumbnail"], shell.Reader.BinaryReads);
+
+        vm.Selection.SelectCell(KeyOf(vm, "Dust Removal Data"), TableColumns.Value);
+        shell.Settle();
+        Assert.False(vm.FocusedTag!.ShowsPreview);
+        Assert.Equal(2, shell.Reader.BinaryReads.Count);
+
+        shell.Reader.Binary = [1, 2, 3];
+        vm.Selection.SelectCell(KeyOf(vm, "Preview Image"), TableColumns.Value);
+        await shell.WaitForAsync(() => vm.FocusedTag?.IsPreviewPending == false);
+        var card = Inspector(shell).TagCard;
+        Assert.False(vm.FocusedTag!.ShowsPreview);
+        Assert.True(Part<SelectableTextBlock>(card, "PART_Value").IsEffectivelyVisible);
+        Assert.True(Part<SButton>(card, "PART_SaveBinary").IsEffectivelyVisible);
+    }
+
+
     [AvaloniaFact]
     public async Task SaveBinaryDataWritesTheTagsBytesNamedByWhatTheyAre()
     {
@@ -1100,6 +1218,31 @@ public class EditingTests
         }
 
         Assert.True(condition());
+    }
+
+
+    /// <summary>
+    /// Provides embedded images and an unrelated binary tag.
+    /// </summary>
+    private static MetadataDocument ImageTags(string path) => Doc(path, """
+        , "File:FileType": {"desc": "File Type", "val": "CR3"}
+        , "QuickTime:PreviewImage": {"desc": "Preview Image", "val": "(Binary data 866576 bytes, use -b option to extract)"}
+        , "QuickTime:Track1:JpgFromRaw": {"desc": "Jpg From Raw", "val": "(Binary data 8268678 bytes, use -b option to extract)"}
+        , "MakerNotes:Canon:ThumbnailImage": {"desc": "Thumbnail Image", "val": "(Binary data 20112 bytes, use -b option to extract)"}
+        , "MakerNotes:Canon:DustRemovalData": {"desc": "Dust Removal Data", "val": "(Binary data 1024 bytes, use -b option to extract)"}
+        , "Photoshop:PhotoshopThumbnail": {"desc": "Photoshop Thumbnail", "val": "(Binary data 14894 bytes, use -b option to extract)"}
+        """);
+
+
+    /// <summary>
+    /// Encodes a JPEG with the dimensions requested by a preview test.
+    /// </summary>
+    private static byte[] ImageBytes(int width, int height)
+    {
+        using var bitmap = new SKBitmap(width, height);
+        bitmap.Erase(SKColors.Blue);
+        using var data = bitmap.Encode(SKEncodedImageFormat.Jpeg, 95);
+        return data.ToArray();
     }
 
 

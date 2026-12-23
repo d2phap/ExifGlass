@@ -50,6 +50,7 @@ ExifGlass is open source. Buying it here supports its development, and the [Micr
 ### View, edit and export photo metadata
 - One table for every tag ExifTool reads, grouped, with tag IDs: search, sort, hide groups, and quick filters for dates and times, GPS, converted values, prompts, models and provenance.
 - An inspector for the selected tag, with the preview, the exposure, and the camera, lens, time and place.
+- Select an embedded image tag to see a small preview in the inspector. ExifGlass keeps these previews in memory until you reload the file, open another file or quit. **Save binary data** exports the original bytes.
 - Copy a value, a row or a selection; export the rows in view as CSV, plain text or ExifTool-style JSON.
 - Edit, add and delete tags. Remove GPS data, AI generation data or embedded thumbnails before sharing a file, or strip all metadata. Changes wait until you save, and ExifTool keeps the original file as a backup.
 - **Edit → Remove embedded thumbnails** removes writable thumbnails, including EXIF, Photoshop and XMP copies. It keeps larger previews and the main image. ExifGlass warns you if it finds read-only thumbnails that will stay in the file.

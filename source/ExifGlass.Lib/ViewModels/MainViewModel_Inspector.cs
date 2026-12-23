@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ExifGlass.Core.Ai;
@@ -35,6 +36,8 @@ public sealed partial class MainViewModel
     #region Fields and constants
 
     private EditSet _edits = EditSet.Empty;
+    private readonly OrderedDictionary<string, Bitmap?> _tagPreviews = [];
+    private CancellationTokenSource? _tagPreviewLoad;
 
     #endregion // Fields and constants
 
@@ -238,6 +241,7 @@ public sealed partial class MainViewModel
     private void UpdateFocus()
     {
         var row = Selection.FocusedKey is { } key ? FindRow(key) : null;
+        if (row?.Key != FocusedTag?.Key || !IsInspectorShown) CancelTagPreview();
         UpdateAiFocus(row);
         if (row is null || row.IsAi)
         {
@@ -270,7 +274,115 @@ public sealed partial class MainViewModel
             tag?.IsAiSource == true ? AiFieldsFrom(tag) : 0,
             tag?.IsBinary == true);
 
+        if (IsInspectorShown && tag is not null && Document is { } document && PreviewService.CanPreviewTag(tag))
+        {
+            if (_tagPreviews.TryGetValue(tag.Key, out var image)) view = view with { Preview = image };
+            else
+            {
+                view = view with { IsPreviewPending = true };
+                if (_tagPreviewLoad is null)
+                {
+                    _tagPreviewLoad = new CancellationTokenSource();
+                    _ = LoadTagPreviewAsync(document, tag, _tagPreviewLoad.Token);
+                }
+            }
+        }
+
         if (view != FocusedTag) FocusedTag = view;
+    }
+
+
+    /// <summary>
+    /// Skips rows passed during keyboard navigation and retains only card-sized images.
+    /// </summary>
+    private async Task LoadTagPreviewAsync(MetadataDocument document, TagRecord tag, CancellationToken token)
+    {
+        Bitmap? image;
+        try
+        {
+            await Task.Delay(60, token);
+            image = await PreviewService.LoadAsync(document, _reader, Loader.PreviewScaling, token, tag);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return;
+        }
+
+        if (token.IsCancellationRequested)
+        {
+            image?.Dispose();
+            return;
+        }
+
+        _tagPreviewLoad?.Dispose();
+        _tagPreviewLoad = null;
+        if (_tagPreviews.Count >= 16)
+        {
+            _tagPreviews.GetAt(0).Value?.Dispose();
+            _tagPreviews.RemoveAt(0);
+        }
+
+        _tagPreviews[tag.Key] = image;
+        if (FocusedTag is { } view && view.Key == tag.Key) FocusedTag = view with { Preview = image, IsPreviewPending = false };
+    }
+
+
+    /// <summary>
+    /// Stops an obsolete read before another row takes its place.
+    /// </summary>
+    private void CancelTagPreview()
+    {
+        _tagPreviewLoad?.Cancel();
+        _tagPreviewLoad?.Dispose();
+        _tagPreviewLoad = null;
+    }
+
+
+    /// <summary>
+    /// Releases the decoded images when the file is replaced or the window closes.
+    /// </summary>
+    internal void ClearTagPreviews()
+    {
+        CancelTagPreview();
+        if (FocusedTag is { ShowsPreview: true } view) FocusedTag = view with { Preview = null, IsPreviewPending = false };
+        foreach (var image in _tagPreviews.Values) image?.Dispose();
+        _tagPreviews.Clear();
+    }
+
+
+    /// <summary>
+    /// Reuses the same cache when the AI read augments the open file.
+    /// </summary>
+    partial void OnDocumentChanging(MetadataDocument? value)
+    {
+        if (value?.IsSameRead(Document) != true) ClearTagPreviews();
+    }
+
+
+    /// <summary>
+    /// Refreshes a selected image when the inspector opens or closes.
+    /// </summary>
+    partial void OnInspectorOpenChanged(bool value)
+    {
+        if (FocusedTag?.IsBinary == true) UpdateFocus();
+    }
+
+
+    /// <summary>
+    /// Refreshes a selected image in the narrow layout.
+    /// </summary>
+    partial void OnIsInspectorPushedChanged(bool value)
+    {
+        if (FocusedTag?.IsBinary == true) UpdateFocus();
+    }
+
+
+    /// <summary>
+    /// Follows inspector visibility across layout breakpoints.
+    /// </summary>
+    partial void OnInspectorModeChanged(PanelMode value)
+    {
+        if (FocusedTag?.IsBinary == true) UpdateFocus();
     }
 
 

@@ -60,14 +60,28 @@ public static class PreviewService
 
 
     /// <summary>
-    /// The preview for <paramref name="scaling"/> device pixels per DIP, or null when there is none or it can't be decoded.
+    /// Limits automatic binary reads to embedded images and previews.
     /// </summary>
-    public static async Task<Bitmap?> LoadAsync(MetadataDocument doc, IMetadataReader reader, double scaling, CancellationToken cancellationToken)
+    internal static bool CanPreviewTag(TagRecord tag) =>
+        tag.IsBinary && BinaryData.Size(tag.Value) is not (0 or > 64 * 1024 * 1024)
+        && (tag.Name.Contains("Thumbnail", StringComparison.Ordinal)
+            || tag.Name.Contains("Preview", StringComparison.Ordinal)
+            || tag.Name.StartsWith("MPImage", StringComparison.Ordinal)
+            || tag.Name is "JpgFromRaw" or "JpgFromRaw2" or "Image" or "EmbeddedImage" or "EmbeddedImage2" or "EmbeddedJPG" or "EmbeddedPNG"
+                or "FullSizeImage" or "OtherImage" or "PageImage" or "BannerImage" or "CoverArt" or "Photo" or "Picture"
+                or "GainMapImage" or "DepthMapImage" or "ConfidenceMapImage" or "DualCameraImage" or "HDRImage"
+                or "RatioImage" or "RawThermalImage" or "RightAlbedo");
+
+
+    /// <summary>
+    /// Loads the requested tag or the file preview at the card's display scale.
+    /// </summary>
+    public static async Task<Bitmap?> LoadAsync(MetadataDocument doc, IMetadataReader reader, double scaling, CancellationToken cancellationToken, TagRecord? tag = null)
     {
         var orientation = Orientation(doc);
         try
         {
-            if (IsDirect(doc))
+            if (tag is null && IsDirect(doc))
             {
                 var path = doc.SourcePath;
                 return await Task.Run(() =>
@@ -77,13 +91,15 @@ public static class PreviewService
                 }, cancellationToken).ConfigureAwait(false);
             }
 
-            var bytes = await reader.ReadPreviewAsync(doc.SourcePath, cancellationToken).ConfigureAwait(false);
+            var bytes = tag is null
+                ? await reader.ReadPreviewAsync(doc.SourcePath, cancellationToken).ConfigureAwait(false)
+                : await reader.ReadBinaryAsync(doc.SourcePath, tag.Copy == 0 ? tag.WriteName : tag.Key, cancellationToken).ConfigureAwait(false);
             if (bytes is not { Length: > 0 }) return null;
 
             return await Task.Run(() =>
             {
                 using var stream = new MemoryStream(bytes, writable: false);
-                return Decode(stream, orientation, scaling, cancellationToken);
+                return Decode(stream, orientation, scaling, cancellationToken, embeddedTag: tag is not null);
             }, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or InvalidOperationException
@@ -97,11 +113,12 @@ public static class PreviewService
     /// <summary>
     /// Decodes an image no larger than the Frame card needs at this scaling, upright for its EXIF orientation (1 to 8).
     /// </summary>
-    public static Bitmap? Decode(Stream stream, int orientation, double scaling, CancellationToken cancellationToken = default)
+    public static Bitmap? Decode(Stream stream, int orientation, double scaling, CancellationToken cancellationToken = default, bool embeddedTag = false)
     {
         using var codec = SKCodec.Create(stream);
         if (codec is null || codec.Info.Width <= 0 || codec.Info.Height <= 0) return null;
 
+        if (embeddedTag && codec.EncodedOrigin != SKEncodedOrigin.TopLeft) orientation = (int)codec.EncodedOrigin;
         var (width, height) = (codec.Info.Width, codec.Info.Height);
         var turned = orientation >= 5;
         var (shownWidth, shownHeight) = turned ? (height, width) : (width, height);
@@ -110,10 +127,13 @@ public static class PreviewService
 
         // JPEG decodes at a scale of n/8 directly; other codecs decode whole and are scaled down after
         var decodeSize = codec.GetScaledDimensions((float)scale);
+        // Some codecs can only decode at full resolution.
+        if (embeddedTag && (long)decodeSize.Width * decodeSize.Height > 32 * 1024 * 1024) return null;
+        cancellationToken.ThrowIfCancellationRequested();
         var info = new SKImageInfo(decodeSize.Width, decodeSize.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
         using var decoded = new SKBitmap(info);
         var result = codec.GetPixels(info, decoded.GetPixels());
-        if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput)) return null;
+        if (result != SKCodecResult.Success && (embeddedTag || result != SKCodecResult.IncompleteInput)) return null;
         cancellationToken.ThrowIfCancellationRequested();
 
         var target = new SKSizeI(Math.Max(1, (int)Math.Ceiling(width * scale)), Math.Max(1, (int)Math.Ceiling(height * scale)));

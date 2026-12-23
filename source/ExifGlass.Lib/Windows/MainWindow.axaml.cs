@@ -78,6 +78,7 @@ public partial class MainWindow : Window, IShellView, IHostWindow
 
         DataContext = viewModel;
         viewModel.Shell = this;
+        Closed += (_, _) => viewModel.ClearTagPreviews();
 
         WindowPlacement.Attach(this, AppSettings.WINDOW_MAIN, FirstSize, placements);
         InitializeLayout();

@@ -121,6 +121,10 @@ public partial class InspectorPanel : UserControl
 
         switch (e.PropertyName)
         {
+            case nameof(MainViewModel.Document):
+                if (_viewModel.FocusedTag is null && TagCard.View?.ShowsPreview == true) TagCard.View = null;
+                break;
+
             // the Add-tag card opens its room on top with the caret in its name field
             case nameof(MainViewModel.IsAddingTag):
                 if (!_viewModel.IsAddingTag) break;

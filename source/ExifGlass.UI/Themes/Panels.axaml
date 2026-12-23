@@ -403,6 +403,13 @@
 
             <!--  the name, with the value's Copy at the line's end (owner at G7); its icon lines up with Close above  -->
             <DockPanel>
+              <TextBlock Margin="8,0,0,0"
+                         VerticalAlignment="Center"
+                         s:Typography.Role="MonoSmall"
+                         DockPanel.Dock="Right"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         IsVisible="{Binding ShowsPreview}"
+                         Text="{Binding PreviewSize}" />
               <s:SButton Name="PART_CopyValue"
                          Margin="8,-3,-8,-3"
                          VerticalAlignment="Top"
@@ -417,6 +424,22 @@
                          Text="{Binding Name}"
                          TextWrapping="Wrap" />
             </DockPanel>
+
+            <s:SSquircleBorder Name="PART_PreviewWell"
+                               Background="{DynamicResource BgSubtleBrush}"
+                               ClipToBounds="True"
+                               CornerRadius="{StaticResource RadiusWell}"
+                               IsVisible="{Binding ShowsPreview}">
+              <Panel>
+                <Image Name="PART_Preview"
+                       MaxHeight="220"
+                       AutomationProperties.Name="{Binding Name}"
+                       RenderOptions.BitmapInterpolationMode="HighQuality"
+                       Source="{Binding Preview}"
+                       Stretch="Uniform" />
+                <s:SSkeleton Height="160" IsPulsing="{Binding IsPreviewPending}" IsVisible="{Binding IsPreviewPending}" />
+              </Panel>
+            </s:SSquircleBorder>
 
             <!--  value well: mono 12.5 on Bg.Subtle, radius 12; up to 240 high, then it scrolls (Appendix B item 7) with its bar at the well's edge (owner at G7)  -->
             <Panel Name="PART_Well">
@@ -495,16 +518,18 @@
             </DockPanel>
 
             <!--  Raw (-n), Format (D18), Tag key: label 70 (wider for a longer translation), gap 12, rows 6 apart  -->
-            <Grid Name="PART_Details" RowDefinitions="Auto,6,Auto,6,Auto">
+            <Grid Name="PART_Details" RowDefinitions="Auto,Auto,6,Auto">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" MinWidth="70" />
                 <ColumnDefinition Width="*" />
               </Grid.ColumnDefinitions>
-              <TextBlock s:Typography.Role="Caption"
+              <TextBlock Margin="0,0,0,6"
+                         s:Typography.Role="Caption"
                          Foreground="{DynamicResource TextSecondaryBrush}"
+                         IsVisible="{Binding !ShowsPreview}"
                          Text="{l:Lang Inspector_RawValue}" />
               <!--  Raw and Format copy as Tag key does (owner after G7)  -->
-              <DockPanel Grid.Column="1" MinHeight="20" Margin="12,0,0,0">
+              <DockPanel Grid.Column="1" MinHeight="20" Margin="12,0,0,6" IsVisible="{Binding !ShowsPreview}">
                 <s:SButton Name="PART_CopyRaw"
                            Margin="4,-4,-8,-4"
                            VerticalAlignment="Top"
@@ -520,11 +545,11 @@
                            Text="{Binding ShownRaw}"
                            TextWrapping="Wrap" />
               </DockPanel>
-              <TextBlock Grid.Row="2"
+              <TextBlock Grid.Row="1"
                          s:Typography.Role="Caption"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Inspector_Format}" />
-              <DockPanel Grid.Row="2"
+              <DockPanel Grid.Row="1"
                          Grid.Column="1"
                          Height="20"
                          Margin="12,0,0,0">
@@ -542,12 +567,12 @@
                            s:Typography.Role="Mono"
                            Text="{Binding Format}" />
               </DockPanel>
-              <TextBlock Grid.Row="4"
+              <TextBlock Grid.Row="3"
                          VerticalAlignment="Center"
                          s:Typography.Role="Caption"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="{l:Lang Inspector_TagKey}" />
-              <DockPanel Grid.Row="4"
+              <DockPanel Grid.Row="3"
                          Grid.Column="1"
                          Height="20"
                          Margin="12,0,0,0">
@@ -650,6 +675,12 @@
     </Style>
     <Style Selector="^:binary /template/ s|SButton#PART_SaveBinary">
       <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:preview /template/ Panel#PART_Well">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^:preview /template/ s|SButton#PART_CopyValue">
+      <Setter Property="IsVisible" Value="False" />
     </Style>
     <!--  with neither button the row goes too, or the card's spacing would still count it  -->
     <Style Selector="^:readonly:not(:binary) /template/ StackPanel#PART_Actions">

@@ -191,6 +191,7 @@ public sealed class WritePlan : IDisposable
 
         if (edits.StripAll) args.Add(STRIP_ALL);
         if (edits.RemoveGps) args.Add(REMOVE_GPS);
+        if (edits.RemoveThumbnails) args.AddRange(ThumbnailRemoval.Arguments(edits.Thumbnails, edits.StripAll));
         if (edits.AiRedaction is { } redaction)
         {
             args.AddRange(redaction.Arguments);

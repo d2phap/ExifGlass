@@ -180,6 +180,39 @@ public class EditingTests
         }
     }
 
+    /// <summary>
+    /// Checks the target of an isolated thumbnail, including hidden duplicate rows.
+    /// </summary>
+    [Theory]
+    [InlineData("EXIF:IFD1:ThumbnailImage", "-EXIF:ThumbnailImage=")]
+    [InlineData("Photoshop:PhotoshopThumbnail", "-Photoshop:PhotoshopThumbnail=")]
+    [InlineData("Photoshop:Copy1:PhotoshopBGRThumbnail", "-Photoshop:PhotoshopBGRThumbnail=")]
+    [InlineData("XMP:XMP-xmp:Copy1:ThumbnailImage", "-XMP-xmp:Thumbnails=")]
+    [InlineData("QuickTime:ItemList:ThumbnailImage", "-QuickTime:ThumbnailImage=")]
+    [InlineData("QuickTime:UserData:ThumbnailPNG", "-UserData:ThumbnailPNG=")]
+    [InlineData("QuickTime:UserData:UnknownThumbnail", "-UserData:UnknownThumbnail=")]
+    [InlineData("MIE:MIE-Thumbnail:ThumbnailImage", "-MIE-Thumbnail:ThumbnailImage=")]
+    [InlineData("FotoStation:ThumbnailImage", "-FotoStation:ThumbnailImage=")]
+    [InlineData("MakerNotes:CanonRaw:ThumbnailImage", "-CanonRaw:ThumbnailImage=")]
+    public void RemovesOnlyTheMatchingThumbnail(string key, string argument)
+    {
+        var doc = MetadataDocumentTests.Doc($$"""
+            [{
+              "{{key}}": {"val": "(Binary data 333 bytes, use -b option to extract)"},
+              "EXIF:IFD1:Artist": {"val": "Photographer"},
+              "EXIF:IFD1:Compression": {"val": "JPEG"},
+              "MakerNotes:Olympus:ThumbnailImage": {"val": "(Binary data 123 bytes, use -b option to extract)"},
+              "EXIF:IFD0:PreviewImage": {"val": "(Binary data 4567 bytes, use -b option to extract)"}
+            }]
+            """);
+        var edits = EditSet.Empty.WithRemoveThumbnails(ThumbnailRemoval.Find(doc));
+        using var plan = WritePlan.Preview(doc.SourcePath, edits);
+        Assert.Equal(argument, Assert.Single(plan.Arguments));
+        Assert.Equal(key, Assert.Single(doc.Tags, t => EditTargets.IsBulkDeleted(edits, t)).Key);
+        Assert.True(ThumbnailRemoval.HasReadOnly(doc, edits.Thumbnails, false));
+    }
+
+
     [Fact]
     public void BulkActionsMarkWhatTheyRemove()
     {

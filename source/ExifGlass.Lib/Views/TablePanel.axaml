@@ -164,6 +164,11 @@
                                  Description="{Binding AiRemovalDescription}"
                                  Glyph="{x:Static s:Icons.Sparkle}"
                                  Header="{l:Lang Edit_RemoveAi}" />
+                    <s:SMenuItem Name="RemoveThumbnailsItem"
+                                 Command="{Binding RemoveThumbnailsCommand}"
+                                 Description="{Binding ThumbnailRemovalDescription}"
+                                 Glyph="{x:Static s:Icons.Image}"
+                                 Header="{l:Lang Edit_RemoveThumbnails}" />
                     <s:SMenuItem Name="StripAllItem"
                                  Classes="danger"
                                  Command="{Binding StripAllCommand}"

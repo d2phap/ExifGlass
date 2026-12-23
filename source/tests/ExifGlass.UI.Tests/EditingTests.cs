@@ -301,6 +301,58 @@ public class EditingTests
     }
 
 
+    /// <summary>
+    /// Checks the Edit menu, pending rows and warnings with both removable and protected thumbnails.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task RemoveThumbnailsStagesOneChangeAndKeepsPreviews()
+    {
+        using var shell = TestShell.Open(1400);
+        var vm = shell.ViewModel;
+        const string previews = """
+            , "EXIF:IFD0:PreviewImage": {"desc": "Preview Image", "val": "(Binary data 5000 bytes, use -b option to extract)"}
+            , "EXIF:SubIFD:JpgFromRaw": {"desc": "Jpg From Raw", "val": "(Binary data 6000 bytes, use -b option to extract)"}
+            , "MakerNotes:Canon:ThumbnailImageValidArea": {"desc": "Thumbnail Image Valid Area", "val": "0 159 7 112"}
+            , "JUMBF:Jpeg2000:C2PAThumbnailClaimJpegData": {"desc": "Credential Thumbnail", "val": "(Binary data 612 bytes, use -b option to extract)"}
+            """;
+        shell.Reader.Maker = p => Doc(p, previews);
+        await vm.OpenFileAsync("preview.jpg");
+        await shell.WaitForAsync(() => vm.HasDocument);
+        Assert.False(vm.RemoveThumbnailsCommand.CanExecute(null));
+        Assert.Equal("No removable thumbnails in this file", vm.ThumbnailRemovalDescription);
+
+        shell.Reader.Maker = p => Doc(p, previews + """
+            , "EXIF:IFD1:ThumbnailImage": {"desc": "Thumbnail Image", "val": "(Binary data 123 bytes, use -b option to extract)"}
+            , "EXIF:IFD1:ThumbnailOffset": {"desc": "Thumbnail Offset", "val": 512}
+            , "EXIF:IFD1:ThumbnailLength": {"desc": "Thumbnail Length", "val": 123}
+            , "Photoshop:PhotoshopThumbnail": {"desc": "Photoshop Thumbnail", "val": "(Binary data 123 bytes, use -b option to extract)"}
+            """);
+        await vm.OpenFileAsync("thumbnail.jpg");
+        await shell.WaitForAsync(() => vm.Document?.FileName == "thumbnail.jpg");
+        Assert.True(vm.RemoveThumbnailsCommand.CanExecute(null));
+        vm.RemoveThumbnailsCommand.Execute(null);
+        await shell.WaitForAsync(() => Row(vm, "Thumbnail Image").EditState == EditState.Removed);
+        Assert.Equal(1, vm.PendingCount);
+        Assert.False(vm.RemoveThumbnailsCommand.CanExecute(null));
+        Assert.Equal("Already staged", vm.ThumbnailRemovalDescription);
+        Assert.Equal("Read-only thumbnails will stay in the file", vm.PendingNote);
+        Assert.Equal(EditState.Removed, Row(vm, "Photoshop Thumbnail").EditState);
+        Assert.Equal(EditState.Removed, Row(vm, "Thumbnail Offset").EditState);
+        Assert.Equal(EditState.Removed, Row(vm, "Thumbnail Length").EditState);
+        Assert.Equal(EditState.None, Row(vm, "Preview Image").EditState);
+        Assert.Equal(EditState.None, Row(vm, "Jpg From Raw").EditState);
+        Assert.Equal(EditState.None, Row(vm, "Thumbnail Image Valid Area").EditState);
+        Assert.Equal(EditState.None, Row(vm, "Credential Thumbnail").EditState);
+
+        vm.DiscardCommand.Execute(null);
+        await shell.WaitForAsync(() => Row(vm, "Thumbnail Image").EditState == EditState.None);
+        Assert.True(vm.RemoveThumbnailsCommand.CanExecute(null));
+        Assert.Null(vm.PendingNote);
+        vm.StripAllCommand.Execute(null);
+        Assert.False(vm.RemoveThumbnailsCommand.CanExecute(null));
+    }
+
+
     [AvaloniaFact]
     public async Task AGpsOnlyInTheContentCredentialsCantBeRemovedAndTheBarSaysSo()
     {

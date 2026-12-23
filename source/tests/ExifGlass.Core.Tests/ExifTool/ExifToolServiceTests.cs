@@ -184,6 +184,97 @@ public class ExifToolServiceTests(ExifToolFixture exifTool)
     }
 
 
+    /// <summary>
+    /// Checks both Photoshop resources, the EXIF thumbnail and a duplicate in XMP on one JPEG.
+    /// </summary>
+    [Fact]
+    public async Task RemovesEmbeddedThumbnailsWithoutChangingTheImageOrOtherTags()
+    {
+        var service = exifTool.Require();
+        var fixture = TestEnvironment.Fixture("negative_camera.jpg");
+        var path = TestEnvironment.CopyToTemp(fixture);
+        var ct = TestContext.Current.CancellationToken;
+        try
+        {
+            var setup = EditSet.Empty
+                .Set("exif", "IFD1:ThumbnailImage<", fixture, "")
+                .Set("rgb", "Photoshop:PhotoshopThumbnail<", fixture, "")
+                .Set("bgr", "Photoshop:PhotoshopBGRThumbnail<", fixture, "")
+                .Set("xmp", "XMP-xmp:ThumbnailImage<", fixture, "")
+                .Add(new AddedTag("XMP-xmp", "ThumbnailWidth", "12"))
+                .Add(new AddedTag("XMP-xmp", "Rating", "4"))
+                .Add(new AddedTag("Photoshop", "CopyrightFlag", "True"));
+            using (var plan = WritePlan.Build(path, setup)) Assert.Equal(SaveOutcome.Updated, (await service.WriteAsync(plan, ct)).Outcome);
+            File.Delete(path + "_original");
+
+            var before = await service.ReadAsync(path, ["-a", "-all", "-ImageDataHash"], TagDb.LoadEmbedded(), ct);
+            var targets = ThumbnailRemoval.Find(before);
+            Assert.Equal(ThumbnailTargets.Exif | ThumbnailTargets.Ifd1Defaults | ThumbnailTargets.Photoshop | ThumbnailTargets.PhotoshopBgr | ThumbnailTargets.Xmp, targets);
+            var structured = await service.ReadAsync(path, ["-struct"], null, ct);
+            Assert.Equal(targets, ThumbnailRemoval.Find(structured));
+            var edits = EditSet.Empty.WithRemoveThumbnails(targets);
+            Assert.Equal(1, edits.PendingCount);
+            Assert.All(before.Tags.Where(t => t.Name.Contains("Thumbnail", StringComparison.Ordinal)), t => Assert.True(EditTargets.IsBulkDeleted(edits, t), t.Key));
+            Assert.True(EditTargets.IsBulkDeleted(edits, structured.Find("XMP", "Thumbnails")!));
+
+            var original = await File.ReadAllBytesAsync(path, ct);
+            using var remove = WritePlan.Build(path, edits);
+            Assert.Equal(SaveOutcome.Updated, (await service.WriteAsync(remove, ct)).Outcome);
+            var after = await service.ReadAsync(path, ["-a", "-all", "-ImageDataHash"], null, ct);
+            Assert.DoesNotContain(after.Tags, t => t.Name.Contains("Thumbnail", StringComparison.Ordinal));
+            Assert.Equal(ThumbnailTargets.None, ThumbnailRemoval.Find(after));
+            Assert.Equal(before.Find("File", "ImageDataHash")!.Value, after.Find("File", "ImageDataHash")!.Value);
+            Assert.Equal("Canon", after.Find("EXIF", "Make")!.Value);
+            Assert.Equal("4", after.Find("XMP", "Rating")!.Value);
+            Assert.Equal("True", after.Find("Photoshop", "CopyrightFlag")!.Value);
+            Assert.Equal(original, await File.ReadAllBytesAsync(path + "_original", ct));
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, true);
+        }
+    }
+
+
+    /// <summary>
+    /// Verifies that clearing a JFIF bitmap preserves the density and independent edits.
+    /// </summary>
+    [Fact]
+    public async Task RemovesJfifThumbnailAndKeepsResolution()
+    {
+        var service = exifTool.Require();
+        var path = TestEnvironment.CopyToTemp(TestEnvironment.Fixture("negative_camera.jpg"));
+        var ct = TestContext.Current.CancellationToken;
+        try
+        {
+            var jpeg = await File.ReadAllBytesAsync(path, ct);
+            Assert.True(jpeg.AsSpan(6, 5).SequenceEqual("JFIF\0"u8));
+            // A 1x1 RGB bitmap follows the density fields in the first APP0 segment.
+            byte[] withBitmap = [.. jpeg[..5], 19, .. jpeg[6..13], 1, 1, 44, 1, 44, 1, 1, 12, 34, 56, .. jpeg[20..]];
+            await File.WriteAllBytesAsync(path, withBitmap, ct);
+            var before = await service.ReadAsync(path, [], null, ct);
+            var targets = ThumbnailRemoval.Find(before);
+            Assert.Equal(ThumbnailTargets.Jfif, targets);
+            var edits = EditSet.Empty.WithRemoveThumbnails(targets).Add(new AddedTag("EXIF", "Artist", "Test"));
+            using var plan = WritePlan.Build(path, edits);
+            Assert.Equal(SaveOutcome.Updated, (await service.WriteAsync(plan, ct)).Outcome);
+            var after = await service.ReadAsync(path, [], null, ct);
+            Assert.Equal(ThumbnailTargets.None, ThumbnailRemoval.Find(after));
+            Assert.Null(after.Find("JFIF", "ThumbnailTIFF"));
+            Assert.Equal("300", after.Find("JFIF", "XResolution")!.Value);
+            Assert.Equal("300", after.Find("JFIF", "YResolution")!.Value);
+            Assert.Equal("inches", after.Find("JFIF", "ResolutionUnit")!.Value);
+            Assert.Equal("Test", after.Find("EXIF", "Artist")!.Value);
+            using var strip = WritePlan.Preview(path, edits.WithStripAll(true));
+            Assert.DoesNotContain("-tagsFromFile", strip.Arguments);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, true);
+        }
+    }
+
+
     [Fact]
     public async Task ReportsANoOpWriteAsUnchanged()
     {

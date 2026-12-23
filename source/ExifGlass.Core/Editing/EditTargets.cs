@@ -77,6 +77,7 @@ public static class EditTargets
     public static bool IsBulkDeleted(EditSet edits, TagRecord tag) =>
         (edits.StripAll && !KEPT_BY_STRIP.Contains(tag.Group0))
         || (edits.RemoveGps && (IsRemovableGps(tag) || IsDerivedGps(tag)))
+        || (edits.RemoveThumbnails && ThumbnailRemoval.Removes(edits.Thumbnails, tag))
         || (edits.AiRedaction is { } plan && plan.Removes(tag.Key));
 
 

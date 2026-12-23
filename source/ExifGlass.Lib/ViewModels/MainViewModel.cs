@@ -497,6 +497,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnDocumentChanged(MetadataDocument? value)
     {
+        _thumbnailTargets = value is null ? ThumbnailTargets.None : ThumbnailRemoval.Find(value);
         if (value is null)
         {
             IsRailPushed = false;

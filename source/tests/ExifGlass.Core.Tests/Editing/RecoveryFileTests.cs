@@ -46,6 +46,7 @@ public class RecoveryFileTests : IDisposable
             .Delete("XMP:XMP-dc:Title", "XMP:Title", "Old title")
             .Add(new AddedTag("IPTC", "Keywords", "cat; dog"))
             .WithRemoveGps(true)
+            .WithRemoveThumbnails(ThumbnailTargets.Exif | ThumbnailTargets.Photoshop)
             .WithStripAll(true)
             .WithRemoveAi(plan);
         var modified = new DateTimeOffset(2026, 10, 26, 9, 30, 0, TimeSpan.Zero);
@@ -55,7 +56,7 @@ public class RecoveryFileTests : IDisposable
 
         Assert.NotNull(loaded);
         Assert.Equal(@"D:\photos\Ảnh 1.jpg", loaded.SourcePath);
-        Assert.Equal(7, loaded.PendingCount);
+        Assert.Equal(8, loaded.PendingCount);
         Assert.False(loaded.FileChanged(1234, modified));
         Assert.True(loaded.FileChanged(1235, modified));
         Assert.True(loaded.FileChanged(1234, modified.AddSeconds(1)));
@@ -68,6 +69,7 @@ public class RecoveryFileTests : IDisposable
         Assert.Equal(EditState.Deleted, restored.StateOf("XMP:XMP-dc:Title"));
         Assert.Equal("cat; dog", Assert.Single(restored.Added).Value);
         Assert.True(restored.RemoveGps && restored.StripAll);
+        Assert.Equal(ThumbnailTargets.Exif | ThumbnailTargets.Photoshop, restored.Thumbnails);
         Assert.Equal(plan.Arguments, restored.AiRedaction!.Arguments);
         Assert.Equal(plan.Warnings, restored.AiRedaction.Warnings);
     }

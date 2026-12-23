@@ -35,6 +35,7 @@ public sealed partial class MainViewModel
 
     private Task<bool>? _saving;
     private string? _reloadPath;
+    private ThumbnailTargets _thumbnailTargets;
 
     #endregion // Fields and constants
 
@@ -83,7 +84,7 @@ public sealed partial class MainViewModel
     public string PendingSubtitle => Document is null ? string.Empty : Channel.BackupInContainer ? AppText.SaveWritesInContainer(Document.FileName) : AppText.SaveWrites(Document.FileName);
 
     /// <summary>
-    /// What Save can't do: a location in the Content Credentials, a tag the AI redaction can't remove (plan P8); null when nothing.
+    /// What Save can't remove, or null when there are no warnings.
     /// </summary>
     public string? PendingNote
     {
@@ -94,6 +95,10 @@ public sealed partial class MainViewModel
             var notes = new List<string>(2);
             if (_edits.RemoveGps && !_edits.StripAll && _edits.AiRedaction?.RemovesJumbf != true && EditTargets.HasManifestGps(doc)) notes.Add(Lang.Current[LangId.Edit_ManifestGpsNote]);
             if (_edits.AiRedaction is { Warnings.Count: > 0 } plan && !_edits.StripAll) notes.AddRange(plan.Warnings);
+            if (_edits.RemoveThumbnails && !_edits.StripAll && ThumbnailRemoval.HasReadOnly(doc, _edits.Thumbnails, _edits.AiRedaction?.RemovesJumbf == true))
+            {
+                notes.Add(Lang.Current[LangId.Edit_ReadOnlyThumbnails]);
+            }
             return notes.Count == 0 ? null : AppText.FirstOf(notes);
         }
     }
@@ -109,6 +114,12 @@ public sealed partial class MainViewModel
     public bool CanRemoveAi => !_edits.RemoveAi && !_edits.StripAll && RedactionPlan() is { IsEmpty: false };
 
     public string AiRemovalDescription => _edits.RemoveAi ? Lang.Current[LangId.Edit_Staged] : RedactionPlan() is { IsEmpty: false } ? Lang.Current[LangId.Edit_RemoveAiDesc] : Lang.Current[LangId.Edit_RemoveAiNone];
+
+    public bool CanRemoveThumbnails => _thumbnailTargets != ThumbnailTargets.None && !_edits.RemoveThumbnails && !_edits.StripAll;
+
+    public string ThumbnailRemovalDescription => _edits.RemoveThumbnails ? Lang.Current[LangId.Edit_Staged]
+        : _thumbnailTargets == ThumbnailTargets.None ? Lang.Current[LangId.Edit_RemoveThumbnailsNone]
+        : Lang.Current[LangId.Edit_RemoveThumbnailsDesc];
 
     public bool CanStripAll => Document is not null && !_edits.StripAll;
 
@@ -214,6 +225,16 @@ public sealed partial class MainViewModel
     }
 
 
+    /// <summary>
+    /// Stages thumbnail removal for the whole file, including filtered rows.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRemoveThumbnails))]
+    private void RemoveThumbnails()
+    {
+        if (CanRemoveThumbnails) Stage(_edits.WithRemoveThumbnails(_thumbnailTargets));
+    }
+
+
     [RelayCommand(CanExecute = nameof(CanStripAll))]
     private void StripAll() => Stage(_edits.WithStripAll(true));
 
@@ -299,12 +320,15 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(GpsDescription));
         OnPropertyChanged(nameof(CanRemoveAi));
         OnPropertyChanged(nameof(AiRemovalDescription));
+        OnPropertyChanged(nameof(CanRemoveThumbnails));
+        OnPropertyChanged(nameof(ThumbnailRemovalDescription));
         OnPropertyChanged(nameof(CanStripAll));
         OnPropertyChanged(nameof(StripDescription));
         OnPropertyChanged(nameof(IsCommandWrite));
         OnPropertyChanged(nameof(AddGroups));
         RemoveGpsCommand.NotifyCanExecuteChanged();
         RemoveAiCommand.NotifyCanExecuteChanged();
+        RemoveThumbnailsCommand.NotifyCanExecuteChanged();
         StripAllCommand.NotifyCanExecuteChanged();
         UpdateCommandTokens();
     }

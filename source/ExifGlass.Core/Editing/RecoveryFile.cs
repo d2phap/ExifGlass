@@ -57,7 +57,9 @@ public sealed class RecoveryFile
 
     public AiRedactionPlan? AiRedaction { get; init; }
 
-    public int PendingCount => Edits.Count + Added.Count + (RemoveGps ? 1 : 0) + (StripAll ? 1 : 0) + (AiRedaction is null ? 0 : 1);
+    public ThumbnailTargets Thumbnails { get; init; }
+
+    public int PendingCount => Edits.Count + Added.Count + (RemoveGps ? 1 : 0) + (StripAll ? 1 : 0) + (AiRedaction is null ? 0 : 1) + (Thumbnails == ThumbnailTargets.None ? 0 : 1);
 
     public string FileName => Path.GetFileName(SourcePath);
 
@@ -77,6 +79,7 @@ public sealed class RecoveryFile
         RemoveGps = edits.RemoveGps,
         StripAll = edits.StripAll,
         AiRedaction = edits.AiRedaction,
+        Thumbnails = edits.Thumbnails,
     };
 
 
@@ -103,7 +106,7 @@ public sealed class RecoveryFile
 
         foreach (var added in Added) set = set.Add(added);
 
-        return set.WithRemoveGps(RemoveGps).WithStripAll(StripAll).WithRemoveAi(AiRedaction);
+        return set.WithRemoveGps(RemoveGps).WithStripAll(StripAll).WithRemoveAi(AiRedaction).WithRemoveThumbnails(Thumbnails);
     }
 
 

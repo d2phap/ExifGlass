@@ -53,8 +53,10 @@ ExifGlass is open source. Buying it here supports its development, and the [Micr
 - Copy a value, a row or a selection; export the rows in view as CSV, plain text or ExifTool-style JSON.
 - Edit, add and delete tags. Remove GPS data, AI generation data or embedded thumbnails before sharing a file, or strip all metadata. Changes wait until you save, and ExifTool keeps the original file as a backup.
 - **Edit → Remove embedded thumbnails** removes writable thumbnails, including EXIF, Photoshop and XMP copies. It keeps larger previews and the main image. ExifGlass warns you if it finds read-only thumbnails that will stay in the file.
+- **Edit → Remove embedded previews** clears previews such as Preview Image and Jpg From Raw while keeping the main image and thumbnails. Some RAW formats retain a zero-length preview field. Previews that also store camera metadata, such as the JPEG in Panasonic RW2 files, stay in place.
 - **Remove AI generation data** removes detected AI tags, including prompts, workflows, Firefly retouches and AI training preferences. If Content Credentials record AI use, the entire embedded credential history is removed. Camera-only credentials and ordinary Lightroom adjustments are kept.
-- The command bar shows the exact ExifTool command for the read, or for the save while changes wait, ready to copy.
+- On supported Canon CR3 files, ExifGlass clears both the preview and the full-size JPEG without shifting the RAW tracks or shrinking the file. If the RAW data is incomplete, the preview may be the only full-size image.
+- The command bar shows the ExifTool command for the read or pending save. It hides during CR3 preview removal because ExifGlass performs that step directly.
 
 ### View AI generation data
 - The prompt, negative prompt, models, LoRAs and embeddings, sampler, scheduler, steps, CFG, seed and size, read from AUTOMATIC1111 and Forge, ComfyUI, InvokeAI, NovelAI, Fooocus, SwarmUI, Draw Things, Easy Diffusion, Tensor.Art and Midjourney files.

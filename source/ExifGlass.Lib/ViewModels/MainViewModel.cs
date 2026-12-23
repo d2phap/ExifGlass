@@ -480,7 +480,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task CopyCommandAsync()
     {
-        if (Shell is null) return;
+        if (Shell is null || !HasCommand) return;
 
         await Shell.CopyTextAsync(WritePlan.ToCommandLine(CommandTokens));
         Shell.ShowToast(Lang.Current[LangId.Toast_CommandCopied], Lang.Current[LangId.Toast_CommandCopiedSub]);
@@ -498,6 +498,8 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnDocumentChanged(MetadataDocument? value)
     {
         _thumbnailTargets = value is null ? ThumbnailTargets.None : ThumbnailRemoval.Find(value);
+        _previewTargets = value is null ? PreviewTargets.None : PreviewRemoval.Find(value);
+        _hasReadOnlyPreviews = value is not null && PreviewRemoval.HasReadOnly(value, _previewTargets);
         if (value is null)
         {
             IsRailPushed = false;

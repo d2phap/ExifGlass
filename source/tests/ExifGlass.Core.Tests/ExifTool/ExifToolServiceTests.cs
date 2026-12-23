@@ -275,6 +275,52 @@ public class ExifToolServiceTests(ExifToolFixture exifTool)
     }
 
 
+    /// <summary>
+    /// Checks page and object previews alongside a separate JPEG thumbnail.
+    /// </summary>
+    [Fact]
+    public async Task RemovesXmpAndIptcPreviewsAndKeepsTheThumbnail()
+    {
+        var service = exifTool.Require();
+        var fixture = TestEnvironment.Fixture("negative_camera.jpg");
+        var path = TestEnvironment.CopyToTemp(fixture);
+        var ct = TestContext.Current.CancellationToken;
+        try
+        {
+            var setup = EditSet.Empty
+                .Set("thumb", "IFD1:ThumbnailImage<", fixture, "")
+                .Set("iptc", "IPTC:ObjectPreviewData<", fixture, "")
+                .Set("xmp", "XMP-xmp:PageImage<", fixture, "")
+                .Add(new AddedTag("IPTC", "ObjectPreviewFileVersion", "1"))
+                .Add(new AddedTag("IPTC", "Headline", "Keep"))
+                .Add(new AddedTag("XMP-xmp", "PageImageWidth", "10"))
+                .Add(new AddedTag("XMP-xmp", "Rating", "3"));
+            using (var plan = WritePlan.Build(path, setup)) Assert.Equal(SaveOutcome.Updated, (await service.WriteAsync(plan, ct)).Outcome);
+
+            var before = await service.ReadAsync(path, [], null, ct);
+            var targets = PreviewRemoval.Find(before);
+            Assert.Equal(PreviewTargets.Iptc | PreviewTargets.Xmp, targets);
+            Assert.Equal(targets, PreviewRemoval.Find(await service.ReadAsync(path, ["-struct"], null, ct)));
+            var edits = EditSet.Empty.WithRemovePreviews(targets);
+            Assert.True(EditTargets.IsBulkDeleted(edits, before.Find("XMP", "PageImageWidth")!));
+            Assert.True(EditTargets.IsBulkDeleted(edits, before.Find("IPTC", "ObjectPreviewFileVersion")!));
+            using var remove = WritePlan.Build(path, edits);
+            Assert.Equal(SaveOutcome.Updated, (await service.WriteAsync(remove, ct)).Outcome);
+
+            var after = await service.ReadAsync(path, ["-a"], null, ct);
+            Assert.Equal(PreviewTargets.None, PreviewRemoval.Find(after));
+            Assert.DoesNotContain(after.Tags, t => t.Name.StartsWith("ObjectPreview", StringComparison.Ordinal) || t.Name.StartsWith("PageImage", StringComparison.Ordinal));
+            Assert.Equal("Keep", after.Find("IPTC", "Headline")!.Value);
+            Assert.Equal("3", after.Find("XMP", "Rating")!.Value);
+            Assert.Equal(await File.ReadAllBytesAsync(fixture, ct), await service.ReadBinaryAsync(path, "ThumbnailImage", ct));
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, true);
+        }
+    }
+
+
     [Fact]
     public async Task ReportsANoOpWriteAsUnchanged()
     {

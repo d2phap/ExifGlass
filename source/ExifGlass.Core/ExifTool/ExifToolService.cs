@@ -148,14 +148,12 @@ public sealed class ExifToolService : IAsyncDisposable
 
 
     /// <summary>
-    /// One write; ExifTool keeps FILE_original next to the file.
+    /// Saves the staged changes with one FILE_original backup.
     /// </summary>
-    public Task<SaveResult> WriteAsync(WritePlan plan, CancellationToken cancellationToken = default)
-    {
-        var path = plan.SourcePath;
-        return _daemon.ExecuteAsync(ExifToolCommands.Write(path, plan.Arguments),
-            (in ExifToolOutput o, CancellationToken _) => SaveResult.Parse(o.StdoutText, o.Stderr, o.Status, path), cancellationToken, writes: true);
-    }
+    public Task<SaveResult> WriteAsync(WritePlan plan, CancellationToken cancellationToken = default) =>
+        plan.Cr3Previews == PreviewTargets.None
+            ? WriteTagsAsync(plan.SourcePath, plan.Arguments, cancellationToken)
+            : Task.Run(() => WriteCr3Async(plan, cancellationToken), cancellationToken);
 
 
     /// <summary>
@@ -208,6 +206,54 @@ public sealed class ExifToolService : IAsyncDisposable
 
 
     #region Private methods
+
+    /// <summary>
+    /// Runs the ExifTool portion of a save.
+    /// </summary>
+    private Task<SaveResult> WriteTagsAsync(string path, IReadOnlyList<string> arguments, CancellationToken cancellationToken) =>
+        _daemon.ExecuteAsync(ExifToolCommands.Write(path, arguments),
+            (in ExifToolOutput o, CancellationToken _) => SaveResult.Parse(o.StdoutText, o.Stderr, o.Status, path), cancellationToken, writes: true);
+
+
+    /// <summary>
+    /// Applies ordinary edits and the CR3 preview changes to a single working copy before replacing the file.
+    /// </summary>
+    private async Task<SaveResult> WriteCr3Async(WritePlan plan, CancellationToken cancellationToken)
+    {
+        var source = new FileInfo(plan.SourcePath);
+        var size = source.Length;
+        var modified = source.LastWriteTimeUtc;
+        var copy = Path.Combine(source.DirectoryName!, $"exifglass-{Guid.NewGuid():N}.cr3");
+        var backup = source.FullName + "_original";
+        File.Copy(source.FullName, copy);
+        try
+        {
+            IReadOnlyList<string> warnings = [];
+            if (plan.Arguments.Count > 0)
+            {
+                var result = await WriteTagsAsync(copy, ["-overwrite_original", .. plan.Arguments], cancellationToken).ConfigureAwait(false);
+                if (result.Outcome == SaveOutcome.Failed) return result;
+                warnings = result.Warnings;
+            }
+
+            Cr3PreviewWriter.Clear(copy, plan.Cr3Previews);
+            cancellationToken.ThrowIfCancellationRequested();
+            source.Refresh();
+            if (source.Length != size || source.LastWriteTimeUtc != modified) throw new IOException(Lang.Current[LangId.Dialog_ChangedTitle, source.Name]);
+
+            File.Replace(copy, source.FullName, File.Exists(backup) ? null : backup);
+            return new SaveResult(SaveOutcome.Updated, [], warnings, backup);
+        }
+        catch (InvalidDataException)
+        {
+            return new SaveResult(SaveOutcome.Failed, [Lang.Current[LangId.Edit_UnsupportedCr3]], [], null);
+        }
+        finally
+        {
+            File.Delete(copy);
+        }
+    }
+
 
     private static TableReadResult ReadTable(in ExifToolOutput o, StringPool pool, CancellationToken cancellationToken)
     {

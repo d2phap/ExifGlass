@@ -181,6 +181,68 @@ public class EditingTests
     }
 
     /// <summary>
+    /// Checks that the write targets only the preview's group.
+    /// </summary>
+    [Theory]
+    [InlineData("EXIF:IFD0:PreviewImage", "-EXIF:PreviewImage=")]
+    [InlineData("EXIF:SubIFD:Copy1:JpgFromRaw", "-SubIFD:JpgFromRaw=")]
+    [InlineData("EXIF:SubIFD2:JpgFromRaw", "-SubIFD2:JpgFromRaw=")]
+    [InlineData("EXIF:IFD2:JpgFromRaw", "-IFD2:JpgFromRaw=")]
+    [InlineData("MakerNotes:CanonRaw:JpgFromRaw", "-CanonRaw:JpgFromRaw=")]
+    [InlineData("MakerNotes:PreviewIFD:PreviewImage", "-MakerNotes:PreviewImage=")]
+    [InlineData("QuickTime:ItemList:PreviewImage", "-QuickTime:PreviewImage=")]
+    [InlineData("MIE:MIE-Preview:PreviewImage", "-MIE-Preview:PreviewImage=")]
+    [InlineData("FotoStation:PreviewImage", "-FotoStation:PreviewImage=")]
+    public void RemovesOnlyTheSelectedPreview(string key, string argument)
+    {
+        var doc = MetadataDocumentTests.Doc($$"""
+            [{
+              "{{key}}": {"val": "(Binary data 2100 bytes, use -b option to extract)"},
+              "EXIF:IFD0:JpgFromRaw": {"id": "0x002e", "val": "(Binary data 6789 bytes, use -b option to extract)"},
+              "EXIF:IFD1:ThumbnailImage": {"val": "(Binary data 120 bytes, use -b option to extract)"},
+              "EXIF:SubIFD:OtherImage": {"val": "(Binary data 3456 bytes, use -b option to extract)"},
+              "EXIF:IFD0:PreviewImageLength": {"val": 0}
+            }]
+            """);
+        var edits = EditSet.Empty.WithRemovePreviews(PreviewRemoval.Find(doc));
+        using var plan = WritePlan.Preview(doc.SourcePath, edits);
+        Assert.Equal(argument, Assert.Single(plan.Arguments));
+        Assert.Equal(key, Assert.Single(doc.Tags, t => EditTargets.IsBulkDeleted(edits, t)).Key);
+        Assert.True(PreviewRemoval.HasReadOnly(doc, edits.Previews));
+    }
+
+
+    /// <summary>
+    /// A Sony preview needs both references cleared, but a shared MPF index must survive.
+    /// </summary>
+    [Theory]
+    [InlineData(2, 65538, true)]
+    [InlineData(3, 65538, false)]
+    [InlineData(2, 0, false)]
+    public void OnlyRemovesADedicatedSonyPreviewIndex(int count, int type, bool removable)
+    {
+        var doc = MetadataDocumentTests.Doc($$"""
+            [{
+              "File:FileType": {"val": "JPEG"},
+              "EXIF:IFD0:Make": {"val": "SONY"},
+              "MakerNotes:Sony:PreviewImageSize": {"val": "1616x1080"},
+              "MPF:MPF0:NumberOfImages": {"val": {{count}}},
+              "MPF:MPImage1:Copy1:MPImageStart": {"val": 0},
+              "MPF:MPImage1:Copy1:MPImageType": {"val": "Baseline MP Primary Image", "num": 196608},
+              "MPF:MPImage2:MPImageType": {"val": "Large Thumbnail", "num": {{type}}},
+              "MPF:MPImage2:PreviewImage": {"val": "(Binary data 4500 bytes, use -b option to extract)"}
+            }]
+            """);
+        var edits = EditSet.Empty.WithRemovePreviews(PreviewRemoval.Find(doc));
+        using var plan = WritePlan.Preview(doc.SourcePath, edits);
+        Assert.Equal(removable, edits.RemovePreviews);
+        Assert.Equal(!removable, PreviewRemoval.HasReadOnly(doc, edits.Previews));
+        if (removable) Assert.Equal(["-MPF:all=", "-MakerNotes:PreviewImage="], plan.Arguments);
+        else Assert.Empty(plan.Arguments);
+    }
+
+
+    /// <summary>
     /// Checks the target of an isolated thumbnail, including hidden duplicate rows.
     /// </summary>
     [Theory]

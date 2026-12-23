@@ -107,6 +107,55 @@ public class GeneralFixtureTests(ExifToolFixture exifTool)
     }
 
 
+    /// <summary>
+    /// Verifies the RAW image data and thumbnail survive clearing every EXIF preview.
+    /// </summary>
+    [Theory]
+    [InlineData("StillLife.cr2", 1)]
+    [InlineData("RAW_SONY_ILCE-7M2.ARW", 1)]
+    [InlineData("DSC8695.dng", 2)]
+    public async Task ClearsRawPreviewsIncludingDuplicateImages(string file, int count)
+    {
+        var service = exifTool.Require();
+        var path = TestEnvironment.CopyToTemp(Private(file));
+        var ct = TestContext.Current.CancellationToken;
+        try
+        {
+            var before = await service.ReadAsync(path, ["-a", "-all", "-ImageDataHash"], TagDb.LoadEmbedded(), ct);
+            var thumbnail = await service.ReadBinaryAsync(path, "ThumbnailImage", ct);
+            var edits = EditSet.Empty.WithRemovePreviews(PreviewRemoval.Find(before));
+            Assert.Equal(count, before.Tags.Count(t => EditTargets.IsBulkDeleted(edits, t)));
+            using var plan = WritePlan.Build(path, edits);
+            Assert.Equal("-EXIF:PreviewImage=", Assert.Single(plan.Arguments));
+            Assert.Equal(SaveOutcome.Updated, (await service.WriteAsync(plan, ct)).Outcome);
+
+            var after = await service.ReadAsync(path, ["-a", "-all", "-ImageDataHash"], null, ct);
+            Assert.Null(after.Error);
+            Assert.Equal(PreviewTargets.None, PreviewRemoval.Find(after));
+            Assert.DoesNotContain(after.Tags, t => t.Name == "PreviewImage");
+            Assert.Null(await service.ReadBinaryAsync(path, "PreviewImage", ct));
+            Assert.DoesNotContain(after.Tags, t => t.Name == "PreviewImageLength" && t.RawOrValue != "0");
+            Assert.Equal(before.Find("File", "ImageDataHash")!.Value, after.Find("File", "ImageDataHash")!.Value);
+            Assert.Equal(thumbnail, await service.ReadBinaryAsync(path, "ThumbnailImage", ct));
+            Assert.Equal(before.Find("EXIF", "Model")!.Value, after.Find("EXIF", "Model")!.Value);
+
+            // Missing pointers alone don't prove that the preview bytes were removed.
+            var original = await File.ReadAllBytesAsync(path + "_original", ct);
+            var saved = await File.ReadAllBytesAsync(path, ct);
+            foreach (var preview in before.Tags.Where(t => t.Name == "PreviewImage"))
+            {
+                Assert.True(int.TryParse(before.Find(preview.Group1, "PreviewImageStart")?.RawOrValue, out var start));
+                Assert.True(int.TryParse(before.Find(preview.Group1, "PreviewImageLength")?.RawOrValue, out var length));
+                Assert.Equal(-1, saved.AsSpan().IndexOf(original.AsSpan(start, length)));
+            }
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, true);
+        }
+    }
+
+
     [Theory]
     [InlineData("iphone.heic")]
     [InlineData("StillLife.cr2")]

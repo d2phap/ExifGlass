@@ -74,7 +74,8 @@ public sealed class EditSet
 {
     #region Constructors
 
-    private EditSet(ImmutableDictionary<string, TagEdit> edits, ImmutableList<AddedTag> added, bool removeGps, bool stripAll, AiRedactionPlan? aiRedaction, ThumbnailTargets thumbnails)
+    private EditSet(ImmutableDictionary<string, TagEdit> edits, ImmutableList<AddedTag> added, bool removeGps, bool stripAll,
+        AiRedactionPlan? aiRedaction, ThumbnailTargets thumbnails, PreviewTargets previews)
     {
         Edits = edits;
         Added = added;
@@ -82,6 +83,7 @@ public sealed class EditSet
         StripAll = stripAll;
         AiRedaction = aiRedaction;
         Thumbnails = thumbnails;
+        Previews = previews;
     }
 
     #endregion // Constructors
@@ -89,7 +91,8 @@ public sealed class EditSet
 
     #region Properties
 
-    public static EditSet Empty { get; } = new(ImmutableDictionary<string, TagEdit>.Empty.WithComparers(StringComparer.Ordinal), [], false, false, null, ThumbnailTargets.None);
+    public static EditSet Empty { get; } = new(ImmutableDictionary<string, TagEdit>.Empty.WithComparers(StringComparer.Ordinal),
+        [], false, false, null, ThumbnailTargets.None, PreviewTargets.None);
 
     public ImmutableDictionary<string, TagEdit> Edits { get; }
 
@@ -116,10 +119,15 @@ public sealed class EditSet
 
     public bool RemoveThumbnails => Thumbnails != ThumbnailTargets.None;
 
+    public PreviewTargets Previews { get; }
+
+    public bool RemovePreviews => Previews != PreviewTargets.None;
+
     /// <summary>
     /// The pending-bar count: each edit, each added tag and each bulk action.
     /// </summary>
-    public int PendingCount => Edits.Count + Added.Count + (RemoveGps ? 1 : 0) + (StripAll ? 1 : 0) + (RemoveAi ? 1 : 0) + (RemoveThumbnails ? 1 : 0);
+    public int PendingCount => Edits.Count + Added.Count + (RemoveGps ? 1 : 0) + (StripAll ? 1 : 0)
+        + (RemoveAi ? 1 : 0) + (RemoveThumbnails ? 1 : 0) + (RemovePreviews ? 1 : 0);
 
     public bool IsEmpty => PendingCount == 0;
 
@@ -163,13 +171,19 @@ public sealed class EditSet
     /// <summary>
     /// Stages the AI redaction with its plan; null drops it.
     /// </summary>
-    public EditSet WithRemoveAi(AiRedactionPlan? plan) => new(Edits, Added, RemoveGps, StripAll, plan, Thumbnails);
+    public EditSet WithRemoveAi(AiRedactionPlan? plan) => new(Edits, Added, RemoveGps, StripAll, plan, Thumbnails, Previews);
 
 
     /// <summary>
     /// Stages all selected thumbnail types as one change.
     /// </summary>
-    public EditSet WithRemoveThumbnails(ThumbnailTargets targets) => new(Edits, Added, RemoveGps, StripAll, AiRedaction, targets);
+    public EditSet WithRemoveThumbnails(ThumbnailTargets targets) => With(thumbnails: targets);
+
+
+    /// <summary>
+    /// Stages the embedded previews as one change, independent of thumbnails.
+    /// </summary>
+    public EditSet WithRemovePreviews(PreviewTargets targets) => With(previews: targets);
 
 
     public EditState StateOf(string key) => Edits.TryGetValue(key, out var e) ? (e.IsDelete ? EditState.Deleted : EditState.Edited) : EditState.None;
@@ -179,8 +193,9 @@ public sealed class EditSet
 
     #region Private methods
 
-    private EditSet With(ImmutableDictionary<string, TagEdit>? edits = null, ImmutableList<AddedTag>? added = null, bool? removeGps = null, bool? stripAll = null) =>
-        new(edits ?? Edits, added ?? Added, removeGps ?? RemoveGps, stripAll ?? StripAll, AiRedaction, Thumbnails);
+    private EditSet With(ImmutableDictionary<string, TagEdit>? edits = null, ImmutableList<AddedTag>? added = null,
+        bool? removeGps = null, bool? stripAll = null, ThumbnailTargets? thumbnails = null, PreviewTargets? previews = null) =>
+        new(edits ?? Edits, added ?? Added, removeGps ?? RemoveGps, stripAll ?? StripAll, AiRedaction, thumbnails ?? Thumbnails, previews ?? Previews);
 
     #endregion // Private methods
 }

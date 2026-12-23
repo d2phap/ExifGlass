@@ -89,7 +89,9 @@ public sealed class WritePlan : IDisposable
     /// </summary>
     public string BackupName => Path.GetFileName(SourcePath) + "_original";
 
-    public bool IsEmpty => _arguments.Count == 0;
+    public PreviewTargets Cr3Previews { get; private init; }
+
+    public bool IsEmpty => _arguments.Count == 0 && Cr3Previews == PreviewTargets.None;
 
     #endregion // Properties
 
@@ -113,6 +115,9 @@ public sealed class WritePlan : IDisposable
     /// </summary>
     public IReadOnlyList<CommandToken> Tokens(string executable, string? configPath = null)
     {
+        // The CR3 track edit has no equivalent ExifTool command.
+        if (Cr3Previews != PreviewTargets.None) return [];
+
         var tokens = new List<CommandToken>(_arguments.Count + 4) { new(Quote(executable), CommandTokenKind.Executable) };
 
         // custom keyword deletes in the AI redaction need the same config as the app (S5)
@@ -186,11 +191,12 @@ public sealed class WritePlan : IDisposable
 
     private static WritePlan Build(string path, EditSet edits, string? tempDirectory, bool isPreview)
     {
-        var plan = new WritePlan(path, isPreview);
+        var plan = new WritePlan(path, isPreview) { Cr3Previews = edits.Previews & PreviewTargets.Cr3 };
         var args = plan._arguments;
 
         if (edits.StripAll) args.Add(STRIP_ALL);
         if (edits.RemoveGps) args.Add(REMOVE_GPS);
+        if (edits.RemovePreviews) args.AddRange(PreviewRemoval.Arguments(edits.Previews));
         if (edits.RemoveThumbnails) args.AddRange(ThumbnailRemoval.Arguments(edits.Thumbnails, edits.StripAll));
         if (edits.AiRedaction is { } redaction)
         {

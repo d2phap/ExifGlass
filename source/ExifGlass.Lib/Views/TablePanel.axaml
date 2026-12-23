@@ -169,6 +169,11 @@
                                  Description="{Binding ThumbnailRemovalDescription}"
                                  Glyph="{x:Static s:Icons.Image}"
                                  Header="{l:Lang Edit_RemoveThumbnails}" />
+                    <s:SMenuItem Name="RemovePreviewsItem"
+                                 Command="{Binding RemovePreviewsCommand}"
+                                 Description="{Binding PreviewRemovalDescription}"
+                                 Glyph="{x:Static s:Icons.EyeOff}"
+                                 Header="{l:Lang Edit_RemovePreviews}" />
                     <s:SMenuItem Name="StripAllItem"
                                  Classes="danger"
                                  Command="{Binding StripAllCommand}"

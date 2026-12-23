@@ -10,6 +10,7 @@
                    CopyCommand="{Binding CopyCommandCommand}"
                    IsExpanded="{Binding IsCommandExpanded, Mode=TwoWay}"
                    IsTyping="{Binding IsCommandTyping}"
+                   IsVisible="{Binding !HasCr3PreviewEdit}"
                    IsWrite="{Binding IsCommandWrite}"
                    Tokens="{Binding CommandTokens}" />
 

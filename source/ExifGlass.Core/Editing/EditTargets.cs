@@ -78,6 +78,7 @@ public static class EditTargets
         (edits.StripAll && !KEPT_BY_STRIP.Contains(tag.Group0))
         || (edits.RemoveGps && (IsRemovableGps(tag) || IsDerivedGps(tag)))
         || (edits.RemoveThumbnails && ThumbnailRemoval.Removes(edits.Thumbnails, tag))
+        || (edits.RemovePreviews && PreviewRemoval.Removes(edits.Previews, tag))
         || (edits.AiRedaction is { } plan && plan.Removes(tag.Key));
 
 

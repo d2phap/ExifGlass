@@ -353,6 +353,124 @@ public class EditingTests
     }
 
 
+    /// <summary>
+    /// Checks preview removal alone and alongside the separate thumbnail action.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task RemovePreviewsPreservesThumbnailsUntilRequested()
+    {
+        using var shell = TestShell.Open(1400);
+        var vm = shell.ViewModel;
+        shell.Reader.Maker = p => Doc(p, """
+            , "EXIF:IFD0:PreviewImageLength": {"desc": "Preview Image Length", "val": 0}
+            , "EXIF:IFD1:ThumbnailImage": {"desc": "Thumbnail Image", "val": "(Binary data 123 bytes, use -b option to extract)"}
+            """);
+        await vm.OpenFileAsync("cleared.arw");
+        await shell.WaitForAsync(() => vm.HasDocument);
+        Assert.False(vm.RemovePreviewsCommand.CanExecute(null));
+        Assert.Equal("No embedded previews in this file", vm.PreviewRemovalDescription);
+
+        shell.Reader.Maker = p => Doc(p, """
+            , "MakerNotes:PreviewIFD:PreviewImage": {"desc": "Preview Image", "val": "(Binary data 5000 bytes, use -b option to extract)"}
+            , "EXIF:SubIFD:JpgFromRaw": {"desc": "Jpg From Raw", "val": "(Binary data 6000 bytes, use -b option to extract)"}
+            , "EXIF:IFD1:ThumbnailImage": {"desc": "Thumbnail Image", "val": "(Binary data 123 bytes, use -b option to extract)"}
+            , "Photoshop:PhotoshopThumbnail": {"desc": "Photoshop Thumbnail", "val": "(Binary data 234 bytes, use -b option to extract)"}
+            """);
+        await vm.OpenFileAsync("previews.nef");
+        await shell.WaitForAsync(() => vm.Document?.FileName == "previews.nef");
+        Assert.True(vm.RemovePreviewsCommand.CanExecute(null));
+        vm.RemovePreviewsCommand.Execute(null);
+        await shell.WaitForAsync(() => Row(vm, "Jpg From Raw").EditState == EditState.Removed);
+        Assert.Equal(EditState.Removed, Row(vm, "Preview Image").EditState);
+        Assert.Equal(EditState.None, Row(vm, "Thumbnail Image").EditState);
+        Assert.Equal(EditState.None, Row(vm, "Photoshop Thumbnail").EditState);
+        Assert.Null(vm.PendingNote);
+        Assert.Equal(1, vm.PendingCount);
+        Assert.False(vm.RemovePreviewsCommand.CanExecute(null));
+        Assert.Equal("Already staged", vm.PreviewRemovalDescription);
+        Assert.True(vm.RemoveThumbnailsCommand.CanExecute(null));
+        vm.RemoveThumbnailsCommand.Execute(null);
+        await shell.WaitForAsync(() => Row(vm, "Thumbnail Image").EditState == EditState.Removed);
+        Assert.Equal(EditState.Removed, Row(vm, "Preview Image").EditState);
+        Assert.Equal(2, vm.PendingCount);
+
+        vm.DiscardCommand.Execute(null);
+        await shell.WaitForAsync(() => Row(vm, "Preview Image").EditState == EditState.None);
+        Assert.True(vm.RemovePreviewsCommand.CanExecute(null));
+        vm.StripAllCommand.Execute(null);
+        Assert.False(vm.RemovePreviewsCommand.CanExecute(null));
+    }
+
+
+    /// <summary>
+    /// Verifies both Canon rows, the warning for an incomplete RAW file and the separate thumbnail.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task Cr3PreviewRemovalWarnsWhenTheRawTrackIsIncomplete()
+    {
+        using var shell = TestShell.Open(1400);
+        var vm = shell.ViewModel;
+        var path = Path.Combine(shell.Folder, "camera.cr3");
+        await File.WriteAllBytesAsync(path, [1, 2, 3], TestContext.Current.CancellationToken);
+        shell.Reader.Maker = p =>
+        {
+            var json = """
+                [{
+                    "File:FileType": {"desc": "File Type", "val": "CR3"},
+                    "QuickTime:MediaDataSize": {"desc": "Media Data Size", "val": 100},
+                    "QuickTime:MediaDataOffset": {"desc": "Media Data Offset", "val": 2},
+                    "QuickTime:PreviewImage": {"id": "uuid", "desc": "Preview Image", "val": "(Binary data 200 bytes, use -b option to extract)"},
+                    "QuickTime:Track1:JpgFromRaw": {"id": "JPEG", "desc": "Jpg From Raw", "val": "(Binary data 300 bytes, use -b option to extract)"},
+                    "MakerNotes:Canon:ThumbnailImage": {"id": "THMB", "desc": "Thumbnail Image", "val": "(Binary data 100 bytes, use -b option to extract)"}
+                }]
+                """;
+            return MetadataDocument.Create(p, TableReader.Read(new ReadOnlySequence<byte>(Encoding.UTF8.GetBytes(json)), new StringPool()));
+        };
+        await vm.OpenFileAsync(path);
+        await shell.WaitForAsync(() => vm.HasDocument);
+        Assert.True(vm.RemovePreviewsCommand.CanExecute(null));
+        vm.RemovePreviewsCommand.Execute(null);
+        await shell.WaitForAsync(() => Row(vm, "Preview Image").EditState == EditState.Removed);
+        Assert.Equal(EditState.Removed, Row(vm, "Jpg From Raw").EditState);
+        Assert.Equal(EditState.None, Row(vm, "Thumbnail Image").EditState);
+        Assert.Equal("Incomplete RAW data. The preview may be the only full-size image.", vm.PendingNote);
+        Assert.True(vm.HasCr3PreviewEdit);
+        vm.DiscardCommand.Execute(null);
+        Assert.False(vm.HasCr3PreviewEdit);
+        Assert.Null(vm.PendingNote);
+    }
+
+
+    /// <summary>
+    /// Protects the Panasonic JPEG that contains the camera metadata.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ProtectedPreviewsExplainWhyTheyStay()
+    {
+        using var shell = TestShell.Open(1400);
+        var vm = shell.ViewModel;
+        const string protectedJpeg = """
+            , "EXIF:IFD0:JpgFromRaw": {"id": "0x002e", "desc": "Jpg From Raw", "val": "(Binary data 7999 bytes, use -b option to extract)"}
+            """;
+        shell.Reader.Maker = p => Doc(p, protectedJpeg);
+        await vm.OpenFileAsync("camera.rw2");
+        await shell.WaitForAsync(() => vm.HasDocument);
+        Assert.False(vm.RemovePreviewsCommand.CanExecute(null));
+        Assert.Equal("Some previews can’t be removed separately", vm.PreviewRemovalDescription);
+
+        shell.Reader.Maker = p => Doc(p, protectedJpeg + """
+            , "IPTC:ObjectPreviewData": {"desc": "Object Preview Data", "val": "(Binary data 456 bytes, use -b option to extract)"}
+            """);
+        await vm.OpenFileAsync("mixed.rw2");
+        await shell.WaitForAsync(() => vm.Document?.FileName == "mixed.rw2");
+        Assert.True(vm.RemovePreviewsCommand.CanExecute(null));
+        vm.RemovePreviewsCommand.Execute(null);
+        await shell.WaitForAsync(() => Row(vm, "Object Preview Data").EditState == EditState.Removed);
+        Assert.Equal(EditState.None, Row(vm, "Jpg From Raw").EditState);
+        Assert.Equal("Some previews can’t be removed separately", vm.PendingNote);
+    }
+
+
     [AvaloniaFact]
     public async Task AGpsOnlyInTheContentCredentialsCantBeRemovedAndTheBarSaysSo()
     {

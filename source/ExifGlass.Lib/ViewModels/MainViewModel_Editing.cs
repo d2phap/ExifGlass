@@ -36,6 +36,8 @@ public sealed partial class MainViewModel
     private Task<bool>? _saving;
     private string? _reloadPath;
     private ThumbnailTargets _thumbnailTargets;
+    private PreviewTargets _previewTargets;
+    private bool _hasReadOnlyPreviews;
 
     #endregion // Fields and constants
 
@@ -93,12 +95,14 @@ public sealed partial class MainViewModel
             if (Document is not { } doc) return null;
 
             var notes = new List<string>(2);
+            if (HasCr3PreviewEdit && PreviewRemoval.IsIncompleteCr3(doc)) notes.Add(Lang.Current[LangId.Edit_IncompleteCr3]);
             if (_edits.RemoveGps && !_edits.StripAll && _edits.AiRedaction?.RemovesJumbf != true && EditTargets.HasManifestGps(doc)) notes.Add(Lang.Current[LangId.Edit_ManifestGpsNote]);
             if (_edits.AiRedaction is { Warnings.Count: > 0 } plan && !_edits.StripAll) notes.AddRange(plan.Warnings);
             if (_edits.RemoveThumbnails && !_edits.StripAll && ThumbnailRemoval.HasReadOnly(doc, _edits.Thumbnails, _edits.AiRedaction?.RemovesJumbf == true))
             {
                 notes.Add(Lang.Current[LangId.Edit_ReadOnlyThumbnails]);
             }
+            if (_edits.RemovePreviews && !_edits.StripAll && _hasReadOnlyPreviews) notes.Add(Lang.Current[LangId.Edit_ReadOnlyPreviews]);
             return notes.Count == 0 ? null : AppText.FirstOf(notes);
         }
     }
@@ -120,6 +124,16 @@ public sealed partial class MainViewModel
     public string ThumbnailRemovalDescription => _edits.RemoveThumbnails ? Lang.Current[LangId.Edit_Staged]
         : _thumbnailTargets == ThumbnailTargets.None ? Lang.Current[LangId.Edit_RemoveThumbnailsNone]
         : Lang.Current[LangId.Edit_RemoveThumbnailsDesc];
+
+    public bool CanRemovePreviews => _previewTargets != PreviewTargets.None && !_edits.RemovePreviews && !_edits.StripAll;
+
+    public bool HasCr3PreviewEdit => (_edits.Previews & PreviewTargets.Cr3) != 0;
+
+    public string PreviewRemovalDescription => _edits.RemovePreviews ? Lang.Current[LangId.Edit_Staged]
+        : (_previewTargets & PreviewTargets.Cr3) != 0 ? Lang.Current[LangId.Edit_Cr3Previews]
+        : _hasReadOnlyPreviews ? Lang.Current[LangId.Edit_ReadOnlyPreviews]
+        : _previewTargets == PreviewTargets.None ? Lang.Current[LangId.Edit_RemovePreviewsNone]
+        : Lang.Current[LangId.Edit_RemovePreviewsDesc];
 
     public bool CanStripAll => Document is not null && !_edits.StripAll;
 
@@ -235,6 +249,16 @@ public sealed partial class MainViewModel
     }
 
 
+    /// <summary>
+    /// Stages all removable previews as one pending change.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRemovePreviews))]
+    private void RemovePreviews()
+    {
+        if (CanRemovePreviews) Stage(_edits.WithRemovePreviews(_previewTargets));
+    }
+
+
     [RelayCommand(CanExecute = nameof(CanStripAll))]
     private void StripAll() => Stage(_edits.WithStripAll(true));
 
@@ -322,6 +346,9 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(AiRemovalDescription));
         OnPropertyChanged(nameof(CanRemoveThumbnails));
         OnPropertyChanged(nameof(ThumbnailRemovalDescription));
+        OnPropertyChanged(nameof(CanRemovePreviews));
+        OnPropertyChanged(nameof(HasCr3PreviewEdit));
+        OnPropertyChanged(nameof(PreviewRemovalDescription));
         OnPropertyChanged(nameof(CanStripAll));
         OnPropertyChanged(nameof(StripDescription));
         OnPropertyChanged(nameof(IsCommandWrite));
@@ -329,6 +356,7 @@ public sealed partial class MainViewModel
         RemoveGpsCommand.NotifyCanExecuteChanged();
         RemoveAiCommand.NotifyCanExecuteChanged();
         RemoveThumbnailsCommand.NotifyCanExecuteChanged();
+        RemovePreviewsCommand.NotifyCanExecuteChanged();
         StripAllCommand.NotifyCanExecuteChanged();
         UpdateCommandTokens();
     }

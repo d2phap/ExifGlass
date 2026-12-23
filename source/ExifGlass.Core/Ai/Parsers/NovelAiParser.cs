@@ -35,6 +35,7 @@ public sealed partial class NovelAiParser : IAiParser
         if (software is null || !software.Text.StartsWith("NovelAI", StringComparison.OrdinalIgnoreCase)) return;
 
         var title = context.Free("Title", "PNG");
+        if (title?.Text != "NovelAI generated image") title = null;
         var description = context.Free("Description", "PNG");
         var source = context.Free("Source", "PNG");
         var time = context.Free("GenerationTime", "PNG");

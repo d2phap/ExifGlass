@@ -149,7 +149,7 @@
     "Edit_RemoveGps": "Remover dados GPS",
     "Edit_RemoveGpsNone": "Este ficheiro não tem dados GPS",
     "Edit_RemoveAi": "Remover dados de geração por IA",
-    "Edit_RemoveAiDesc": "Prompts, fluxos de trabalho e parâmetros (mantém a proveniência)",
+    "Edit_RemoveAiDesc": "Etiquetas de IA e credenciais de conteúdo que indicam o uso de IA",
     "Edit_StripAll": "Remover todos os metadados",
     "Edit_StripAllDesc": "Remove todas as etiquetas graváveis (-all=)",
     "Edit_Staged": "Já está em espera",

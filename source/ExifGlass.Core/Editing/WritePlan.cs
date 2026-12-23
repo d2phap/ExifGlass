@@ -242,7 +242,7 @@ public sealed class WritePlan : IDisposable
     private static bool HasEdgeSpace(string value) => value.Length > 0 && (char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1]));
 
 
-    private static string Quote(string s) => s.Length == 0 || s.AsSpan().IndexOfAny(" \t\"'") >= 0 ? "\"" + s.Replace("\"", "\\\"", StringComparison.Ordinal) + "\"" : s;
+    private static string Quote(string s) => s.Length == 0 || s.AsSpan().IndexOfAny(" \t\"'<>{}") >= 0 ? "\"" + s.Replace("\"", "\\\"", StringComparison.Ordinal) + "\"" : s;
 
     #endregion // Private methods
 }

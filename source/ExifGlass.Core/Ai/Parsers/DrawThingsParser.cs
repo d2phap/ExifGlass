@@ -41,9 +41,11 @@ public sealed class DrawThingsParser : IAiParser
         var b = new SourceBuilder(AiSourceKind.DrawThings, "Draw Things");
         b.Use(context, comment);
         if (isDrawThings) b.Use(context, tool);
-        b.Use(context, context.Free("Description", "XMP-dc"));
+        var prompt = LenientJson.Str(root, "c");
+        if (!string.IsNullOrWhiteSpace(prompt) && context.Free("Description", "XMP-dc") is { } description
+            && (description.Text == prompt || description.Text.StartsWith(prompt + "\n", StringComparison.Ordinal))) b.Use(context, description);
 
-        b.Prompt(LenientJson.Str(root, "c"), AiPromptRole.Positive, string.Empty, key);
+        b.Prompt(prompt, AiPromptRole.Positive, string.Empty, key);
         b.Prompt(LenientJson.Str(root, "uc"), AiPromptRole.Negative, string.Empty, key);
 
         b.Param("model", LenientJson.Str(root, "model"), key);

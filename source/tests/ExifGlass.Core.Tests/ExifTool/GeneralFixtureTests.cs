@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+using ExifGlass.Core.Ai;
 using ExifGlass.Core.Editing;
 using ExifGlass.Core.ExifTool;
 using ExifGlass.Core.Metadata;
@@ -123,6 +124,32 @@ public class GeneralFixtureTests(ExifToolFixture exifTool)
             Assert.Equal(SaveOutcome.Updated, result.Outcome);
             Assert.Equal("ExifGlass test", (await service.ReadAsync(path, [], null, ct)).Find("XMP", "Title")!.Value);
             Assert.Equal(new FileInfo(Private(file)).Length, new FileInfo(path + "_original").Length);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, true);
+        }
+    }
+
+
+    /// <summary>
+    /// Ensures a Fooocus save cannot change how the same daemon reads camera maker notes.
+    /// </summary>
+    [Fact]
+    public async Task ReadsCanonMakerNotesAfterRemovingFooocusData()
+    {
+        var camera = Private("StillLife.cr2");
+        var service = exifTool.Require();
+        var ct = TestContext.Current.CancellationToken;
+        var path = TestEnvironment.CopyToTemp(TestEnvironment.Fixture("fooocus.jpg"));
+        try
+        {
+            var info = await service.ReadAiAsync(path, ct);
+            var edits = EditSet.Empty.WithRemoveAi(AiRedaction.Plan(info!, TagDb.LoadEmbedded()));
+            using var plan = WritePlan.Build(path, edits);
+            Assert.Equal(SaveOutcome.Updated, (await service.WriteAsync(plan, ct)).Outcome);
+            var doc = await service.ReadAsync(camera, [], cancellationToken: ct);
+            Assert.Contains(doc.Tags, t => t.Group0 == "MakerNotes" && t.Group1 == "Canon");
         }
         finally
         {

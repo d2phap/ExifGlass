@@ -81,10 +81,10 @@ public static class EditTargets
 
 
     /// <summary>
-    /// Whether an AI row goes: every row with Strip all, a generation field read from a removed tag with the redaction (provenance stays, D24).
+    /// Whether the staged edits remove the source of this AI row.
     /// </summary>
     public static bool IsBulkDeleted(EditSet edits, AiRow row) =>
-        edits.StripAll || (row.Kind != AiFieldKind.Provenance && row.SourceKey is { } key && edits.AiRedaction is { } plan && plan.Removes(key));
+        edits.StripAll || (row.SourceKey is { } key && edits.AiRedaction is { } plan && plan.Removes(key));
 
     #endregion // Public methods
 

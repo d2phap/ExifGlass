@@ -149,7 +149,7 @@
     "Edit_RemoveGps": "Supprimer les données GPS",
     "Edit_RemoveGpsNone": "Aucune donnée GPS dans ce fichier",
     "Edit_RemoveAi": "Supprimer les données de génération IA",
-    "Edit_RemoveAiDesc": "Prompts, workflows et paramètres (la provenance reste)",
+    "Edit_RemoveAiDesc": "Balises d’IA et Content Credentials indiquant l’utilisation de l’IA",
     "Edit_StripAll": "Supprimer toutes les métadonnées",
     "Edit_StripAllDesc": "Supprime toutes les balises modifiables (-all=)",
     "Edit_Staged": "Déjà en attente",

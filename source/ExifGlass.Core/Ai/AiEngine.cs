@@ -45,6 +45,7 @@ public static class AiEngine
         new MidjourneyParser(),
         new A1111Parser(),
         new C2paParser(),
+        new FireflyParser(),
         new IptcParser(),
         new AigcParser(),
         new TrainingSignalsParser(),
@@ -81,7 +82,10 @@ public static class AiEngine
 
         if (context.Sources.Count == 0) return null;
 
-        return new AiGenerationInfo([.. context.Sources], [.. context.Warnings], watch.Elapsed);
+        return new AiGenerationInfo([.. context.Sources], [.. context.Warnings], watch.Elapsed)
+        {
+            HasXmpToolkit = tags.Get("XMP-x", "XMPToolkit") is not null,
+        };
     }
 
 

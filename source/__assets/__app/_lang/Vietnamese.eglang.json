@@ -149,7 +149,7 @@
     "Edit_RemoveGps": "Xóa dữ liệu GPS",
     "Edit_RemoveGpsNone": "Tệp này không có dữ liệu GPS",
     "Edit_RemoveAi": "Xóa dữ liệu tạo bằng AI",
-    "Edit_RemoveAiDesc": "Câu lệnh, quy trình và thông số (giữ lại nguồn gốc)",
+    "Edit_RemoveAiDesc": "Thẻ AI và thông tin xác thực nội dung có ghi nhận việc sử dụng AI",
     "Edit_StripAll": "Xóa toàn bộ siêu dữ liệu",
     "Edit_StripAllDesc": "Xóa mọi thẻ ghi được (-all=)",
     "Edit_Staged": "Đã chờ lưu",

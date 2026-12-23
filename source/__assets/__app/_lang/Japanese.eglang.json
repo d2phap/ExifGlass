@@ -149,7 +149,7 @@
     "Edit_RemoveGps": "GPSデータを削除",
     "Edit_RemoveGpsNone": "このファイルにGPSデータはありません",
     "Edit_RemoveAi": "AI生成データを削除",
-    "Edit_RemoveAiDesc": "プロンプト、ワークフロー、パラメーター（来歴は残ります）",
+    "Edit_RemoveAiDesc": "AI タグと AI の使用を記録したコンテンツ認証情報",
     "Edit_StripAll": "すべてのメタデータを削除",
     "Edit_StripAllDesc": "書き込み可能なタグをすべて削除（-all=）",
     "Edit_Staged": "保存待ちに追加済み",

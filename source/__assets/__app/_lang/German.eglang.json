@@ -149,7 +149,7 @@
     "Edit_RemoveGps": "GPS-Daten entfernen",
     "Edit_RemoveGpsNone": "Keine GPS-Daten in dieser Datei",
     "Edit_RemoveAi": "KI-Generierungsdaten entfernen",
-    "Edit_RemoveAiDesc": "Prompts, Workflows und Parameter (Herkunftsangaben bleiben)",
+    "Edit_RemoveAiDesc": "KI-Tags und Content Credentials, die den Einsatz von KI belegen",
     "Edit_StripAll": "Alle Metadaten entfernen",
     "Edit_StripAllDesc": "Entfernt alle schreibbaren Tags (-all=)",
     "Edit_Staged": "Bereits vorgemerkt",

@@ -53,7 +53,7 @@ if (!File.Exists(exifToolPath))
 var watch = Stopwatch.StartNew();
 var version = Run(exifToolPath, ["-ver"]).Trim();
 
-// -s drops descriptions, -f adds flags; -config changes nothing here: -listx leaves out user-defined tags
+// The config extends the Camera Raw structure that -listx expands.
 var xml = Encoding.UTF8.GetBytes(Run(exifToolPath, ["-config", configPath, "-listx", "-s", "-f"]));
 var defs = Listx.Parse(xml);
 var binary = TagDbFormat.Write(defs, version, out var records);

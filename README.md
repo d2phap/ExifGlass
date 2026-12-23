@@ -52,6 +52,7 @@ ExifGlass is open source. Buying it here supports its development, and the [Micr
 - An inspector for the selected tag, with the preview, the exposure, and the camera, lens, time and place.
 - Copy a value, a row or a selection; export the rows in view as CSV, plain text or ExifTool-style JSON.
 - Edit, add and delete tags; remove the GPS data or the AI generation data before you share a file, or strip all metadata. Changes wait until you save, and ExifTool keeps the original file as a backup.
+- **Remove AI generation data** removes detected AI tags, including prompts, workflows, Firefly retouches and AI training preferences. If Content Credentials record AI use, the entire embedded credential history is removed. Camera-only credentials and ordinary Lightroom adjustments are kept.
 - The command bar shows the exact ExifTool command for the read, or for the save while changes wait, ready to copy.
 
 ### View AI generation data

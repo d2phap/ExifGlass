@@ -115,7 +115,8 @@ public sealed partial class MidjourneyParser : IAiParser
             }
         }
 
-        if (context.Free("DigitalImageGUID", "XMP-iptcExt") is { } guid) b.Use(context, guid);
+        if (job.Success && context.Free("DigitalImageGUID", "XMP-iptcExt") is { } guid
+            && guid.Text.Equals(job.Groups[1].Value, StringComparison.OrdinalIgnoreCase)) b.Use(context, guid);
         if (context.Free("Description", "XMP-dc") is { } xmpDescription && xmpDescription.Text == text) b.Use(context, xmpDescription);
 
         return b.Build();

@@ -31,6 +31,7 @@ public sealed partial class FooocusParser : IAiParser
     public void Parse(AiParseContext context)
     {
         var scheme = context.Free("Fooocus_scheme", "PNG") ?? context.Free("MakerNoteUnknownText", "IFD0");
+        if (scheme is { Name: "MakerNoteUnknownText", Text: not "fooocus" }) scheme = null;
         var software = context.Free("Software", "IFD0");
 
         foreach (var tag in Candidates(context))

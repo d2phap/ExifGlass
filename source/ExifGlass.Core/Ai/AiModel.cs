@@ -70,6 +70,7 @@ public enum AiSourceKind
     ToolName,
     CharacterCard,
     UnknownAi,
+    Firefly,
 }
 
 
@@ -151,6 +152,8 @@ public sealed record AiWorkflowSummary(
 public sealed record C2paAction(string Action, string? SoftwareAgent, string? SoftwareAgentVersion, string? DigitalSourceType, string? Description)
 {
     #region Properties
+
+    internal bool HasGenerativeEdit { get; init; }
 
     public string? DigitalSourceLabel => DigitalSourceType is null ? null : DigitalSourceTypes.Label(DigitalSourceType);
 

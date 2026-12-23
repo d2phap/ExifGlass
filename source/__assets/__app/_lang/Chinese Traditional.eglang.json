@@ -149,7 +149,7 @@
     "Edit_RemoveGps": "移除 GPS 資料",
     "Edit_RemoveGpsNone": "此檔案沒有 GPS 資料",
     "Edit_RemoveAi": "移除 AI 生成資料",
-    "Edit_RemoveAiDesc": "提示詞、工作流程和參數（保留溯源資訊）",
+    "Edit_RemoveAiDesc": "AI 標籤和記錄 AI 使用情況的內容憑證",
     "Edit_StripAll": "移除所有中繼資料",
     "Edit_StripAllDesc": "移除所有可寫入的標籤 (-all=)",
     "Edit_Staged": "已加入待儲存",

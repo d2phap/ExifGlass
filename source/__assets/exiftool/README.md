@@ -131,6 +131,7 @@ next to ExifTool, and the app passes it with `-config` as the very first argumen
 - reads ComfyUI's animated-PNG `comf` chunks as `PNG:Prompt` / `PNG:Workflow`;
 - defines the PNG text and QuickTime keys AI tools write, so "Remove AI generation data" can
   delete them (ExifTool deletes only tags it knows);
+- defines the TC260 AI label and the Camera Raw fields used to remove individual Firefly retouches from a mixed list;
 - on macOS and Linux, ends an orphaned ExifTool once the app that started it is gone
   (Windows uses a job object instead).
 

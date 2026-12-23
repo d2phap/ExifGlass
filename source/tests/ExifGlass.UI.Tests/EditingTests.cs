@@ -25,6 +25,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using ExifGlass.Core.Ai;
 using ExifGlass.Core.Editing;
 using ExifGlass.Core.Export;
 using ExifGlass.Core.Localization;
@@ -330,8 +331,11 @@ public class EditingTests
     }
 
 
+    /// <summary>
+    /// Checks the IPTC tag and the derived row in the staged preview.
+    /// </summary>
     [AvaloniaFact]
-    public async Task RemoveAiGenerationDataKeepsTheProvenance()
+    public async Task RemoveAiGenerationDataIncludesAiProvenance()
     {
         using var shell = TestShell.Open(1400);
         var vm = shell.ViewModel;
@@ -341,16 +345,64 @@ public class EditingTests
         await shell.WaitForAsync(() => vm.HasAi);
 
         Assert.True(vm.RemoveAiCommand.CanExecute(null));
-        Assert.Equal("Prompts, workflows and parameters (provenance stays)", vm.AiRemovalDescription);
+        Assert.Equal("AI tags and Content Credentials that record AI use", vm.AiRemovalDescription);
         vm.RemoveAiCommand.Execute(null);
         await shell.WaitForAsync(() => vm.Rows.RowsInView.Any(r => r.EditState == EditState.Removed));
 
-        Assert.Equal(["-PNG:Parameters="], vm.Edits.AiRedaction!.Arguments);
+        Assert.Equal(["-PNG:Parameters=", "-XMP-iptcExt:DigitalSourceType=", "-XMP-x:XMPToolkit="], vm.Edits.AiRedaction!.Arguments);
         Assert.Equal(EditState.Removed, vm.Rows.RowsInView.Single(r => r.Key == "PNG:Parameters").EditState);
-        Assert.Equal(EditState.None, vm.Rows.RowsInView.Single(r => r.TagName == "DigitalSourceType" && !r.IsAi).EditState);
+        Assert.Equal(EditState.Removed, vm.Rows.RowsInView.Single(r => r.TagName == "DigitalSourceType" && !r.IsAi).EditState);
         Assert.Contains(vm.Rows.RowsInView, r => r is { IsAi: true, EditState: EditState.Removed });
-        Assert.Contains(vm.Rows.RowsInView, r => r is { IsAi: true, EditState: EditState.None, Ai.Kind: Core.Ai.AiFieldKind.Provenance });
+        Assert.Contains(vm.Rows.RowsInView, r => r is { IsAi: true, EditState: EditState.Removed, Ai.Kind: Core.Ai.AiFieldKind.Provenance });
         Assert.Equal("Already staged", vm.AiRemovalDescription);
+    }
+
+
+    /// <summary>
+    /// Stages Lightroom AI credentials and Firefly retouches while keeping ordinary Lightroom tags.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task RemovesLightroomAiEditsWithoutAPrompt()
+    {
+        using var shell = TestShell.Open(1400, create: (settings, reader) =>
+        {
+            settings.Update(s => s.ExifToolArguments = "-a");
+            return new MainViewModel(settings, reader);
+        });
+        var vm = shell.ViewModel;
+        shell.Reader.Maker = p => Doc(p, """
+            , "JUMBF:CBOR:ActionsAction": {"val": "c2pa.drawing"}
+            , "JUMBF:Copy1:JUMDLabel": {"val": "c2pa.signature"}
+            , "XMP:XMP-crs:RetouchAreaFill_method": {"val": "firefly"}
+            , "XMP:XMP-crs:RetouchAreaMaskDabs": {"val": "d 0.5 0.3"}
+            , "XMP:XMP-crs:Contrast2012": {"val": 10}
+            , "EXIF:IFD0:Software": {"val": "Adobe Lightroom 10.0.1"}
+            """);
+        using var tags = AiTagSet.Parse("""
+            [{
+              "JUMBF:Doc1-1:JUMDLabel": "urn:c2pa:test:adobe",
+              "JUMBF:Doc1-1-1-2:JUMDLabel": "c2pa.actions.v2",
+              "JUMBF:CBOR:Doc1-1-1-2:Actions": [{"action": "c2pa.drawing", "softwareAgent": {"name": "Adobe Remove Object"},
+                "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia"}],
+              "JUMBF:Doc1-1-2:JUMDLabel": "c2pa.claim.v2",
+              "JUMBF:CBOR:Doc1-1-2:Claim_generator_info": {"name": "Lightroom", "version": "10.0.1"},
+              "XMP:XMP-crs:Main:RetouchAreas": [{"Fill_method": "firefly", "Pm_clio_model_version": "clio-erase-2.0"}]
+            }]
+            """);
+        shell.Reader.Ai = AiEngine.Parse(tags, cancellationToken: TestContext.Current.CancellationToken);
+        await vm.OpenFileAsync("lightroom.jpg");
+        await shell.WaitForAsync(() => vm.HasAi);
+        Assert.True(vm.RemoveAiCommand.CanExecute(null));
+        vm.RemoveAiCommand.Execute(null);
+        await shell.WaitForAsync(() => vm.Rows.RowsInView.Any(r => r.EditState == EditState.Removed));
+        Assert.Equal(["-JUMBF:all=", "-XMP-crs:RetouchAreas=", "-XMP-x:XMPToolkit="], vm.Edits.AiRedaction!.Arguments);
+        Assert.False(vm.RemoveAiCommand.CanExecute(null));
+        foreach (var key in new[] { "JUMBF:CBOR:ActionsAction", "JUMBF:Copy1:JUMDLabel", "XMP:XMP-crs:RetouchAreaFill_method", "XMP:XMP-crs:RetouchAreaMaskDabs" })
+        {
+            Assert.Equal(EditState.Removed, vm.Rows.RowsInView.Single(r => r.Key == key).EditState);
+        }
+        Assert.Equal(EditState.None, vm.Rows.RowsInView.Single(r => r.Key == "EXIF:IFD0:Software").EditState);
+        Assert.Equal(EditState.None, vm.Rows.RowsInView.Single(r => r.Key == "XMP:XMP-crs:Contrast2012").EditState);
     }
 
 

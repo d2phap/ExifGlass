@@ -198,16 +198,21 @@ public class AiExportTests(ExifToolFixture exifTool)
     }
 
 
+    /// <summary>
+    /// Checks the ExifTool targets for AI and camera-only files.
+    /// </summary>
     [Theory]
     [InlineData("a1111.png", new[] { "-PNG:Parameters=" })]
     [InlineData("comfyui.png", new[] { "-PNG:Prompt=", "-PNG:Workflow=" })]
     [InlineData("comfyui_anim.webp", new[] { "-IFD0:Model=", "-IFD0:Make=" })]
-    [InlineData("novelai.png", new[] { "-PNG:Description=", "-PNG:Source=", "-PNG:GenerationTime=", "-PNG:Comment=" })]
-    [InlineData("midjourney.png", new[] { "-PNG:Description=" })]
-    [InlineData("iptc_ai_fields.jpg", new[] { "-XMP-iptcExt:AIPromptInformation=", "-XMP-iptcExt:AIPromptWriterName=" })]
-    [InlineData("c2pa_chatgpt.png", new string[0])]
-    [InlineData("fooocus.jpg", new[] { "-IFD0:UserComment=" })]
-    public async Task PlansTheRedactionOfPromptsWorkflowsAndParameters(string fixture, string[] expected)
+    [InlineData("novelai.png", new[] { "-PNG:Software=", "-PNG:Title=", "-PNG:Description=", "-PNG:Source=", "-PNG:GenerationTime=", "-PNG:Comment=" })]
+    [InlineData("midjourney.png", new[] { "-PNG:Description=", "-XMP-iptcExt:DigitalImageGUID=", "-XMP-iptcExt:DigitalSourceType=", "-XMP-x:XMPToolkit=" })]
+    [InlineData("iptc_ai_fields.jpg", new[] { "-XMP-iptcExt:DigitalSourceType=", "-XMP-iptcExt:AISystemUsed=", "-XMP-iptcExt:AISystemVersionUsed=", "-XMP-iptcExt:AIPromptInformation=", "-XMP-iptcExt:AIPromptWriterName=", "-XMP-x:XMPToolkit<XMP-x:XMPToolkit" })]
+    [InlineData("c2pa_chatgpt.png", new[] { "-JUMBF:all=" })]
+    [InlineData("c2pa_capture.jpg", new string[0])]
+    [InlineData("negative_camera.jpg", new string[0])]
+    [InlineData("fooocus.jpg", new[] { "-IFD0:UserComment=", "-IFD0:MakerNoteUnknownText-=fooocus", "-IFD0:Software=" })]
+    public async Task PlansOnlyAiMetadataRemoval(string fixture, string[] expected)
     {
         var plan = AiRedaction.Plan(await Read(fixture), TagDb.LoadEmbedded());
 

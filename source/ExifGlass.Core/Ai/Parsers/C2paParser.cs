@@ -70,7 +70,7 @@ public sealed class C2paParser : IAiParser
             b.Param("Claim generator", active.ClaimGeneratorVersion is null ? generator : $"{generator} {active.ClaimGeneratorVersion}", null);
         }
 
-        var aiAction = ordered.SelectMany(m => m.Actions).FirstOrDefault(a => DigitalSourceTypes.Kind(a.DigitalSourceType) >= AiKind.EditedWithAi && a.SoftwareAgent is not null)
+        var aiAction = ordered.SelectMany(m => m.Actions).FirstOrDefault(a => (a.HasGenerativeEdit || DigitalSourceTypes.Kind(a.DigitalSourceType) >= AiKind.EditedWithAi) && a.SoftwareAgent is not null)
             ?? ordered.SelectMany(m => m.Actions).FirstOrDefault(a => AiNames.IsAiAgent(a.SoftwareAgent));
         if (aiAction?.SoftwareAgent is { } agent) b.Param("AI system", aiAction.SoftwareAgentVersion is null ? agent : $"{agent} {aiAction.SoftwareAgentVersion}", null);
 
@@ -90,6 +90,7 @@ public sealed class C2paParser : IAiParser
         var actions = manifests.SelectMany(m => m.Actions).ToList();
         var kind = actions.Select(a => DigitalSourceTypes.Kind(a.DigitalSourceType)).DefaultIfEmpty(AiKind.None).Max();
         if (kind >= AiKind.EditedWithAi) return kind;
+        if (actions.Any(a => a.HasGenerativeEdit)) return AiKind.EditedWithAi;
 
         if (actions.Any(a => AiNames.IsAiAgent(a.SoftwareAgent) || AiNames.IsAiDescription(a.Description))
             || manifests.Any(m => AiNames.IsAiAgent(m.ClaimGenerator)))
@@ -210,7 +211,12 @@ public sealed class C2paParser : IAiParser
                 }
             }
 
-            yield return new C2paAction(LenientJson.Str(a, "action") ?? string.Empty, agent, agentVersion, LenientJson.Str(a, "digitalSourceType"), LenientJson.Str(a, "description"));
+            yield return new C2paAction(LenientJson.Str(a, "action") ?? string.Empty, agent, agentVersion, LenientJson.Str(a, "digitalSourceType"), LenientJson.Str(a, "description"))
+            {
+                HasGenerativeEdit = LenientJson.Prop(a, "parameters") is { } p && (LenientJson.Str(p, "com.adobe.firefly.version") is not null
+                    || LenientJson.Str(p, "com.adobe.genAiId") is not null
+                    || LenientJson.Str(p, "com.adobe.acr.value")?.Contains("Uses GenAI", StringComparison.OrdinalIgnoreCase) == true),
+            };
         }
     }
 

@@ -92,7 +92,7 @@ public sealed partial class MainViewModel
             if (Document is not { } doc) return null;
 
             var notes = new List<string>(2);
-            if (_edits.RemoveGps && !_edits.StripAll && EditTargets.HasManifestGps(doc)) notes.Add(Lang.Current[LangId.Edit_ManifestGpsNote]);
+            if (_edits.RemoveGps && !_edits.StripAll && _edits.AiRedaction?.RemovesJumbf != true && EditTargets.HasManifestGps(doc)) notes.Add(Lang.Current[LangId.Edit_ManifestGpsNote]);
             if (_edits.AiRedaction is { Warnings.Count: > 0 } plan && !_edits.StripAll) notes.AddRange(plan.Warnings);
             return notes.Count == 0 ? null : AppText.FirstOf(notes);
         }

@@ -37,7 +37,7 @@ public sealed class IptcParser : IAiParser
         var writer = context.Free("AIPromptWriterName", "XMP-iptcExt");
         var credit = context.Free("Credit", "XMP-photoshop");
         var googleCredit = credit is not null && credit.Text.Contains("Google AI", StringComparison.OrdinalIgnoreCase) ? credit : null;
-        if (dst is null && system is null && prompt is null && googleCredit is null) return;
+        if (dst is null && system is null && version is null && prompt is null && writer is null && googleCredit is null) return;
 
         var b = new SourceBuilder(AiSourceKind.Iptc, system?.Text ?? (googleCredit is not null ? "Google AI" : "IPTC"));
         b.Use(context, dst).Use(context, system).Use(context, version).Use(context, prompt).Use(context, writer).Use(context, googleCredit);
@@ -49,7 +49,7 @@ public sealed class IptcParser : IAiParser
             kind = googleCredit.Text.StartsWith("Edited", StringComparison.OrdinalIgnoreCase) ? AiKind.EditedWithAi : AiKind.Generated;
         }
 
-        if (kind == AiKind.None && (system is not null || prompt is not null)) kind = AiKind.UnknownAi;
+        if (kind < AiKind.UnknownAi && (system is not null || version is not null || prompt is not null || writer is not null)) kind = AiKind.UnknownAi;
         b.Kind = kind;
 
         b.Prompt(prompt?.Text, AiPromptRole.Positive, "Prompt information", prompt?.TableKey);
@@ -74,9 +74,15 @@ public sealed class AigcParser : IAiParser
 
     public void Parse(AiParseContext context)
     {
-        var tag = context.FreeWithName("AIGC").FirstOrDefault();
-        if (tag is null) return;
+        foreach (var tag in context.FreeWithName("AIGC")) ReadLabel(context, tag);
+    }
 
+
+    /// <summary>
+    /// Reads one copy of the label from its own metadata group.
+    /// </summary>
+    private static void ReadLabel(AiParseContext context, AiTag tag)
+    {
         using var doc = LenientJson.TryParse(tag.Text, out var warning);
         if (doc?.RootElement is not { ValueKind: JsonValueKind.Object } root) return;
 
@@ -137,11 +143,12 @@ public sealed class TrainingSignalsParser : IAiParser
     {
         var mining = context.Free("DataMining", "XMP-plus");
         var optOut = context.Free("LearningOptOutIn", "ExifIFD");
-        if (mining is null && optOut is null) return;
+        var xmpOptOut = context.Free("LearningOptOutIn", "XMP-exifEX");
+        if (mining is null && optOut is null && xmpOptOut is null) return;
 
         var b = new SourceBuilder(AiSourceKind.TrainingSignals, "AI-training signals") { Kind = AiKind.None };
-        b.Use(context, mining).Use(context, optOut);
-        b.Training = new TrainingSignals(mining?.Text, optOut?.Text);
+        b.Use(context, mining).Use(context, optOut).Use(context, xmpOptOut);
+        b.Training = new TrainingSignals(mining?.Text, optOut?.Text ?? xmpOptOut?.Text);
         context.Sources.Add(b.Build());
     }
 
@@ -209,7 +216,7 @@ public sealed class CharacterCardParser : IAiParser
 
 
 /// <summary>
-/// An AI tool named in Software, CreatorTool, Make or Model when no parser found its data: Unknown AI with the name.
+/// AI tool names in fields not already claimed by a generator.
 /// </summary>
 public sealed class ToolNameParser : IAiParser
 {
@@ -217,8 +224,6 @@ public sealed class ToolNameParser : IAiParser
 
     public void Parse(AiParseContext context)
     {
-        if (context.HasGeneration) return;
-
         foreach (var (group, name) in new[] { ("IFD0", "Software"), ("PNG", "Software"), ("XMP-xmp", "CreatorTool"), ("IFD0", "Make"), ("IFD0", "Model"), ("IFD0", "Artist") })
         {
             if (context.Free(name, group) is not { } tag || AiNames.ToolName(tag.Text) is not { } tool) continue;
@@ -227,7 +232,6 @@ public sealed class ToolNameParser : IAiParser
             b.Use(context, tag);
             b.Param(name, tag.Text, tag.TableKey);
             context.Sources.Add(b.Build());
-            return;
         }
     }
 

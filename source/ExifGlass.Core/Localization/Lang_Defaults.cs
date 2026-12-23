@@ -195,7 +195,7 @@ public sealed partial class Lang
         new(LangId.Edit_RemoveGps, "Remove GPS data"),
         new(LangId.Edit_RemoveGpsNone, "No GPS data in this file"),
         new(LangId.Edit_RemoveAi, "Remove AI generation data"),
-        new(LangId.Edit_RemoveAiDesc, "Prompts, workflows and parameters (provenance stays)"),
+        new(LangId.Edit_RemoveAiDesc, "AI tags and Content Credentials that record AI use"),
         new(LangId.Edit_StripAll, "Strip all metadata"),
         new(LangId.Edit_StripAllDesc, "Removes every writable tag (-all=)"),
         new(LangId.Edit_Staged, "Already staged"),

@@ -42,7 +42,7 @@ public sealed class AiSourceMatcher
         foreach (var key in keys)
         {
             var k = TagKey.Parse(key);
-            if (k.Group0 is "JUMBF" or "XMP") _structs.Add((k.Group0, k.Group1, Normalize(k.Name)));
+            if (k.Group0 is "JUMBF" or "XMP") _structs.Add((k.Group0, k.Group1, Normalize(k.Name == "RetouchAreas" ? "RetouchArea" : k.Name)));
         }
     }
 

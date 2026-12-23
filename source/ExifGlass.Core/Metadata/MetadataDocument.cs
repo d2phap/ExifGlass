@@ -111,7 +111,8 @@ public sealed class MetadataDocument
     /// True when the table read shows a tag the AI read parses (PNG AI keywords, C2PA, IPTC source type, the AIGC label): worth a skeleton while that read runs.
     /// </summary>
     public bool MayHoldAi => _mayHoldAi ??= Tags.Any(t => t.Group0 == "JUMBF" || (t.Group0 == "PNG" && AiNames.IsAiPngKeyword(t.Name))
-        || t.Name is "DigitalSourceType" or "AISystemUsed" or "AIPromptInformation" || t.Name.Equals("AIGC", StringComparison.OrdinalIgnoreCase));
+        || t.Name is "DigitalSourceType" or "AISystemUsed" or "AIPromptInformation" or "RetouchAreaFill_method" or "RetouchAreaPm_clio_model_version"
+        || t.Name.Equals("AIGC", StringComparison.OrdinalIgnoreCase));
 
     #endregion // Properties
 

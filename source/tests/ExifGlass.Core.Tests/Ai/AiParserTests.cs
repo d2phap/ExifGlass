@@ -223,8 +223,11 @@ public class AiParserTests
     }
 
 
+    /// <summary>
+    /// Includes a separate tool identifier without displacing the source of the prompt.
+    /// </summary>
     [Fact]
-    public void NamesAiToolsOnlyWhenNoParserFoundData()
+    public void FindsUnclaimedAiToolNamesAlongsideGenerationData()
     {
         var s = Single(("EXIF:IFD0:Main:Software", "Image Playground 1.0"));
         Assert.Equal(("Image Playground", AiKind.UnknownAi), (s.Generator, s.Kind));
@@ -232,7 +235,8 @@ public class AiParserTests
         Assert.Null(Parse(("EXIF:IFD0:Main:Software", "Adobe Lightroom Classic 14.0")));
 
         var info = Parse(("EXIF:IFD0:Main:Software", "NovelAI"), ("PNG:Main:Parameters", "a\nSteps: 1, Sampler: x, CFG scale: 2"))!;
-        Assert.DoesNotContain(info.Sources, x => x.Source == AiSourceKind.ToolName);
+        Assert.Contains("-IFD0:Software=", AiRedaction.Plan(info).Arguments);
+        Assert.Equal(AiSourceKind.A1111, info.Primary!.Source);
     }
 
 
@@ -302,6 +306,58 @@ public class AiParserTests
 
         Assert.Equal("Draw Things", s.Generator);
         Assert.Equal("8", s.Parameter("steps")!.Value);
+    }
+
+
+    /// <summary>
+    /// Detects a Firefly action even if Adobe omitted its digital source type.
+    /// </summary>
+    [Fact]
+    public void RemovesAnAdobeGenAiClaimWithNoSourceType()
+    {
+        using var tags = AiTagSet.Parse("""
+            [{
+              "JUMBF:Doc1-1:JUMDLabel": "urn:c2pa:test:adobe",
+              "JUMBF:Doc1-1-1-1:JUMDLabel": "c2pa.actions.v2",
+              "JUMBF:CBOR:Doc1-1-1-1:Actions": {"action": "c2pa.drawing", "parameters": {"com.adobe.acr.value": "Healing changed, Uses GenAI"}}
+            }]
+            """);
+        var info = AiEngine.Parse(tags, cancellationToken: TestContext.Current.CancellationToken)!;
+        Assert.Equal(AiKind.EditedWithAi, info.Kind);
+        Assert.Equal(["-JUMBF:all="], AiRedaction.Plan(info).Arguments);
+    }
+
+
+    /// <summary>
+    /// Keeps unrelated capture, rights and authorship fields when AI fields coexist.
+    /// </summary>
+    [Fact]
+    public void ProtectsNonAiMetadataInSharedGroups()
+    {
+        var info = Parse(
+            ("XMP:XMP-iptcExt:Main:DigitalSourceType", "digitalCapture"),
+            ("XMP:XMP-iptcExt:Main:AISystemVersionUsed", "2.1"),
+            ("XMP:XMP-photoshop:Main:Credit", "Jane"),
+            ("XMP:XMP-plus:Main:DataMining", "Prohibited"),
+            ("XMP:XMP-xmp:Main:CreatorTool", "Adobe Lightroom 10.0.1"),
+            ("PNG:Main:Software", "NovelAI"),
+            ("PNG:Main:Title", "Paris at night"))!;
+        var plan = AiRedaction.Plan(info);
+        Assert.Equal(["-PNG:Software=", "-XMP-iptcExt:AISystemVersionUsed=", "-XMP-x:XMPToolkit="], plan.Arguments);
+    }
+
+
+    /// <summary>
+    /// Ordinary Camera Raw healing adjustments alone never enable AI removal.
+    /// </summary>
+    [Fact]
+    public void IgnoresOrdinaryCameraRawEdits()
+    {
+        using var tags = AiTagSet.Parse("""
+            [{"XMP:XMP-crs:Main:RetouchAreas": [{"SpotType":"heal_patchmatch","Fill_method":"contentaware","Seed":2}],
+              "EXIF:IFD0:Main:Software": "Adobe Lightroom 10.0.1"}]
+            """);
+        Assert.Null(AiEngine.Parse(tags, cancellationToken: TestContext.Current.CancellationToken));
     }
 
 

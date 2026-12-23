@@ -51,6 +51,8 @@ public sealed class AiGenerationInfo
 
     public IReadOnlyList<AiSourceInfo> Sources { get; }
 
+    internal bool HasXmpToolkit { get; init; }
+
     /// <summary>
     /// The source the card leads with: the first one with prompts or parameters, else the strongest provenance.
     /// </summary>

@@ -186,6 +186,7 @@ public static class AiRows
         AiSourceKind.Midjourney => "Midjourney description",
         AiSourceKind.TensorArt => "Tensor.art JSON",
         AiSourceKind.C2pa => "C2PA manifest",
+        AiSourceKind.Firefly => "Camera Raw retouch areas",
         AiSourceKind.Iptc => "IPTC Extension",
         AiSourceKind.Aigc => "GB 45438-2025 label",
         AiSourceKind.TrainingSignals => "AI-training signal",

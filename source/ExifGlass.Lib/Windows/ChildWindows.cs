@@ -35,7 +35,7 @@ public sealed class SettingsWindow : SOwnedWindow
 {
     #region Fields and constants
 
-    public static readonly Size FirstSize = new(560, 640);
+    public static readonly Size FirstSize = new(600, 640);
 
     #endregion // Fields and constants
 
@@ -46,7 +46,10 @@ public sealed class SettingsWindow : SOwnedWindow
     {
         LangResources.Bind(this, TitleProperty, LangId._Settings);
         MinHeight = 320;
-        UsePlacement(AppSettings.WINDOW_SETTINGS, FirstSize, placements, owner, fitHeight: true);
+
+        // UsePlacement takes its width as the minimum. Allow older placements and give new windows room for the card padding.
+        UsePlacement(AppSettings.WINDOW_SETTINGS, FirstSize.WithWidth(560), placements, owner, fitHeight: true);
+        if (placements.Get(AppSettings.WINDOW_SETTINGS) is null) Width = FirstSize.Width;
 
         ViewModel = viewModel;
         Content = new SettingsView { DataContext = viewModel };

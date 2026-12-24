@@ -494,6 +494,7 @@ public enum LangId
 
     #region Settings
 
+    Settings_Appearance,
     Settings_General,
     Settings_ExifTool,
     Settings_CommandPreview,

@@ -2,39 +2,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:l="using:ExifGlass.UI.Localization"
-             xmlns:app="using:ExifGlass"
              xmlns:ui="using:ExifGlass.UI.Controls"
              xmlns:vm="using:ExifGlass.ViewModels"
              x:Class="ExifGlass.Views.SettingsView"
-             x:DataType="vm:SettingsViewModel"
-             Background="{DynamicResource BgPanelBrush}">
+             x:DataType="vm:SettingsViewModel">
 
-  <!--  DS 6.15 / Spec 6: General and ExifTool rows on the panel, the command preview, then the footer; rows 56 with a hairline  -->
   <Grid RowDefinitions="*,Auto">
     <ScrollViewer Name="Scroller" HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Margin="24,8,24,20">
-        <TextBlock Margin="0,10,0,4"
-                   s:Typography.Role="Overline"
-                   Foreground="{DynamicResource TextSecondaryBrush}"
-                   Text="{l:Lang Settings_General}" />
-
-        <Border MinHeight="56"
-                Padding="0,8"
-                BorderBrush="{DynamicResource EmphasisA07Brush}"
-                BorderThickness="0,0,0,1">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_AppTheme}" />
-              <TextBlock s:Typography.Role="Meta"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         Text="{l:Lang Settings_AppThemeDesc}"
-                         TextWrapping="Wrap" />
-            </StackPanel>
+      <StackPanel Margin="24" Spacing="24">
+        <s:SSettingsGroup Header="{l:Lang Settings_Appearance}">
+          <s:SSettingsRow Description="{l:Lang Settings_AppThemeDesc}" Header="{l:Lang Settings_AppTheme}">
             <s:SSegmentedControl Name="ThemeChoice"
-                                 Grid.Column="1"
                                  MinWidth="246"
-                                 VerticalAlignment="Center"
-                                 AutomationProperties.Name="{l:Lang Settings_AppTheme}"
                                  SelectedIndex="{Binding ThemeIndex}">
               <s:SSegmentedControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -45,47 +24,18 @@
               <s:SSegmentedItem Content="{l:Lang Settings_ThemeLight}" Icon="{x:Static s:Icons.WeatherSunny}" />
               <s:SSegmentedItem Content="{l:Lang Settings_ThemeDark}" Icon="{x:Static s:Icons.WeatherMoon}" />
             </s:SSegmentedControl>
-          </Grid>
-        </Border>
+          </s:SSettingsRow>
 
-        <!--  Appendix A item 84: System, then the presets; a choice shows at once, as the theme does  -->
-        <Border MinHeight="56"
-                Padding="0,8"
-                BorderBrush="{DynamicResource EmphasisA07Brush}"
-                BorderThickness="0,0,0,1">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_AccentColor}" />
-              <TextBlock s:Typography.Role="Meta"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         Text="{l:Lang Settings_AccentColorDesc}"
-                         TextWrapping="Wrap" />
-            </StackPanel>
+          <s:SSettingsRow Description="{l:Lang Settings_AccentColorDesc}" Header="{l:Lang Settings_AccentColor}">
             <s:SSwatchPicker Name="AccentChoice"
-                             Grid.Column="1"
-                             VerticalAlignment="Center"
-                             AutomationProperties.Name="{l:Lang Settings_AccentColor}"
                              ItemsSource="{Binding AccentChoices}"
                              SelectedIndex="{Binding AccentIndex}" />
-          </Grid>
-        </Border>
+          </s:SSettingsRow>
+        </s:SSettingsGroup>
 
-        <!--  the language applies with OK, to every open window; the line under it credits the translators  -->
-        <Border MinHeight="56"
-                Padding="0,8"
-                BorderBrush="{DynamicResource EmphasisA07Brush}"
-                BorderThickness="0,0,0,1">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_Language}" />
-              <TextBlock Name="ContributorsText"
-                         s:Typography.Role="Meta"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         IsVisible="{Binding HasLanguageContributors}"
-                         Text="{Binding LanguageContributors}"
-                         TextWrapping="Wrap" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+        <s:SSettingsGroup Header="{l:Lang Settings_General}">
+          <s:SSettingsRow Description="{Binding LanguageContributors}" Header="{l:Lang Settings_Language}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
               <s:SButton Name="LanguageMenuButton"
                          VerticalAlignment="Center"
                          AutomationProperties.Name="{l:Lang Settings_LanguageMore}"
@@ -124,147 +74,96 @@
                 </ComboBox.ItemTemplate>
               </ComboBox>
             </StackPanel>
-          </Grid>
-        </Border>
+          </s:SSettingsRow>
 
-        <Border MinHeight="56"
-                Padding="0,8"
-                BorderBrush="{DynamicResource EmphasisA07Brush}"
-                BorderThickness="0,0,0,1">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_AlwaysOnTop}" />
-              <TextBlock s:Typography.Role="Meta"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         Text="{l:Lang Settings_AlwaysOnTopDesc}"
-                         TextWrapping="Wrap" />
+          <s:SSettingsRow Description="{l:Lang Settings_AlwaysOnTopDesc}" Header="{l:Lang Settings_AlwaysOnTop}">
+            <ToggleSwitch Name="OnTopSwitch" IsChecked="{Binding AlwaysOnTop}" />
+          </s:SSettingsRow>
+
+          <s:SSettingsRow Description="{l:Lang Settings_EnableMultiInstancesDesc}" Header="{l:Lang Settings_EnableMultiInstances}">
+            <ToggleSwitch Name="MultiInstancesSwitch" IsChecked="{Binding EnableMultiInstances}" />
+          </s:SSettingsRow>
+
+          <s:SSettingsRow Description="{l:Lang Settings_CheckUpdatesDesc}"
+                          Header="{l:Lang Settings_CheckUpdates}"
+                          IsVisible="{Binding ShowsUpdates}">
+            <ToggleSwitch Name="UpdatesSwitch" IsChecked="{Binding CheckForUpdates}" />
+          </s:SSettingsRow>
+        </s:SSettingsGroup>
+
+        <s:SSettingsGroup Header="{l:Lang Settings_ExifTool}">
+          <s:SSettingsRow Header="{l:Lang Settings_ExecutablePath}"
+                          IsStacked="True"
+                          IsVisible="{Binding ShowsExifToolPath}">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Name="PathBox"
+                         AutomationProperties.Name="{l:Lang Settings_ExecutablePath}"
+                         FontFamily="{DynamicResource FontMono}"
+                         FontSize="{StaticResource FontSizeMono}"
+                         PlaceholderText="{Binding ExifToolPlaceholder}"
+                         Text="{Binding ExifToolPath}" />
+                <s:SButton Name="BrowseButton"
+                           Grid.Column="1"
+                           Click="BrowseButton_Click"
+                           Content="{l:Lang _Browse}"
+                           Icon="{x:Static s:Icons.FolderOpen}"
+                           ToolTip.Tip="{l:Lang Settings_BrowseTip}" />
+              </Grid>
+              <s:SInlineNote Name="PathNote"
+                             Icon="{Binding PathHintIcon}"
+                             IsVisible="{Binding HasPathHint}"
+                             Kind="{Binding PathHintKind}"
+                             Text="{Binding PathHint}" />
             </StackPanel>
-            <ToggleSwitch Name="OnTopSwitch"
-                          Grid.Column="1"
-                          VerticalAlignment="Center"
-                          AutomationProperties.Name="{l:Lang Settings_AlwaysOnTop}"
-                          IsChecked="{Binding AlwaysOnTop}" />
-          </Grid>
-        </Border>
+          </s:SSettingsRow>
 
-        <Border MinHeight="56"
-                Padding="0,8"
-                BorderBrush="{DynamicResource EmphasisA07Brush}"
-                BorderThickness="0,0,0,1">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_EnableMultiInstances}" />
-              <TextBlock s:Typography.Role="Meta"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         Text="{l:Lang Settings_EnableMultiInstancesDesc}"
-                         TextWrapping="Wrap" />
-            </StackPanel>
-            <ToggleSwitch Name="MultiInstancesSwitch"
-                          Grid.Column="1"
-                          VerticalAlignment="Center"
-                          AutomationProperties.Name="{l:Lang Settings_EnableMultiInstances}"
-                          IsChecked="{Binding EnableMultiInstances}" />
-          </Grid>
-        </Border>
+          <Border Padding="0,12"
+                  BorderBrush="{DynamicResource EmphasisA07Brush}"
+                  BorderThickness="0,0,0,1"
+                  IsVisible="{Binding ShowsSandboxNote}">
+            <s:SInlineNote Icon="{x:Static s:Icons.LockClosed}"
+                           Kind="Info"
+                           Text="{l:Lang Settings_SandboxNote}" />
+          </Border>
 
-        <Border MinHeight="56"
-                Padding="0,8"
-                BorderBrush="{DynamicResource EmphasisA07Brush}"
-                BorderThickness="0,0,0,1"
-                IsVisible="{Binding ShowsUpdates}">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_CheckUpdates}" />
-              <TextBlock s:Typography.Role="Meta"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         Text="{l:Lang Settings_CheckUpdatesDesc}"
-                         TextWrapping="Wrap" />
-            </StackPanel>
-            <ToggleSwitch Name="UpdatesSwitch"
-                          Grid.Column="1"
-                          VerticalAlignment="Center"
-                          AutomationProperties.Name="{l:Lang Settings_CheckUpdates}"
-                          IsChecked="{Binding CheckForUpdates}" />
-          </Grid>
-        </Border>
+          <s:SSettingsRow Description="{l:Lang Settings_ArgumentsKeys}"
+                          Header="{l:Lang Settings_Arguments}"
+                          IsStacked="True">
+            <s:STokenField Name="ArgumentField"
+                           AutomationProperties.Name="{l:Lang Settings_Arguments}"
+                           Placeholder="{l:Lang Settings_AddArgument}">
+              <s:STokenField.Note>
+                <s:SInlineNote Name="ArgumentNote"
+                               Icon="{Binding ArgumentHintIcon}"
+                               Kind="{Binding ArgumentHintKind}"
+                               Text="{Binding ArgumentHint}" />
+              </s:STokenField.Note>
+            </s:STokenField>
+          </s:SSettingsRow>
+        </s:SSettingsGroup>
 
-        <TextBlock Margin="0,18,0,6"
-                   s:Typography.Role="Overline"
-                   Foreground="{DynamicResource TextSecondaryBrush}"
-                   Text="{l:Lang Settings_ExifTool}" />
-
-        <StackPanel Margin="0,0,0,14"
-                    IsVisible="{Binding ShowsExifToolPath}"
-                    Spacing="6">
-          <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang Settings_ExecutablePath}" />
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBox Name="PathBox"
-                     AutomationProperties.Name="{l:Lang Settings_ExecutablePath}"
-                     FontFamily="{DynamicResource FontMono}"
-                     FontSize="{StaticResource FontSizeMono}"
-                     PlaceholderText="{Binding ExifToolPlaceholder}"
-                     Text="{Binding ExifToolPath}" />
-            <s:SButton Name="BrowseButton"
-                       Grid.Column="1"
-                       Click="BrowseButton_Click"
-                       Content="{l:Lang _Browse}"
-                       Icon="{x:Static s:Icons.FolderOpen}"
-                       ToolTip.Tip="{l:Lang Settings_BrowseTip}" />
-          </Grid>
-          <s:SInlineNote Name="PathNote"
-                         Icon="{Binding PathHintIcon}"
-                         IsVisible="{Binding HasPathHint}"
-                         Kind="{Binding PathHintKind}"
-                         Text="{Binding PathHint}" />
-        </StackPanel>
-
-        <s:SInlineNote Margin="0,0,0,14"
-                       Icon="{x:Static s:Icons.LockClosed}"
-                       IsVisible="{Binding ShowsSandboxNote}"
-                       Kind="Info"
-                       Text="{l:Lang Settings_SandboxNote}" />
-
-        <StackPanel Spacing="6">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBlock VerticalAlignment="Bottom"
-                       s:Typography.Role="BodyStrong"
-                       Text="{l:Lang Settings_Arguments}" />
-            <TextBlock Grid.Column="1"
-                       VerticalAlignment="Bottom"
-                       s:Typography.Role="Meta"
+        <StackPanel Spacing="4">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock VerticalAlignment="Center"
+                       s:Typography.Role="Overline"
                        Foreground="{DynamicResource TextSecondaryBrush}"
-                       Text="{l:Lang Settings_ArgumentsKeys}" />
+                       Text="{l:Lang Settings_CommandPreview}" />
+            <s:SButton Name="CopyPreviewButton"
+                       Grid.Column="1"
+                       Margin="0,0,-6,0"
+                       AutomationProperties.Name="{l:Lang _CopyCommand}"
+                       Classes="ghost small"
+                       Command="{Binding CopyCommandLineCommand}"
+                       Icon="{x:Static s:Icons.Copy}"
+                       ToolTip.Tip="{l:Lang _CopyCommand}" />
           </Grid>
-          <s:STokenField Name="ArgumentField" AutomationProperties.Name="{l:Lang Settings_Arguments}" Placeholder="{l:Lang Settings_AddArgument}">
-            <s:STokenField.Note>
-              <s:SInlineNote Name="ArgumentNote"
-                             Icon="{Binding ArgumentHintIcon}"
-                             Kind="{Binding ArgumentHintKind}"
-                             Text="{Binding ArgumentHint}" />
-            </s:STokenField.Note>
-          </s:STokenField>
+          <ui:CommandPreview Name="Preview" Tokens="{Binding PreviewTokens}" />
         </StackPanel>
-
-        <!--  owner at the P9 review: Copy at the top right, above the command  -->
-        <Grid Margin="0,12,0,0" ColumnDefinitions="*,Auto">
-          <TextBlock VerticalAlignment="Center"
-                     s:Typography.Role="Overline"
-                     Foreground="{DynamicResource TextSecondaryBrush}"
-                     Text="{l:Lang Settings_CommandPreview}" />
-          <s:SButton Name="CopyPreviewButton"
-                     Grid.Column="1"
-                     Margin="0,0,-6,0"
-                     AutomationProperties.Name="{l:Lang _CopyCommand}"
-                     Classes="ghost small"
-                     Command="{Binding CopyCommandLineCommand}"
-                     Icon="{x:Static s:Icons.Copy}"
-                     ToolTip.Tip="{l:Lang _CopyCommand}" />
-        </Grid>
-        <ui:CommandPreview Name="Preview" Tokens="{Binding PreviewTokens}" />
       </StackPanel>
     </ScrollViewer>
 
-    <!--  Proto: 64 high, a hairline above, Emphasis 2.5%; Reset alone on the left, OK then Cancel on the right (owner's footer order, Appendix A item 73)  -->
+    <!--  Keep the draft actions visible while the settings scroll.  -->
     <Border Grid.Row="1"
             Height="64"
             Padding="24,0"

@@ -196,12 +196,45 @@ public class ChildWindowTests
     {
         using var shell = TestShell.Open(1400, create: (s, r) => new MainViewModel(s, r) { Channel = new ChannelPolicy(channel) });
         var (window, vm) = OpenSettings(shell);
-        var view = (Views.SettingsView)window.Content!;
+
+        // Hidden rows may never create a visual parent for their controls.
+        var visible = window.GetVisualDescendants().Where(v => v.IsEffectivelyVisible).ToList();
 
         Assert.Equal(updates, vm.ShowsUpdates);
-        Assert.Equal(updates, view.FindControl<ToggleSwitch>("UpdatesSwitch")!.IsEffectivelyVisible);
-        Assert.Equal(exifToolPath, view.FindControl<TextBox>("PathBox")!.IsEffectivelyVisible);
+        Assert.Equal(updates, visible.OfType<ToggleSwitch>().Any(t => t.Name == "UpdatesSwitch"));
+        Assert.Equal(exifToolPath, visible.OfType<TextBox>().Any(t => t.Name == "PathBox"));
         Assert.Equal(sandboxNote, vm.ShowsSandboxNote);
+        Assert.Equal(sandboxNote, visible.OfType<SInlineNote>().Any(n => n.Text == Lang.Current[LangId.Settings_SandboxNote]));
+        window.Close();
+    }
+
+
+    [AvaloniaFact]
+    public void SettingsGroupsScrollWhileTheFooterStaysInView()
+    {
+        using var shell = TestShell.Open(1400);
+        var (window, _) = OpenSettings(shell);
+        var view = (Views.SettingsView)window.Content!;
+        var scroller = view.FindControl<ScrollViewer>("Scroller")!;
+        var ok = view.FindControl<SButton>("OkButton")!;
+        var copy = view.FindControl<SButton>("CopyPreviewButton")!;
+
+        var groups = scroller.GetVisualDescendants().OfType<SSettingsGroup>().ToList();
+        Assert.Equal([Lang.Current[LangId.Settings_Appearance], Lang.Current[LangId.Settings_General], Lang.Current[LangId.Settings_ExifTool]], groups.Select(g => g.Header));
+        Assert.All(groups[2].Items.OfType<SSettingsRow>(), row => Assert.True(row.IsStacked));
+
+        window.Width = window.MinWidth;
+        window.Height = window.MinHeight;
+        shell.Settle();
+        var footer = ok.TranslatePoint(default, window)!.Value;
+        Assert.InRange(footer.Y, 0, window.ClientSize.Height - ok.Bounds.Height);
+
+        scroller.ScrollToEnd();
+        shell.Settle();
+
+        Assert.True(scroller.Offset.Y > 0);
+        Assert.InRange(copy.TranslatePoint(default, window)!.Value.Y, 0, footer.Y - copy.Bounds.Height);
+        Assert.Equal(footer, ok.TranslatePoint(default, window)!.Value);
         window.Close();
     }
 
@@ -270,10 +303,12 @@ public class ChildWindowTests
         var (window, _) = OpenSettings(shell);
 
         Assert.Equal(SizeToContent.Manual, window.SizeToContent);
+        Assert.Equal(SettingsWindow.FirstSize.Width, window.ClientSize.Width);
         var height = window.ClientSize.Height;
         Assert.True(height > SettingsWindow.FirstSize.Height, $"{height}");
         Assert.True(window.Bounds.Height >= ((Control)window.Content!).DesiredSize.Height - 1);
 
+        window.Width = 560;
         window.Height = 500;
         shell.Settle();
         window.Close();
@@ -281,6 +316,7 @@ public class ChildWindowTests
         Assert.Equal(500, placements.Get(AppSettings.WINDOW_SETTINGS)!.Height);
 
         var (again, _) = OpenSettings(shell);
+        Assert.Equal(560, again.ClientSize.Width);
         Assert.Equal(500, again.ClientSize.Height);
         again.Close();
     }

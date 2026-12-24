@@ -156,15 +156,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial IReadOnlyList<LanguageChoice> Languages { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LanguageContributors), nameof(HasLanguageContributors))]
+    [NotifyPropertyChangedFor(nameof(LanguageContributors))]
     public partial LanguageChoice? SelectedLanguage { get; set; }
 
     /// <summary>
     /// The Language row's line: who translated the chosen language.
     /// </summary>
     public string LanguageContributors => SelectedLanguage is { } choice ? AppText.Contributors(choice.Pack.Metadata.Contributors) : string.Empty;
-
-    public bool HasLanguageContributors => LanguageContributors.Length > 0;
 
     [ObservableProperty]
     public partial bool AlwaysOnTop { get; set; }

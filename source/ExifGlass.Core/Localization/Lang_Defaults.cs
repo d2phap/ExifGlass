@@ -494,6 +494,7 @@ public sealed partial class Lang
 
         #region Settings
 
+        new(LangId.Settings_Appearance, "APPEARANCE"),
         new(LangId.Settings_General, "GENERAL"),
         new(LangId.Settings_ExifTool, "EXIFTOOL"),
         new(LangId.Settings_CommandPreview, "COMMAND PREVIEW"),

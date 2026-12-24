@@ -23,6 +23,7 @@ using ExifGlass.Core.Localization;
 using ExifGlass.ViewModels;
 using ExifGlass.Windows;
 using SusanooUI;
+using SusanooUI.Controls;
 using Xunit;
 
 namespace ExifGlass.UI.Tests;
@@ -231,7 +232,8 @@ public sealed class LanguageTests
             Assert.Null(vm.Languages[0].EnglishName);
             Assert.Equal("Vietnamese", vm.Languages[1].EnglishName);
             Assert.Equal("Contributors: Duong Dieu Phap", vm.LanguageContributors);
-            Assert.Contains(settings.GetVisualDescendants().OfType<TextBlock>(), t => t.Name == "ContributorsText" && t.IsEffectivelyVisible && t.Text == vm.LanguageContributors);
+            var row = settings.GetVisualDescendants().OfType<SSettingsRow>().Single(r => r.Header == Lang.Current[LangId.Settings_Language]);
+            Assert.Contains(row.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == vm.LanguageContributors);
             settings.Close();
         }
         finally

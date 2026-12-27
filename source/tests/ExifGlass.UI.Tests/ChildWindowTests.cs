@@ -418,7 +418,7 @@ public class ChildWindowTests
 
 
     /// <summary>
-    /// Expanding the notices leaves the window size and the header position unchanged.
+    /// Expanding notices reveals the first rows without moving the header or resizing About.
     /// </summary>
     [AvaloniaFact]
     public void AboutKeepsTheHeaderInPlaceWhenNoticesExpand()
@@ -456,9 +456,8 @@ public class ChildWindowTests
         var list = view.FindControl<ItemsControl>("NoticeList")!;
         Assert.Equal(all, list.GetVisualDescendants().OfType<Button>().Count());
         var scroller = view.FindControl<ScrollViewer>("Scroller")!;
-        scroller.ScrollToEnd();
-        shell.Settle(250);
         Assert.True(scroller.Offset.Y > 0);
+        Assert.InRange(expander.TranslatePoint(default, scroller)!.Value.Y, 0, 9);
         Assert.Equal(size, window.ClientSize);
         Assert.Equal(origin, logo.TranslatePoint(default, window));
         window.Close();
@@ -483,8 +482,8 @@ public class ChildWindowTests
         expander.IsExpanded = true;
         shell.Settle(450);
         var row = view.FindControl<ItemsControl>("NoticeList")!.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "ExifTool");
-        row.BringIntoView();
-        shell.Settle();
+        var scroller = view.FindControl<ScrollViewer>("Scroller")!;
+        var offset = scroller.Offset;
         var centre = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), window)!.Value;
         window.MouseMove(centre);
         window.MouseDown(centre, MouseButton.Left);
@@ -511,6 +510,7 @@ public class ChildWindowTests
         Assert.True(window.IsVisible);
         Assert.True(expander.IsExpanded);
         Assert.Same(row, window.FocusManager.GetFocusedElement());
+        Assert.Equal(offset, scroller.Offset);
         Assert.Null(window.ViewModel.OpenNotice);
         Assert.True(view.FindControl<DockPanel>("MainPage")!.IsVisible);
 
@@ -827,6 +827,9 @@ public class ChildWindowTests
         view.FindControl<Expander>("NoticesExpander")!.IsExpanded = true;
         shell.Settle(450);
 
+        // Keep the download action and a hovered notice in the same snapshot.
+        view.FindControl<SSettingsRow>("UpdatesRow")!.BringIntoView();
+        shell.Settle();
         var hovered = view.FindControl<ItemsControl>("NoticeList")!.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "ExifTool");
         hovered.BringIntoView();
         shell.Settle(200);

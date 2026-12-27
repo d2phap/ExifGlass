@@ -47,6 +47,7 @@ public partial class AboutView : UserControl
     public AboutView()
     {
         InitializeComponent();
+        Scroller.ScrollChanged += Scroller_ScrollChanged;
     }
 
     #endregion // Constructors
@@ -103,6 +104,18 @@ public partial class AboutView : UserControl
 
 
     #region Event handlers
+
+    /// <summary>
+    /// Follow the expanding list until its heading reaches the top inset.
+    /// </summary>
+    private void Scroller_ScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (e.ExtentDelta.Y <= 0 || !NoticesExpander.IsExpanded) return;
+
+        if (NoticesExpander.TranslatePoint(default, Scroller) is { Y: > 8 } top)
+            Scroller.Offset = new Vector(0, Scroller.Offset.Y + top.Y - 8);
+    }
+
 
     private void ViewModel_ToastRequested(object? sender, string message) => Toasts.Show(message);
 

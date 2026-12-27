@@ -151,20 +151,19 @@
 
     <!--  a notice's full text in place of the page; its list runs to the window's edge, so the scroll bar sits at the far right  -->
     <DockPanel Name="NoticePage"
-               Margin="0,16,0,0"
+               Margin="0,8,0,0"
                IsVisible="{Binding IsNoticeOpen}">
-      <StackPanel Margin="24,0"
-                  DockPanel.Dock="Top"
-                  Spacing="10">
+      <StackPanel DockPanel.Dock="Top" Spacing="4">
+        <!-- Align the chevron tip with the title and licence text. -->
         <s:SButton Name="NoticeBack"
-                   Margin="0,-4,0,-4"
+                   Margin="11,0"
                    HorizontalAlignment="Left"
-                   Classes="link"
+                   Classes="ghost"
                    Command="{Binding CloseNoticeCommand}"
                    Content="{l:Lang _Back}"
                    Icon="{x:Static s:Icons.ChevronLeft}"
                    ToolTip.Tip="{l:Lang _BackTip}" />
-        <TextBlock s:Typography.Role="Title" Text="{Binding OpenNotice.Name, FallbackValue=''}" />
+        <TextBlock Margin="24,0" s:Typography.Role="Title" Text="{Binding OpenNotice.Name, FallbackValue=''}" />
       </StackPanel>
       <ScrollViewer Name="NoticeScroller"
                     Margin="0,12,0,0"

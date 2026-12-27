@@ -497,6 +497,7 @@ public class ChildWindowTests
         Assert.Contains(window.ViewModel.NoticeParagraphs, p => p.Contains("Phil Harvey", StringComparison.Ordinal));
 
         var back = view.FindControl<SButton>("NoticeBack")!;
+        Assert.Contains("ghost", back.Classes);
         Assert.Same(back, window.FocusManager!.GetFocusedElement());
         if (useEscape) window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         else

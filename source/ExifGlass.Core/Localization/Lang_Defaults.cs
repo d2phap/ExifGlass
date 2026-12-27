@@ -545,7 +545,9 @@ public sealed partial class Lang
 
         #region About
 
-        new(LangId.About_Notices, "THIRD-PARTY NOTICES"),
+        new(LangId.About_ThisApp, "THIS APP"),
+        new(LangId.About_Project, "PROJECT"),
+        new(LangId.About_Notices, "Third-party notices"),
         new(LangId.About_CopyVersionInfo, "Copy version info"),
         new(LangId.About_Updates, "Updates"),
         new(LangId.About_NewBadge, "NEW"),
@@ -557,7 +559,7 @@ public sealed partial class Lang
         new(LangId.About_Visit, "Visit"),
         new(LangId.About_StoreSub, "Support development and get automatic updates"),
         new(LangId.About_StoreGet, "Get ExifGlass"),
-        new(LangId.About_VersionLine, "Version {0} ({1}), {2} {3}"),
+        new(LangId.About_VersionTitle, "Version {0}"),
         new(LangId.About_UpToDate, "You're up to date (checked at {0})"),
         new(LangId.About_UpdateReady, "Version {0} is available"),
         new(LangId.About_UpdateReadyDate, "Version {0} is available ({1})"),

@@ -228,9 +228,9 @@ public static class AppText
     public static string Refused(string argument, string reason) => $"{argument}: {reason}";
 
     /// <summary>
-    /// About's version line (FewerPhotos): "Version 3.0.0.1020-alpha (2026.10.25), Windows x64".
+    /// The version row's localized heading.
     /// </summary>
-    public static string VersionLine(string version, string buildDate, string os, string architecture) => Lang.Current[LangId.About_VersionLine, version, buildDate, os, architecture];
+    public static string VersionTitle(string version) => Lang.Current[LangId.About_VersionTitle, version];
 
     /// <summary>
     /// The Updates row's line, kept to one (owner at the P9 review): "You're up to date (checked at 12:17)".

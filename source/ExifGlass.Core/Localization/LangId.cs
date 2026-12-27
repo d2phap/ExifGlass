@@ -545,6 +545,8 @@ public enum LangId
 
     #region About
 
+    About_ThisApp,
+    About_Project,
     About_Notices,
     About_CopyVersionInfo,
     About_Updates,
@@ -557,7 +559,7 @@ public enum LangId
     About_Visit,
     About_StoreSub,
     About_StoreGet,
-    About_VersionLine,
+    About_VersionTitle,
     About_UpToDate,
     About_UpdateReady,
     About_UpdateReadyDate,

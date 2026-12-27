@@ -41,7 +41,7 @@ using Xunit;
 namespace ExifGlass.UI.Tests;
 
 /// <summary>
-/// P9: the Settings and About windows (DS 6.15, FewerPhotos's About), the update check (D10), the store row (D11) and the macOS menu.
+/// Settings, About, update checks (D10), store links (D11) and the macOS menu.
 /// </summary>
 public class ChildWindowTests
 {
@@ -364,43 +364,114 @@ public class ChildWindowTests
 
     #region About
 
+    /// <summary>
+    /// Saved default dimensions shrink while custom dimensions survive reopening.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(520, 612)]
+    [InlineData(560, 612)]
+    [InlineData(560, 575.5)]
+    [InlineData(560, 576)]
+    public void AboutShrinksSavedDefaultsAndRemembersResizing(double width, double height)
+    {
+        var placements = new MemoryPlacementStore();
+        placements.Set(AppSettings.WINDOW_ABOUT, new() { Width = width, Height = height });
+        using var shell = TestShell.Open(1400, placements);
+        shell.Window.ShowAbout();
+        shell.Settle();
+        var window = Assert.Single(shell.Window.OwnedWindows.OfType<AboutWindow>());
+        Assert.Equal(AboutWindow.FirstSize, window.ClientSize);
+        window.Width = 540;
+        window.Height = 600;
+        shell.Settle();
+        window.Close();
+        shell.Settle();
+
+        shell.Window.ShowAbout();
+        shell.Settle();
+        var again = Assert.Single(shell.Window.OwnedWindows.OfType<AboutWindow>());
+        Assert.Equal(new Size(540, 600), again.ClientSize);
+        again.Close();
+    }
+
+
+    /// <summary>
+    /// Copy uses the same standard button as the website link.
+    /// </summary>
     [AvaloniaFact]
-    public void AboutShowsTheVersionAndFiveNoticesUntilShowAll()
+    public void AboutCopyMatchesTheWebsiteButton()
     {
         using var shell = TestShell.Open(1400);
         shell.Window.ShowAbout();
         shell.Settle();
-
         var window = Assert.Single(shell.Window.OwnedWindows.OfType<AboutWindow>());
-        var vm = window.ViewModel;
-        Assert.StartsWith("Version ", vm.VersionLine, StringComparison.Ordinal);
-        Assert.Contains(AboutViewModel.OsName, vm.VersionLine, StringComparison.Ordinal);
-        Assert.Equal(AboutWindow.FirstSize.Width, window.ClientSize.Width);
-
-        var all = vm.Notices.Count;
-        Assert.Equal(16, AboutViewModel.AllNotices.Count);
-        Assert.Equal("ExifTool", vm.Notices[2].Name);
-        Assert.Equal(AboutViewModel.NOTICES_SHOWN, vm.ShownNotices.Count);
-        Assert.Equal(Lang.Current[LangId._ShowAll], vm.NoticesToggleText);
-
-        vm.ToggleNoticesCommand.Execute(null);
-        shell.Settle();
-        Assert.Equal(all, vm.ShownNotices.Count);
-        Assert.Equal(all, window.GetVisualDescendants().OfType<SBadge>().Count(b => b.Kind == BadgeKind.Licence));
-        Assert.Equal(Lang.Current[LangId._ShowFewer], vm.NoticesToggleText);
-
-        // the hover reaches 12 past the text column on both sides, not cut at the list's edge (FewerPhotos)
-        var list = ((Views.AboutView)window.Content!).FindControl<ItemsControl>("NoticeList")!;
-        var row = list.GetVisualDescendants().OfType<Button>().First();
-        Assert.False(list.ClipToBounds);
-        Assert.Equal(-12, row.TranslatePoint(default, list)!.Value.X, 0.5);
-        Assert.Equal(list.Bounds.Width + 24, row.Bounds.Width, 0.5);
+        var view = (Views.AboutView)window.Content!;
+        var copy = Assert.IsType<SButton>(view.FindControl<SButton>("CopyInfoButton"));
+        var visit = view.FindControl<SButton>("VisitButton")!;
+        Assert.Equal(visit.Bounds.Size, copy.Bounds.Size);
+        Assert.Equal(visit.BorderThickness, copy.BorderThickness);
+        Assert.Equal(visit.IconSize, copy.IconSize);
+        Assert.True(copy.Focusable);
+        Assert.Same(window.ViewModel.CopyInfoCommand, copy.Command);
         window.Close();
     }
 
 
+    /// <summary>
+    /// Expanding the notices leaves the window size and the header position unchanged.
+    /// </summary>
     [AvaloniaFact]
-    public void ANoticeOpensItsTextAndEscGoesBack()
+    public void AboutKeepsTheHeaderInPlaceWhenNoticesExpand()
+    {
+        using var shell = TestShell.Open(1400);
+        shell.Window.ShowAbout();
+        shell.Settle(300);
+
+        var window = Assert.Single(shell.Window.OwnedWindows.OfType<AboutWindow>());
+        var vm = window.ViewModel;
+        var view = (Views.AboutView)window.Content!;
+        var version = view.FindControl<SSettingsRow>("VersionRow")!;
+        Assert.Equal($"Version {AboutViewModel.AppVersion}", version.Header);
+        Assert.Contains(AboutViewModel.OsName, version.Description, StringComparison.Ordinal);
+        Assert.Contains(AboutViewModel.BuildDate, version.Description, StringComparison.Ordinal);
+        Assert.Equal(AboutWindow.FirstSize.Width, window.ClientSize.Width);
+        var logo = view.FindControl<Image>("Logo")!;
+        Assert.NotNull(logo.Source);
+        Assert.Equal(new Size(64, 64), logo.Bounds.Size);
+        var size = window.ClientSize;
+        var origin = logo.TranslatePoint(default, window);
+
+        var all = vm.Notices.Count;
+        Assert.Equal(16, AboutViewModel.AllNotices.Count);
+        Assert.Equal("ExifTool", vm.Notices[2].Name);
+        var expander = view.FindControl<Expander>("NoticesExpander")!;
+        Assert.False(expander.IsExpanded);
+        var at = expander.TranslatePoint(new Point(50, 16), window)!.Value;
+        window.MouseMove(at);
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        shell.Settle(450);
+
+        Assert.True(expander.IsExpanded);
+        var list = view.FindControl<ItemsControl>("NoticeList")!;
+        Assert.Equal(all, list.GetVisualDescendants().OfType<Button>().Count());
+        var scroller = view.FindControl<ScrollViewer>("Scroller")!;
+        scroller.ScrollToEnd();
+        shell.Settle(250);
+        Assert.True(scroller.Offset.Y > 0);
+        Assert.Equal(size, window.ClientSize);
+        Assert.Equal(origin, logo.TranslatePoint(default, window));
+        window.Close();
+    }
+
+
+    /// <summary>
+    /// Back and Escape return to the expanded list and its focused row.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ANoticeOpensInAboutAndReturnsToItsRow(bool useEscape)
     {
         using var shell = TestShell.Open(1400);
         shell.Window.ShowAbout();
@@ -408,7 +479,9 @@ public class ChildWindowTests
         var window = shell.Window.OwnedWindows.OfType<AboutWindow>().Single(w => w.IsVisible);
         var view = (Views.AboutView)window.Content!;
 
-        // a click on the row, as the user opens it
+        var expander = view.FindControl<Expander>("NoticesExpander")!;
+        expander.IsExpanded = true;
+        shell.Settle(450);
         var row = view.FindControl<ItemsControl>("NoticeList")!.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "ExifTool");
         row.BringIntoView();
         shell.Settle();
@@ -423,9 +496,20 @@ public class ChildWindowTests
         Assert.True(view.FindControl<DockPanel>("NoticePage")!.IsVisible);
         Assert.Contains(window.ViewModel.NoticeParagraphs, p => p.Contains("Phil Harvey", StringComparison.Ordinal));
 
-        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        var back = view.FindControl<SButton>("NoticeBack")!;
+        Assert.Same(back, window.FocusManager!.GetFocusedElement());
+        if (useEscape) window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        else
+        {
+            var at = back.TranslatePoint(new Rect(back.Bounds.Size).Center, window)!.Value;
+            window.MouseMove(at);
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseUp(at, MouseButton.Left);
+        }
         shell.Settle();
         Assert.True(window.IsVisible);
+        Assert.True(expander.IsExpanded);
+        Assert.Same(row, window.FocusManager.GetFocusedElement());
         Assert.Null(window.ViewModel.OpenNotice);
         Assert.True(view.FindControl<DockPanel>("MainPage")!.IsVisible);
 
@@ -482,8 +566,9 @@ public class ChildWindowTests
             shell.Settle();
             var window = shell.Window.OwnedWindows.OfType<AboutWindow>().Single(w => w.IsVisible);
             var view = (Views.AboutView)window.Content!;
-            var caption = view.FindControl<TextBlock>("UpdateCaption")!;
-            var website = view.FindControl<Border>("WebsiteRow")!;
+            var updatesRow = view.FindControl<SSettingsRow>("UpdatesRow")!;
+            var caption = updatesRow.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PART_Description");
+            var website = view.FindControl<SSettingsRow>("WebsiteRow")!;
             Rect Place(Control c) => new(c.TranslatePoint(default, window)!.Value, c.Bounds.Size);
             var before = (Place(caption), Place(website));
 
@@ -737,15 +822,16 @@ public class ChildWindowTests
         Check(about, "window-about", theme, failures);
 
         await updates!.CheckNowAsync();
-        about.ViewModel.ToggleNoticesCommand.Execute(null);
-        shell.Settle(200);
-        ((Views.AboutView)about.Content!).FindControl<ScrollViewer>("Scroller")!.ScrollToEnd();
-        shell.Settle(200);
+        var view = (Views.AboutView)about.Content!;
+        view.FindControl<Expander>("NoticesExpander")!.IsExpanded = true;
+        shell.Settle(450);
 
-        // the pointer on a notice, so the render shows its hover
-        var hovered = ((Views.AboutView)about.Content!).FindControl<ItemsControl>("NoticeList")!.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "ExifTool");
+        var hovered = view.FindControl<ItemsControl>("NoticeList")!.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "ExifTool");
+        hovered.BringIntoView();
+        shell.Settle(200);
         about.MouseMove(hovered.TranslatePoint(new Point(hovered.Bounds.Width / 2, hovered.Bounds.Height / 2), about)!.Value);
         shell.Settle(250);
+        Assert.True(hovered.IsPointerOver);
         Check(about, "window-about-update", theme, failures);
 
         about.ViewModel.ShowNoticeCommand.Execute(about.ViewModel.Notices.First(n => n.Name == "ExifTool"));

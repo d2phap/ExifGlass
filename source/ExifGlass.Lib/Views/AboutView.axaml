@@ -3,89 +3,68 @@
              xmlns:s="https://github.com/d2phap/susanoo-ui"
              xmlns:l="using:ExifGlass.UI.Localization"
              xmlns:app="using:ExifGlass"
+             xmlns:core="using:ExifGlass.Core.Common"
              xmlns:vm="using:ExifGlass.ViewModels"
              x:Class="ExifGlass.Views.AboutView"
              x:DataType="vm:AboutViewModel">
 
-  <!--  held by About alone: the captions under the rows, red when the check failed  -->
   <UserControl.Styles>
-    <Style Selector="TextBlock.caption">
-      <Setter Property="Margin" Value="0,3,0,0" />
-      <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
-      <Setter Property="TextWrapping" Value="Wrap" />
-    </Style>
-    <Style Selector="TextBlock.caption.error">
-      <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
-    </Style>
-    <!--  Check now and Download share one cell as wide as the wider, so neither changes the caption's width  -->
-    <Style Selector="s|SButton.gone">
+    <!-- Reserve the wider action so a completed check doesn't move the rows. -->
+    <Style Selector="s|SButton.gone, s|SBadge.gone">
       <Setter Property="Opacity" Value="0" />
       <Setter Property="IsHitTestVisible" Value="False" />
       <Setter Property="Focusable" Value="False" />
     </Style>
   </UserControl.Styles>
 
-  <!--  FewerPhotos's About (owner at the P9 review): header, hairline rows, third-party notices; the copyright stays in sight under the scrolling content  -->
-  <Panel Theme="{StaticResource AppBackground}">
+  <Panel>
     <DockPanel Name="MainPage" IsVisible="{Binding IsMainPage}">
-      <Border BorderBrush="{DynamicResource EmphasisA07Brush}"
-              BorderThickness="0,1,0,0"
-              DockPanel.Dock="Bottom">
-        <TextBlock Name="CopyrightText"
-                   Margin="32,11,32,14"
+      <StackPanel Margin="16" HorizontalAlignment="Center" DockPanel.Dock="Top">
+        <Image Name="Logo"
+               Width="64"
+               Height="64"
+               HorizontalAlignment="Center"
+               RenderOptions.BitmapInterpolationMode="HighQuality"
+               RenderTransformOrigin="50%,50%"
+               Source="avares://ExifGlass.UI/Assets/Logo/logo-256.png" />
+        <TextBlock Name="Wordmark"
+                   Margin="0,8,0,0"
                    HorizontalAlignment="Center"
+                   s:Typography.Role="Display"
+                   Text="{x:Static core:AppInfo.PRODUCT_NAME}" />
+        <TextBlock HorizontalAlignment="Center"
                    s:Typography.Role="Body"
-                   Foreground="{DynamicResource TextTertiaryBrush}"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Text="{Binding Tagline}" />
+        <TextBlock Name="CopyrightText"
+                   Margin="0,4,0,0"
+                   HorizontalAlignment="Center"
+                   s:Typography.Role="Meta"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
                    Text="{Binding Copyright}"
                    TextTrimming="CharacterEllipsis" />
-      </Border>
+      </StackPanel>
 
       <ScrollViewer Name="Scroller" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="32,4,32,8">
-          <StackPanel Margin="0,0,0,22" HorizontalAlignment="Center">
-            <!--  FewerPhotos's 128 icon draws its art in about 103; this logo fills its box  -->
-            <s:SScaledImage Name="Logo"
-                            Width="104"
-                            Height="104"
-                            Margin="0,6,0,14"
-                            HorizontalAlignment="Center"
-                            RenderTransformOrigin="50%,50%"
-                            Source="avares://ExifGlass.UI/Assets/Logo/logo-{0}.png" />
-            <!--  one word: no whitespace between the runs  -->
-            <TextBlock Name="Wordmark"
-                       HorizontalAlignment="Center"
-                       FontSize="30"
-                       LetterSpacing="-0.9"><Run FontWeight="SemiBold" Text="Exif" /><Run Foreground="{DynamicResource TextSecondaryBrush}" Text="Glass" /></TextBlock>
-            <TextBlock Name="VersionText"
-                       Margin="0,10,0,0"
-                       HorizontalAlignment="Center"
-                       s:Typography.Role="MonoValue"
-                       Foreground="{DynamicResource TextTertiaryBrush}"
-                       Text="{Binding VersionLine}" />
-            <TextBlock Margin="0,6,0,0"
-                       HorizontalAlignment="Center"
-                       s:Typography.Role="Body"
-                       Foreground="{DynamicResource TextSecondaryBrush}"
-                       Text="{Binding Tagline}" />
-            <s:SButton Name="CopyInfoButton"
-                       Margin="0,16,0,0"
-                       HorizontalAlignment="Center"
-                       Command="{Binding CopyInfoCommand}"
-                       Content="{l:Lang About_CopyVersionInfo}"
-                       Icon="{x:Static s:Icons.Copy}" />
-          </StackPanel>
-
-          <!--  Updates (D10): Check now, the check turning, or Download once a newer release is out  -->
-          <Border Name="UpdatesRow"
-                  Padding="0,14"
-                  BorderBrush="{DynamicResource EmphasisA07Brush}"
-                  BorderThickness="0,1,0,0"
-                  IsVisible="{Binding ShowsUpdates}">
-            <DockPanel>
-              <Panel Margin="16,0,0,0"
-                     VerticalAlignment="Center"
-                     DockPanel.Dock="Right">
+        <StackPanel Margin="16,8,16,16" Spacing="{StaticResource Space16}">
+          <s:SSettingsGroup Header="{l:Lang About_ThisApp}">
+            <s:SSettingsRow Name="VersionRow" Description="{Binding BuildDetails}" Header="{Binding VersionTitle}">
+              <s:SButton Name="CopyInfoButton"
+                         MinWidth="80"
+                         AutomationProperties.Name="{l:Lang About_CopyVersionInfo}"
+                         Command="{Binding CopyInfoCommand}"
+                         Content="{l:Lang _Copy}"
+                         Icon="{x:Static s:Icons.Copy}"
+                         ToolTip.Tip="{l:Lang About_CopyVersionInfo}" />
+            </s:SSettingsRow>
+            <s:SSettingsRow Name="UpdatesRow"
+                            Description="{Binding UpdateText}"
+                            Header="{l:Lang About_Updates}"
+                            IsDescriptionDanger="{Binding IsUpdateError}"
+                            IsVisible="{Binding ShowsUpdates}">
+              <Panel>
                 <s:SButton Name="CheckButton"
+                           MinWidth="80"
                            HorizontalAlignment="Right"
                            AutomationProperties.Name="{l:Lang About_CheckNow}"
                            Classes.gone="{Binding IsUpdateAvailable}"
@@ -99,124 +78,73 @@
                     <TextBlock VerticalAlignment="Center" Text="{l:Lang About_CheckNow}" />
                   </StackPanel>
                 </s:SButton>
-                <s:SButton Name="DownloadButton"
-                           HorizontalAlignment="Right"
-                           Classes="primary"
-                           Classes.gone="{Binding !IsUpdateAvailable}"
-                           Command="{Binding DownloadCommand}"
-                           Content="{l:Lang _Download}"
-                           Icon="{x:Static s:Icons.Open}" />
-              </Panel>
-              <StackPanel VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang About_Updates}" />
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
                   <s:SBadge VerticalAlignment="Center"
-                            IsVisible="{Binding IsUpdateAvailable}"
+                            Classes.gone="{Binding !IsUpdateAvailable}"
                             Kind="Edited"
                             Text="{l:Lang About_NewBadge}" />
+                  <s:SButton Name="DownloadButton"
+                             MinWidth="80"
+                             Classes="primary"
+                             Classes.gone="{Binding !IsUpdateAvailable}"
+                             Command="{Binding DownloadCommand}"
+                             Content="{l:Lang _Download}"
+                             Icon="{x:Static s:Icons.Open}" />
                 </StackPanel>
-                <TextBlock Name="UpdateCaption"
-                           s:Typography.Role="Body"
-                           Classes="caption"
-                           Classes.error="{Binding IsUpdateError}"
-                           Text="{Binding UpdateText}" />
-              </StackPanel>
-            </DockPanel>
-          </Border>
+              </Panel>
+            </s:SSettingsRow>
+          </s:SSettingsGroup>
 
-          <Border Name="WebsiteRow"
-                  Padding="0,14"
-                  BorderBrush="{DynamicResource EmphasisA07Brush}"
-                  BorderThickness="0,1,0,0">
-            <DockPanel>
+          <s:SSettingsGroup Header="{l:Lang About_Project}">
+            <s:SSettingsRow Name="WebsiteRow" Description="{x:Static app:AppText.HOMEPAGE_TEXT}" Header="{l:Lang About_Website}">
               <s:SButton Name="VisitButton"
-                         Margin="16,0,0,0"
-                         VerticalAlignment="Center"
+                         MinWidth="80"
                          Command="{Binding OpenHomepageCommand}"
                          Content="{l:Lang About_Visit}"
-                         DockPanel.Dock="Right"
                          Icon="{x:Static s:Icons.Open}" />
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock s:Typography.Role="BodyStrong" Text="{l:Lang About_Website}" />
-                <TextBlock s:Typography.Role="Body"
-                           Classes="caption"
-                           Text="{x:Static app:AppText.HOMEPAGE_TEXT}" />
-              </StackPanel>
-            </DockPanel>
-          </Border>
-
-          <!--  D11: the Microsoft Store in the Windows direct builds, the Mac App Store in the macOS one  -->
-          <Border Name="StoreRow"
-                  Padding="0,14"
-                  BorderBrush="{DynamicResource EmphasisA07Brush}"
-                  BorderThickness="0,1,0,0"
-                  IsVisible="{Binding ShowsStore}">
-            <DockPanel>
+            </s:SSettingsRow>
+            <s:SSettingsRow Name="StoreRow"
+                            Description="{l:Lang About_StoreSub}"
+                            Header="{Binding StoreTitle}"
+                            IsVisible="{Binding ShowsStore}">
               <s:SButton Name="StoreButton"
-                         Margin="16,0,0,0"
-                         VerticalAlignment="Center"
-                         Classes="primary"
+                         MinWidth="80"
                          Command="{Binding OpenStoreCommand}"
                          Content="{l:Lang About_StoreGet}"
-                         DockPanel.Dock="Right"
                          Icon="{Binding StoreIcon}" />
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock s:Typography.Role="BodyStrong" Text="{Binding StoreTitle}" />
-                <TextBlock s:Typography.Role="Body"
-                           Classes="caption"
-                           Text="{l:Lang About_StoreSub}" />
-              </StackPanel>
-            </DockPanel>
-          </Border>
+            </s:SSettingsRow>
+          </s:SSettingsGroup>
 
-          <!--  closes whichever row is last: Updates and the store row hide in some builds  -->
-          <Border Height="1" Background="{DynamicResource EmphasisA07Brush}" />
-
-          <DockPanel Margin="0,22,0,4">
-            <s:SButton Name="NoticesToggle"
-                       Margin="0,0,-8,0"
-                       Classes="link"
-                       Command="{Binding ToggleNoticesCommand}"
-                       Content="{Binding NoticesToggleText}"
-                       DockPanel.Dock="Right"
-                       IsVisible="{Binding ShowsNoticesToggle}" />
-            <TextBlock VerticalAlignment="Center"
-                       s:Typography.Role="Overline"
-                       Foreground="{DynamicResource TextTertiaryBrush}"
-                       Text="{l:Lang About_Notices}" />
-          </DockPanel>
-          <!--  a row's hover reaches 12 past the text column and stops above its hairline (FewerPhotos); a templated control clips to itself, which cut that off  -->
-          <ItemsControl Name="NoticeList"
-                        ClipToBounds="False"
-                        ItemsSource="{Binding ShownNotices}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:NoticeView">
-                <Panel>
-                  <Button Margin="-12,0,-12,1"
-                          AutomationProperties.Name="{Binding Name}"
-                          Command="{Binding $parent[UserControl].((vm:AboutViewModel)DataContext).ShowNoticeCommand}"
-                          CommandParameter="{Binding}"
-                          Theme="{StaticResource ListRowButton}">
-                    <DockPanel>
-                      <s:SBadge Margin="16,0,0,0"
-                                VerticalAlignment="Center"
-                                DockPanel.Dock="Right"
-                                Kind="Licence"
-                                Text="{Binding Licence}" />
-                      <TextBlock VerticalAlignment="Center"
-                                 s:Typography.Role="BodyStrong"
-                                 Text="{Binding Name}"
-                                 TextTrimming="CharacterEllipsis" />
-                    </DockPanel>
-                  </Button>
-                  <Border Height="1"
-                          VerticalAlignment="Bottom"
-                          Background="{DynamicResource EmphasisA05Brush}"
-                          IsHitTestVisible="False" />
-                </Panel>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+          <Expander Name="NoticesExpander"
+                    Margin="-8,-8,-8,0"
+                    Padding="8,4,8,0"
+                    Header="{l:Lang About_Notices}">
+            <s:SSettingsGroup>
+              <ItemsControl Name="NoticeList" Margin="-12,6" ItemsSource="{Binding Notices}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:NoticeView">
+                    <Button AutomationProperties.Name="{Binding Name}"
+                            Command="{Binding $parent[UserControl].((vm:AboutViewModel)DataContext).ShowNoticeCommand}"
+                            CommandParameter="{Binding}"
+                            Theme="{StaticResource ListRowButton}">
+                      <DockPanel>
+                        <TextBlock Margin="16,0,0,0"
+                                   VerticalAlignment="Center"
+                                   s:Typography.Role="Meta"
+                                   DockPanel.Dock="Right"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Text="{Binding Licence}" />
+                        <TextBlock VerticalAlignment="Center"
+                                   s:Typography.Role="Body"
+                                   Text="{Binding Name}"
+                                   TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </s:SSettingsGroup>
+          </Expander>
         </StackPanel>
       </ScrollViewer>
     </DockPanel>
@@ -225,11 +153,11 @@
     <DockPanel Name="NoticePage"
                Margin="0,16,0,0"
                IsVisible="{Binding IsNoticeOpen}">
-      <StackPanel Margin="32,0"
+      <StackPanel Margin="24,0"
                   DockPanel.Dock="Top"
                   Spacing="10">
         <s:SButton Name="NoticeBack"
-                   Margin="-10,-4,0,-4"
+                   Margin="0,-4,0,-4"
                    HorizontalAlignment="Left"
                    Classes="link"
                    Command="{Binding CloseNoticeCommand}"
@@ -242,7 +170,7 @@
                     Margin="0,12,0,0"
                     HorizontalScrollBarVisibility="Disabled">
         <ItemsControl Name="NoticeText"
-                      Margin="32,0,32,24"
+                      Margin="24,0,24,24"
                       ItemsSource="{Binding NoticeParagraphs}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>

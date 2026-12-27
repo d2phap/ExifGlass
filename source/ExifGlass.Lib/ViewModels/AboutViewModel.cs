@@ -38,14 +38,11 @@ public sealed record NoticeView(string File, string Name, string Licence, string
 
 
 /// <summary>
-/// The About window, laid out as FewerPhotos's (owner at the P9 review): the version, Updates (D10), Website, the store row (D11), the third-party notices and their texts.
+/// Build information, updates, project links and third-party notices.
 /// </summary>
 public sealed partial class AboutViewModel : ObservableObject
 {
     #region Fields and constants
-
-    // FewerPhotos shows five notices before Show all
-    public const int NOTICES_SHOWN = 5;
 
     private const string NOTICES = "avares://ExifGlass.Lib/Assets/Notices/";
 
@@ -85,7 +82,9 @@ public sealed partial class AboutViewModel : ObservableObject
 
     public static string Architecture => AppInfo.BuildInfo?.Architecture ?? RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
 
-    public string VersionLine => AppText.VersionLine(AppVersion, BuildDate, OsName, Architecture);
+    public string VersionTitle => AppText.VersionTitle(AppVersion);
+
+    public string BuildDetails => $"{OsName} {Architecture}, .NET {Environment.Version.Major}.{Environment.Version.Minor} · {BuildDate}";
 
     /// <summary>
     /// What Copy version info puts on the clipboard, for a bug report: the app, the OS, the runtime and the ExifTool in use.
@@ -138,10 +137,6 @@ public sealed partial class AboutViewModel : ObservableObject
 
     private bool IsMacStore => _main.Channel.StoreBadge == StoreBadgeKind.MacAppStore;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShownNotices), nameof(NoticesToggleText))]
-    public partial bool AllNoticesShown { get; set; }
-
     /// <summary>
     /// Every notice of every build; About lists the <see cref="Notices"/> of this one.
     /// </summary>
@@ -149,14 +144,8 @@ public sealed partial class AboutViewModel : ObservableObject
 
     public IReadOnlyList<NoticeView> Notices { get; }
 
-    public IReadOnlyList<NoticeView> ShownNotices => AllNoticesShown ? Notices : [.. Notices.Take(NOTICES_SHOWN)];
-
-    public bool ShowsNoticesToggle => Notices.Count > NOTICES_SHOWN;
-
-    public string NoticesToggleText => AllNoticesShown ? Lang.Current[LangId._ShowFewer] : Lang.Current[LangId._ShowAll];
-
     /// <summary>
-    /// The notice whose full text shows in place of the main page, with Back (FewerPhotos).
+    /// The notice displayed in place of the main page.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNoticeOpen), nameof(IsMainPage), nameof(NoticeParagraphs))]
@@ -191,9 +180,8 @@ public sealed partial class AboutViewModel : ObservableObject
     /// </summary>
     public void RefreshText()
     {
-        OnPropertyChanged(nameof(VersionLine));
+        OnPropertyChanged(nameof(VersionTitle));
         OnPropertyChanged(nameof(UpdateText));
-        OnPropertyChanged(nameof(NoticesToggleText));
     }
 
 
@@ -235,10 +223,6 @@ public sealed partial class AboutViewModel : ObservableObject
         await shell.CopyTextAsync(VersionInfo);
         ToastRequested?.Invoke(this, Lang.Current[LangId.Toast_VersionCopied]);
     }
-
-
-    [RelayCommand]
-    private void ToggleNotices() => AllNoticesShown = !AllNoticesShown;
 
 
     [RelayCommand]

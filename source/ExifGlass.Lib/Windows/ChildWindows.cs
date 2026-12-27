@@ -69,13 +69,13 @@ public sealed class SettingsWindow : SOwnedWindow
 
 
 /// <summary>
-/// The About window, sized as FewerPhotos's (owner at the P9 review): 520 wide at least, owned by the main window, placement saved.
+/// The owned About window with saved placement.
 /// </summary>
 public sealed class AboutWindow : SOwnedWindow
 {
     #region Fields and constants
 
-    public static readonly Size FirstSize = new(520, 612);
+    public static readonly Size FirstSize = new(480, 524);
 
     #endregion // Fields and constants
 
@@ -86,7 +86,15 @@ public sealed class AboutWindow : SOwnedWindow
     {
         LangResources.Bind(this, TitleProperty, LangId._About);
         MinHeight = 320;
-        UsePlacement(AppSettings.WINDOW_ABOUT, FirstSize, placements, owner);
+        UsePlacement(AppSettings.WINDOW_ABOUT, FirstSize, placements, owner, fitHeight: true);
+
+        // Only shrink saved defaults. Keep custom sizes and maximized placements.
+        if (placements.Get(AppSettings.WINDOW_ABOUT) is { Maximized: false } saved
+            && (saved.Width, saved.Height) is (520 or 560, 612) or (560, 575.5 or 576))
+        {
+            Width = FirstSize.Width;
+            Height = Math.Min(Height, FirstSize.Height);
+        }
 
         ViewModel = viewModel;
         Content = new AboutView { DataContext = viewModel };

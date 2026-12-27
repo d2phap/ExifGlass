@@ -37,6 +37,7 @@ public partial class AboutView : UserControl
     private static readonly TimeSpan LogoDelay = TimeSpan.FromMilliseconds(60);
 
     private AboutViewModel? _viewModel;
+    private Button? _noticeRow;
 
     #endregion // Fields and constants
 
@@ -106,13 +107,21 @@ public partial class AboutView : UserControl
     private void ViewModel_ToastRequested(object? sender, string message) => Toasts.Show(message);
 
 
-    // each notice starts at its top with Back focused, as the row that opened it hides with its page
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(AboutViewModel.OpenNotice) || _viewModel is not { IsNoticeOpen: true }) return;
+        if (e.PropertyName != nameof(AboutViewModel.OpenNotice)) return;
 
-        NoticeScroller.Offset = default;
-        Dispatcher.UIThread.Post(() => NoticeBack.Focus(), DispatcherPriority.Loaded);
+        if (_viewModel is { IsNoticeOpen: true })
+        {
+            _noticeRow = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Button;
+            NoticeScroller.Offset = default;
+            Dispatcher.UIThread.Post(() => NoticeBack.Focus(), DispatcherPriority.Loaded);
+        }
+        else if (_noticeRow is { } row)
+        {
+            _noticeRow = null;
+            Dispatcher.UIThread.Post(() => row.Focus(), DispatcherPriority.Loaded);
+        }
     }
 
     #endregion // Event handlers

@@ -5,8 +5,7 @@
              xmlns:app="using:ExifGlass"
              xmlns:vm="using:ExifGlass.ViewModels"
              x:Class="ExifGlass.Views.AboutView"
-             x:DataType="vm:AboutViewModel"
-             Background="{DynamicResource BgPanelBrush}">
+             x:DataType="vm:AboutViewModel">
 
   <!--  held by About alone: the captions under the rows, red when the check failed  -->
   <UserControl.Styles>
@@ -27,7 +26,7 @@
   </UserControl.Styles>
 
   <!--  FewerPhotos's About (owner at the P9 review): header, hairline rows, third-party notices; the copyright stays in sight under the scrolling content  -->
-  <Panel>
+  <Panel Theme="{StaticResource AppBackground}">
     <DockPanel Name="MainPage" IsVisible="{Binding IsMainPage}">
       <Border BorderBrush="{DynamicResource EmphasisA07Brush}"
               BorderThickness="0,1,0,0"
@@ -88,6 +87,7 @@
                      DockPanel.Dock="Right">
                 <s:SButton Name="CheckButton"
                            HorizontalAlignment="Right"
+                           AutomationProperties.Name="{l:Lang About_CheckNow}"
                            Classes.gone="{Binding IsUpdateAvailable}"
                            Command="{Binding CheckCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="6">

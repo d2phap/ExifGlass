@@ -257,14 +257,8 @@ public class AddTagCard : TemplatedControl
     public static readonly StyledProperty<ICommand?> CancelCommandProperty =
         AvaloniaProperty.Register<AddTagCard, ICommand?>(nameof(CancelCommand));
 
-    // a focus leaving for the suggestion list comes back before this; a real leave doesn't
-    private static readonly TimeSpan LeaveGrace = TimeSpan.FromMilliseconds(150);
-
-    private TextBox? _name;
+    private AutoCompleteBox? _name;
     private TextBox? _value;
-    private Popup? _popup;
-    private ListBox? _list;
-    private bool _picked;
 
     #endregion // Fields and constants
 
@@ -354,31 +348,21 @@ public class AddTagCard : TemplatedControl
         if (_name is not null)
         {
             _name.RemoveHandler(KeyDownEvent, Name_KeyDown);
-            _name.TextChanged -= Name_TextChanged;
             _name.GotFocus -= Name_GotFocus;
-            _name.LostFocus -= Name_LostFocus;
         }
-
         _value?.RemoveHandler(KeyDownEvent, Value_KeyDown);
-        if (_list is not null) _list.Tapped -= List_Tapped;
 
         base.OnApplyTemplate(e);
 
-        _name = e.NameScope.Find<TextBox>("PART_Name");
+        _name = e.NameScope.Find<AutoCompleteBox>("PART_Name");
         _value = e.NameScope.Find<TextBox>("PART_Value");
-        _popup = e.NameScope.Find<Popup>("PART_Suggestions");
-        _list = e.NameScope.Find<ListBox>("PART_SuggestionList");
 
         if (_name is not null)
         {
             _name.AddHandler(KeyDownEvent, Name_KeyDown, RoutingStrategies.Tunnel);
-            _name.TextChanged += Name_TextChanged;
             _name.GotFocus += Name_GotFocus;
-            _name.LostFocus += Name_LostFocus;
         }
-
         _value?.AddHandler(KeyDownEvent, Value_KeyDown, RoutingStrategies.Tunnel);
-        if (_list is not null) _list.Tapped += List_Tapped;
     }
 
 
@@ -386,40 +370,13 @@ public class AddTagCard : TemplatedControl
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == SuggestionsProperty) UpdatePopup();
-        else if (change.Property == HintProperty) PseudoClasses.Set(":hint", !string.IsNullOrEmpty(Hint));
+        if (change.Property == HintProperty) PseudoClasses.Set(":hint", !string.IsNullOrEmpty(Hint));
     }
 
     #endregion // Protected methods
 
 
     #region Private methods
-
-    // the list shows while the name has focus and something else than what is typed is offered
-    private void UpdatePopup()
-    {
-        if (_popup is null || _list is null || _name is null) return;
-
-        var items = Suggestions;
-        var show = !_picked && _name.IsFocused && items is { Count: > 0 }
-            && !(items.Count == 1 && string.Equals(items[0], _name.Text, StringComparison.OrdinalIgnoreCase));
-
-        if (show) _list.ItemsSource = items;
-        _list.SelectedIndex = -1;
-        _popup.IsOpen = show;
-    }
-
-
-    private void Pick(string name)
-    {
-        if (_name is null) return;
-
-        _picked = true;
-        _name.Text = name;
-        _name.CaretIndex = name.Length;
-        if (_popup is not null) _popup.IsOpen = false;
-    }
-
 
     private void Run(ICommand? command)
     {
@@ -435,62 +392,31 @@ public class AddTagCard : TemplatedControl
 
     #region Event handlers
 
-    // Down and Up walk the list, Enter or Tab take the highlighted name and move to the value, Esc closes the list before it cancels the card
+    /// <summary>
+    /// Offers common names before the first keystroke.
+    /// </summary>
+    private void Name_GotFocus(object? sender, FocusChangedEventArgs e)
+    {
+        if (_name is not null && Suggestions is { Count: > 0 } items)
+            _name.IsDropDownOpen = items.Count > 1 || !string.Equals(items[0], TagName, StringComparison.OrdinalIgnoreCase);
+    }
+
+
+    /// <summary>
+    /// Lets autocomplete commit a suggestion before Enter moves to the value.
+    /// </summary>
     private void Name_KeyDown(object? sender, KeyEventArgs e)
     {
-        var open = _popup?.IsOpen == true && _list is not null;
-        var count = _list?.ItemCount ?? 0;
-
-        if (IsApplyKey(e))
+        if (IsApplyKey(e)) Run(AddCommand);
+        else if (e.Key == Key.Escape && _name?.IsDropDownOpen != true) Run(CancelCommand);
+        else if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
         {
-            Run(AddCommand);
-            e.Handled = true;
+            Dispatcher.UIThread.Post(() => _value?.Focus(NavigationMethod.Tab), DispatcherPriority.Input);
             return;
         }
+        else return;
 
-        switch (e.Key)
-        {
-            case Key.Down when open:
-                _list!.SelectedIndex = Math.Min(_list.SelectedIndex + 1, count - 1);
-                _list.ScrollIntoView(_list.SelectedIndex);
-                e.Handled = true;
-                break;
-
-            case Key.Down:
-                _picked = false;
-                UpdatePopup();
-                e.Handled = _popup?.IsOpen == true;
-                break;
-
-            case Key.Up when open:
-                _list!.SelectedIndex = Math.Max(_list.SelectedIndex - 1, 0);
-                _list.ScrollIntoView(_list.SelectedIndex);
-                e.Handled = true;
-                break;
-
-            // Enter goes on to the value as Tab does, so the next keys type the value, not more name
-            case Key.Enter or Key.Tab when open && _list!.SelectedItem is string name:
-                Pick(name);
-                if (e.Key == Key.Enter) _value?.Focus(NavigationMethod.Tab);
-                e.Handled = e.Key == Key.Enter;
-                break;
-
-            case Key.Enter when e.KeyModifiers == KeyModifiers.None:
-                _value?.Focus(NavigationMethod.Tab);
-                e.Handled = true;
-                break;
-
-            case Key.Escape when open:
-                _picked = true;
-                _popup!.IsOpen = false;
-                e.Handled = true;
-                break;
-
-            case Key.Escape:
-                Run(CancelCommand);
-                e.Handled = true;
-                break;
-        }
+        e.Handled = true;
     }
 
 
@@ -501,32 +427,6 @@ public class AddTagCard : TemplatedControl
         else return;
 
         e.Handled = true;
-    }
-
-
-    private void Name_TextChanged(object? sender, TextChangedEventArgs e)
-    {
-        // typing again after a pick offers names again
-        if (_name?.Text != (_list?.SelectedItem as string)) _picked = false;
-        UpdatePopup();
-    }
-
-
-    private void Name_GotFocus(object? sender, FocusChangedEventArgs e) => UpdatePopup();
-
-
-    private void Name_LostFocus(object? sender, RoutedEventArgs e) => DispatcherTimer.RunOnce(() =>
-    {
-        if (_name is { IsFocused: false } && _popup is not null) _popup.IsOpen = false;
-    }, LeaveGrace);
-
-
-    private void List_Tapped(object? sender, TappedEventArgs e)
-    {
-        if (_list?.SelectedItem is not string name) return;
-
-        Pick(name);
-        _name?.Focus(NavigationMethod.Pointer);
     }
 
     #endregion // Event handlers

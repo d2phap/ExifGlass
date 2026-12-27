@@ -95,154 +95,45 @@
     </Style>
   </ControlTheme>
 
-  <!--  the group row's two parts (owner after G7, replacing the P6 review's checkbox and name parts): the checkbox, dot and name show or hide the group; the count jumps to it; hover Emphasis 5%, radius 14 on the row's outer corners only, square where they meet (owner after G7)  -->
-  <ControlTheme x:Key="RailCheckButton" TargetType="Button">
-    <Setter Property="Height" Value="{StaticResource ControlHeight}" />
-    <Setter Property="Padding" Value="6,0,8,0" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    <Setter Property="CornerRadius" Value="14,0,0,14" />
-    <Setter Property="FocusAdorner" Value="{x:Null}" />
-    <Setter Property="ClipToBounds" Value="False" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Panel Background="Transparent">
-          <s:SInteractionOverlay Name="PART_Overlay"
-                                 CornerRadius="{TemplateBinding CornerRadius}"
-                                 HoverBrush="{DynamicResource EmphasisA05Brush}"
-                                 PressBrush="{DynamicResource StatePressedBrush}"
-                                 RestBrush="{DynamicResource StateRestBrush}" />
-          <s:SSquircleBorder Name="PART_FocusRing"
-                             BorderBrush="{DynamicResource AccentBrush}"
-                             BorderThickness="2"
-                             CornerRadius="{TemplateBinding CornerRadius}"
-                             IsHitTestVisible="False"
-                             Opacity="0">
-            <s:SSquircleBorder.Transitions>
-              <Transitions>
-                <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
-              </Transitions>
-            </s:SSquircleBorder.Transitions>
-          </s:SSquircleBorder>
-          <ContentPresenter Name="PART_ContentPresenter"
-                            Margin="{TemplateBinding Padding}"
-                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="Center"
-                            Content="{TemplateBinding Content}" />
-        </Panel>
-      </ControlTemplate>
-    </Setter>
-
-    <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
-      <Setter Property="Opacity" Value="1" />
+  <!-- Both halves share hover. Only the pressed half reacts. -->
+  <ControlTheme x:Key="RailCheckButton" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+    <Style Selector="^ /template/ s|SInteractionOverlay#PART_Overlay">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="CornerRadius" Value="14,0,0,14" />
     </Style>
-    <!--  the row is hovered: either part lights both (owner after G7)  -->
     <Style Selector="^.row-hover /template/ s|SInteractionOverlay#PART_Overlay">
       <Setter Property="IsHeld" Value="True" />
     </Style>
   </ControlTheme>
 
-  <ControlTheme x:Key="RailJumpButton" TargetType="Button">
-    <Setter Property="Height" Value="{StaticResource ControlHeight}" />
-    <Setter Property="MinWidth" Value="36" />
-    <Setter Property="Padding" Value="8,0" />
-    <Setter Property="CornerRadius" Value="0,14,14,0" />
-    <Setter Property="HorizontalContentAlignment" Value="Right" />
-    <Setter Property="FocusAdorner" Value="{x:Null}" />
-    <Setter Property="ClipToBounds" Value="False" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Panel Background="Transparent">
-          <s:SInteractionOverlay Name="PART_Overlay"
-                                 CornerRadius="{TemplateBinding CornerRadius}"
-                                 HoverBrush="{DynamicResource EmphasisA05Brush}"
-                                 PressBrush="{DynamicResource StatePressedWideBrush}"
-                                 RestBrush="{DynamicResource StateRestBrush}" />
-          <s:SSquircleBorder Name="PART_FocusRing"
-                             BorderBrush="{DynamicResource AccentBrush}"
-                             BorderThickness="2"
-                             CornerRadius="{TemplateBinding CornerRadius}"
-                             IsHitTestVisible="False"
-                             Opacity="0">
-            <s:SSquircleBorder.Transitions>
-              <Transitions>
-                <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
-              </Transitions>
-            </s:SSquircleBorder.Transitions>
-          </s:SSquircleBorder>
-          <ContentPresenter Name="PART_ContentPresenter"
-                            Margin="{TemplateBinding Padding}"
-                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="Center"
-                            Content="{TemplateBinding Content}" />
-        </Panel>
-      </ControlTemplate>
-    </Setter>
-
-    <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
-      <Setter Property="Opacity" Value="1" />
-    </Style>
-    <!--  the row is hovered: either part lights both (owner after G7)  -->
+  <ControlTheme x:Key="RailJumpButton" TargetType="Button" BasedOn="{StaticResource ListRowButton}">
     <Style Selector="^.row-hover /template/ s|SInteractionOverlay#PART_Overlay">
       <Setter Property="IsHeld" Value="True" />
     </Style>
   </ControlTheme>
 
-  <!--  group row: 32 high; two parts 2 apart (owner after G7): the checkbox, dot and name show or hide the group, the count jumps to it; hovering either lights both, a press only its own; the box 10 in, under the overline, 12 from the dot; the counts share one width down the list; hidden groups in TextTertiary with the dot at 35%  -->
   <ControlTheme x:Key="{x:Type ui:RailGroupRow}" TargetType="ui:RailGroupRow">
     <Setter Property="Height" Value="{StaticResource ControlHeight}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Grid Margin="4,0,0,0">
+        <Grid Margin="6,0,0,0">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="2" />
             <ColumnDefinition Width="Auto" SharedSizeGroup="RailCount" />
           </Grid.ColumnDefinitions>
-          <Button Name="PART_Check"
-                  Theme="{StaticResource RailCheckButton}"
-                  AutomationProperties.Name="{TemplateBinding ToggleTip}"
-                  ToolTip.Tip="{TemplateBinding ToggleTip}">
+          <CheckBox Name="PART_Check"
+                    Padding="8,0"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    AutomationProperties.Name="{TemplateBinding ToggleTip}"
+                    CornerRadius="14,0,0,14"
+                    IsChecked="{TemplateBinding IsShown}"
+                    Theme="{StaticResource RailCheckButton}"
+                    ToolTip.Tip="{TemplateBinding ToggleTip}">
             <DockPanel>
-                        <Panel Name="PART_Box"
-                     Width="16"
-                     Height="16"
-                     Margin="0,0,12,0"
-                     DockPanel.Dock="Left"
-                     RenderTransformOrigin="50%,50%">
-                <Panel.Transitions>
-                  <Transitions>
-                    <TransformOperationsTransition Easing="{x:Static s:MotionTokens.PressInEasing}" Property="RenderTransform" Duration="0:0:0.14" />
-                  </Transitions>
-                </Panel.Transitions>
-                <s:SSquircleBorder Name="PART_BoxFill"
-                                   Background="{DynamicResource AccentA00Brush}"
-                                   BorderBrush="{DynamicResource EmphasisA40Brush}"
-                                   BorderThickness="1"
-                                   CornerRadius="{StaticResource RadiusCheckBox}">
-                  <s:SSquircleBorder.Transitions>
-                    <Transitions>
-                      <BrushTransition Easing="{x:Static s:MotionTokens.CheckFillEasing}" Property="Background" Duration="0:0:0.15" />
-                      <BrushTransition Easing="{x:Static s:MotionTokens.CheckFillEasing}" Property="BorderBrush" Duration="0:0:0.15" />
-                    </Transitions>
-                  </s:SSquircleBorder.Transitions>
-                </s:SSquircleBorder>
-                <s:SIcon Name="PART_Glyph"
-                         Width="12"
-                         Height="12"
-                         Foreground="{DynamicResource OnAccentBrush}"
-                         Icon="{x:Static s:Icons.CheckmarkFilled}"
-                         RenderTransform="scale(0)"
-                         RenderTransformOrigin="50%,50%">
-                  <s:SIcon.Transitions>
-                    <Transitions>
-                      <TransformOperationsTransition Easing="{x:Static s:MotionTokens.CheckGlyphEasing}" Property="RenderTransform" Duration="0:0:0.26" />
-                    </Transitions>
-                  </s:SIcon.Transitions>
-                </s:SIcon>
-              </Panel>
               <!--  the sparkle is wider than the dot; it overhangs so every name starts at one x  -->
               <Panel Width="8"
                      Margin="0,0,8,0"
@@ -269,9 +160,13 @@
                          Text="{TemplateBinding Text}"
                          TextTrimming="CharacterEllipsis" />
             </DockPanel>
-          </Button>
+          </CheckBox>
           <Button Name="PART_Jump"
                   Grid.Column="2"
+                  MinWidth="36"
+                  Padding="8,0"
+                  HorizontalContentAlignment="Right"
+                  CornerRadius="0,14,14,0"
                   Theme="{StaticResource RailJumpButton}"
                   AutomationProperties.Name="{TemplateBinding JumpTip}"
                   ToolTip.Tip="{TemplateBinding JumpTip}">
@@ -290,16 +185,6 @@
       </Transitions>
     </Setter>
 
-    <Style Selector="^ /template/ Button#PART_Check:pressed Panel#PART_Box">
-      <Setter Property="RenderTransform" Value="scale(0.96)" />
-    </Style>
-    <Style Selector="^:shown /template/ Border#PART_BoxFill">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-    </Style>
-    <Style Selector="^:shown /template/ s|SIcon#PART_Glyph">
-      <Setter Property="RenderTransform" Value="scale(1)" />
-    </Style>
     <Style Selector="^:not(:shown)">
       <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
     </Style>

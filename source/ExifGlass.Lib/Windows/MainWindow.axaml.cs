@@ -154,7 +154,9 @@ public partial class MainWindow : Window, IShellView, IHostWindow
     }
 
 
-    public Task<DialogAnswer> AskAsync(DialogRequest request) => Dialogs.ShowAsync(request);
+    public Task<DialogAnswer> AskAsync(DialogRequest request) => Dialogs.IsOpen
+        ? Task.FromResult(DialogAnswer.Cancel)
+        : Dialogs.ShowAsync(request);
 
 
     public async Task OpenUriAsync(string uri)

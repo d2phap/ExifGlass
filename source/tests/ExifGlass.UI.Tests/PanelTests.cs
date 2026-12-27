@@ -150,11 +150,11 @@ public class PanelTests
         var card = new SelectedTagCard { Width = 304, View = new SelectedTagView("EXIF:FNumber", "EXIF", "0x829D", "F Number", "2.0", "2.0", "rational64u", "-ExifIFD:FNumber", false) };
         var window = Show(card);
 
-        // Close and every copy: 28 square, right edges 7 from the card's (owner after G7)
+        var side = Assert.IsType<double>(card.FindResource(TokenKeys.CONTROL_HEIGHT_SMALL));
         foreach (var name in new[] { "PART_Close", "PART_CopyValue", "PART_CopyRaw", "PART_CopyFormat", "PART_CopyKey" })
         {
             var button = Part<Button>(card, name);
-            Assert.Equal((28, 28), (button.Bounds.Width, button.Bounds.Height));
+            Assert.Equal((side, side), (button.Bounds.Width, button.Bounds.Height));
             Assert.Equal(card.Bounds.Width - 7, button.TranslatePoint(new Point(button.Bounds.Width, 0), card)!.Value.X, 1);
         }
 
@@ -171,6 +171,7 @@ public class PanelTests
         var details = new DetailsCard { Items = [new("Lens", "iPhone 13 Pro back triple camera 5.7mm f/1.5")], CopyCommand = copy };
         var cards = new StackPanel { Children = { exposure, details } };
         var window = Show(cards);
+        var side = Assert.IsType<double>(cards.FindResource(TokenKeys.CONTROL_HEIGHT_SMALL));
 
         // the button comes with the first hover and copies the value as shown, named for its toast
         foreach (var label in new[] { "Shutter", "Lens" })
@@ -179,7 +180,7 @@ public class PanelTests
             window.MouseMove(host.TranslatePoint(new Point(40, 20), window)!.Value);
             var button = host.Children.OfType<SButton>().Single();
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal((28, 28), (button.Bounds.Width, button.Bounds.Height));
+            Assert.Equal((side, side), (button.Bounds.Width, button.Bounds.Height));
             var at = button.TranslatePoint(new Point(11, 11), window)!.Value;
             window.MouseDown(at, MouseButton.Left);
             window.MouseUp(at, MouseButton.Left);

@@ -80,6 +80,46 @@ public sealed class AiTests
     }
 
 
+    /// <summary>
+    /// Both sampler pickers switch the parameter tiles.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(2)]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void SamplerChoiceShowsTheSelectedPass(int count)
+    {
+        var source = new AiSourceInfo
+        {
+            Source = AiSourceKind.ComfyUi,
+            Generator = "ComfyUI",
+            MainPassTitle = "Pass 1",
+            Parameters = [new AiField("steps", "Steps", "10", "steps")],
+            Passes = [.. Enumerable.Range(2, count - 1).Select(i =>
+                new AiSamplerPass($"Pass {i}", [new AiField("steps", "Steps", $"{i}0", "steps")], []))],
+        };
+        var card = new AiCard { Width = 304, Info = new AiGenerationInfo([source]), IsExpanded = true };
+        var window = Show(card);
+        var segments = card.GetVisualDescendants().OfType<SSegmentedControl>().Single();
+        var list = card.GetVisualDescendants().OfType<ComboBox>().Single();
+        Assert.Equal(count <= 5, segments.IsEffectivelyVisible);
+        Assert.Equal(count > 5, list.IsEffectivelyVisible);
+        Assert.Equal("10", Assert.Single(card.Parameters).Value);
+        if (segments.IsVisible)
+        {
+            var last = segments.ContainerFromIndex(count - 1)!;
+            var right = last.TranslatePoint(new Point(last.Bounds.Width, 0), segments)!.Value.X;
+            Assert.InRange(right, 1, segments.Bounds.Width);
+        }
+
+        if (list.IsVisible) list.SelectedIndex = count - 1;
+        else segments.SelectedIndex = count - 1;
+        Assert.Equal(count - 1, card.SelectedPass);
+        Assert.Equal($"{count}0", Assert.Single(card.Parameters).Value);
+        window.Close();
+    }
+
+
     [AvaloniaFact]
     public void ContentCredentialsAreShownNotVerifiedWithTheirIngredients()
     {

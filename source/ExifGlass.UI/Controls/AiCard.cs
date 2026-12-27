@@ -71,7 +71,10 @@ public sealed record AiRawView(string Text, string? SourceKey);
 /// <summary>
 /// The sampler switch: one title per sampler, and "2 samplers".
 /// </summary>
-public sealed record AiPassesView(IReadOnlyList<string> Titles, string Label);
+public sealed record AiPassesView(IReadOnlyList<string> Titles, string Label)
+{
+    public bool UseComboBox => Titles.Count > 5;
+}
 
 
 /// <summary>

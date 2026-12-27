@@ -148,6 +148,29 @@ public class TableTests
 
     #region Selection and keys
 
+    /// <summary>
+    /// Releasing outside the pressed cell cancels the selection.
+    /// </summary>
+    [AvaloniaFact]
+    public void SelectionWaitsForReleaseOverTheSameCell()
+    {
+        using var host = TableHost.Open(TestDocuments.Make("a.jpg", 40));
+        var row = host.FirstRow();
+        var name = host.CellCentre(row, TableItem.COLUMN_NAME);
+        var value = host.CellCentre(row, TableItem.COLUMN_VALUE);
+        host.Window.MouseDown(name, MouseButton.Left);
+        Assert.Null(host.Selection.CurrentKey);
+        host.Window.MouseMove(value);
+        host.Window.MouseUp(value, MouseButton.Left);
+        Assert.Null(host.Selection.CurrentKey);
+
+        host.Window.MouseDown(value, MouseButton.Left);
+        Assert.Null(host.Selection.CurrentKey);
+        host.Window.MouseUp(value, MouseButton.Left);
+        Assert.Equal(TableColumns.Value, host.Selection.CurrentColumn);
+    }
+
+
     [AvaloniaFact]
     public void APlainClickSelectsOneCellUnderTheRing()
     {
@@ -218,10 +241,17 @@ public class TableTests
     }
 
 
-    [AvaloniaFact]
-    public void ArrowsMoveTheCellAndAreTogglesOnHeaders()
+    /// <summary>
+    /// Horizontal arrows follow the reading direction for cells and groups.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(FlowDirection.LeftToRight, Key.Right, Key.Left)]
+    [InlineData(FlowDirection.RightToLeft, Key.Left, Key.Right)]
+    public void ArrowsMoveTheCellAndAreTogglesOnHeaders(FlowDirection direction, Key forward, Key backward)
     {
         using var host = TableHost.Open(TestDocuments.Make("a.jpg", 40));
+        host.Window.FlowDirection = direction;
+        host.Settle();
         var toggled = new List<string>();
         host.Table.GroupToggleRequested += (_, g) => toggled.Add(g);
         var items = host.Table.Items;
@@ -230,21 +260,21 @@ public class TableTests
         var first = host.Selection.CurrentKey!;
         var at = items.ToList().FindIndex(i => i.Key == first);
 
-        host.Key(Key.Right);
+        Assert.Equal(TableColumns.TagName, host.Selection.CurrentColumn);
+        host.Key(forward);
         Assert.Equal(TableColumns.Value, host.Selection.CurrentColumn);
         host.Key(Key.Home);
         Assert.Equal(TableColumns.TagId, host.Selection.CurrentColumn);
         host.Key(Key.End);
         Assert.Equal(TableColumns.Value, host.Selection.CurrentColumn);
 
-        // down past the group's last row lands on the next header, where Left and Right collapse and expand
         var header = items.Skip(at).First(i => i.IsHeader);
         while (host.Selection.CurrentKey != header.Key) host.Key(Key.Down);
         Assert.Equal(TableColumns.None, host.Selection.CurrentColumn);
         Assert.True(host.Ring.IsVisible);
-        host.Key(Key.Right);
+        host.Key(forward);
         Assert.Empty(toggled);
-        host.Key(Key.Left);
+        host.Key(backward);
         host.Key(Key.Enter);
         Assert.Equal([header.Group!.Name, header.Group!.Name], toggled);
 
@@ -433,10 +463,11 @@ public class TableTests
         var key = ((TableItem)last.DataContext!).Key;
         var point = last.TranslatePoint(new Point(200, 18), host.Window)!.Value;
 
-        // the press resets the rows and the grid hands the hovered row to another header; its pointer-over follows later
+        // The reset can recycle the hovered row before pointer-over catches up.
         host.Window.MouseMove(point);
         host.Window.MouseDown(point, MouseButton.Left);
-        AssertHoverOnlyOn(host, key);
+        var overlay = last.GetVisualDescendants().OfType<SInteractionOverlay>().First();
+        Assert.Same(overlay.PressBrush, overlay.Background);
 
         host.Window.MouseUp(point, MouseButton.Left);
         host.Settle();

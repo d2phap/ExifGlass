@@ -187,6 +187,7 @@ public class EditingTests
         Assert.Equal("a.jpg changed on disk", asked.Title);
         Assert.Equal("Another app changed the file after ExifGlass read it. Save writes 1 change into the file as it is now; Reload reads it again and drops them.", asked.Body);
         Assert.Equal(("Save", "Reload"), (asked.PrimaryText, asked.SecondaryText));
+        Assert.True(asked.FocusCancel);
         Assert.Single(shell.Reader.Writes);
         Assert.True(vm.HasPending);
 
@@ -623,6 +624,32 @@ public class EditingTests
         vm.OpenAddTagCommand.Execute(null);
         Assert.True(vm.Escape());
         Assert.False(vm.IsAddingTag);
+    }
+
+
+    /// <summary>
+    /// Verifies that the suggestions track typing and Tab accepts the highlighted tag.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AddTagCompletesFromTheWritableNames()
+    {
+        using var shell = await TestShell.OpenWithFileAsync(1400);
+        var vm = shell.ViewModel;
+        vm.OpenAddTagCommand.Execute(null);
+        shell.Settle();
+        var card = Inspector(shell).AddTagCard;
+        var name = Part<AutoCompleteBox>(card, "PART_Name");
+        shell.Window.KeyTextInput("Art");
+        shell.Settle();
+        Assert.Equal("Art", vm.AddName);
+        Assert.True(name.IsDropDownOpen);
+        Assert.Equal("Artist", vm.AddSuggestions[0]);
+        shell.Window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+        shell.Window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        shell.Settle();
+        Assert.Equal("Artist", vm.AddName);
+        Assert.True(Part<TextBox>(card, "PART_Value").IsFocused);
+        Assert.False(name.IsDropDownOpen);
     }
 
 
@@ -1069,30 +1096,31 @@ public class EditingTests
     {
         var card = new AddTagCard { Groups = ["EXIF", "XMP", "IPTC"], Group = "EXIF", Suggestions = ["Artist", "ArtworkTitle"] };
         var window = Show(card, 320);
-        var name = Part<TextBox>(card, "PART_Name");
-        var popup = Part<Avalonia.Controls.Primitives.Popup>(card, "PART_Suggestions");
+        var name = Part<AutoCompleteBox>(card, "PART_Name");
+        var editor = Part<TextBox>(name, "PART_TextBox");
 
-        name.Focus();
+        card.FocusName();
         Dispatcher.UIThread.RunJobs();
-        Assert.True(popup.IsOpen);
+        Assert.True(editor.IsFocused);
+        Assert.True(name.IsDropDownOpen);
 
         window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, null);
         window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.ArrowDown, null);
         window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("ArtworkTitle", card.TagName);
-        Assert.False(popup.IsOpen);
+        Assert.False(name.IsDropDownOpen);
         Assert.True(Part<TextBox>(card, "PART_Value").IsFocused);
-        name.Focus();
+        editor.Focus();
 
         // Esc closes the list first, then cancels the card
         var cancelled = false;
         card.CancelCommand = new Relay(() => cancelled = true);
-        name.Text = "Art";
+        editor.Text = "Art";
         Dispatcher.UIThread.RunJobs();
-        Assert.True(popup.IsOpen);
+        Assert.True(name.IsDropDownOpen);
         window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
-        Assert.False(popup.IsOpen);
+        Assert.False(name.IsDropDownOpen);
         Assert.False(cancelled);
         window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
         Assert.True(cancelled);

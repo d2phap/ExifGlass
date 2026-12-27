@@ -150,6 +150,8 @@ public partial class MainWindow
 
     private void Window_PreviewKeyDown(object? sender, KeyEventArgs e)
     {
+        if (Dialogs.IsOpen) return;
+
         if (Shortcuts.Is(e, Key.K)) ViewModel.FocusSearchCommand.Execute(null);
         else if (Shortcuts.Is(e, Key.O)) ViewModel.OpenCommand.Execute(null);
         else if (Shortcuts.Is(e, Key.OemComma)) ViewModel.OpenSettingsCommand.Execute(null);
@@ -163,6 +165,8 @@ public partial class MainWindow
     // DS 7.6 Esc chain after the focused control's own use: close a pushed panel, clear the search, then the selection; then Esc closes the window (Appendix A item 82), and staged edits ask first (D8)
     private void Window_KeyDown(object? sender, KeyEventArgs e)
     {
+        if (Dialogs.IsOpen) return;
+
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
         {
             if (!ViewModel.Escape()) Close();
@@ -183,7 +187,7 @@ public partial class MainWindow
 
     private void Window_DragOver(object? sender, DragEventArgs e)
     {
-        if (!e.DataTransfer.Contains(DataFormat.File))
+        if (Dialogs.IsOpen || !e.DataTransfer.Contains(DataFormat.File))
         {
             e.DragEffects = DragDropEffects.None;
             return;
@@ -209,6 +213,7 @@ public partial class MainWindow
     {
         _dragGeneration++;
         SetDragOver(false);
+        if (Dialogs.IsOpen) return;
 
         var (files, folders) = ReadDropped(e);
         ViewModel.OpenDropped(files, folders);

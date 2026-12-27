@@ -418,7 +418,7 @@ public class FileCard : TemplatedControl
 
 
 /// <summary>
-/// A rail group row (DS 6.10, S2): the checkbox's 36 x 32 area shows or hides the group, the rest jumps to it; one state layer for the whole row.
+/// The checkbox toggles group visibility and the count jumps to the group.
 /// </summary>
 public class RailGroupRow : TemplatedControl
 {

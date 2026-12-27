@@ -246,12 +246,18 @@ public class TableShellTests
 
         Assert.True(shell.ViewModel.ShowSkeleton);
         Assert.Contains(shell.Window.Table.Table.GetVisualDescendants().OfType<SSkeleton>(), s => s.IsEffectivelyVisible && s.IsPulsing);
-        Assert.True(shell.Window.Table.LoadLine.IsVisible);
+        var line = shell.Window.Table.LoadLine;
+        Assert.True(line.IsEffectivelyVisible);
+        Assert.True(line.IsIndeterminate);
+        Assert.Equal(4, line.Bounds.Height);
+        Assert.Equal(shell.Window.Table.SummaryBar.Bounds.Height, line.Bounds.Bottom);
+        Assert.Equal(shell.Window.Table.SummaryBar.Bounds.Width, line.Bounds.Width);
 
         shell.Reader.Release("slow.jpg");
         await shell.WaitForAsync(() => shell.ViewModel.HasDocument);
         shell.Settle();
         Assert.False(shell.ViewModel.ShowSkeleton);
+        Assert.False(line.IsVisible);
         Assert.DoesNotContain(shell.Window.Table.Table.GetVisualDescendants().OfType<SSkeleton>(), s => s.IsEffectivelyVisible);
     }
 

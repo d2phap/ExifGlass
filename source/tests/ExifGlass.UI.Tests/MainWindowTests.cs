@@ -44,6 +44,28 @@ public class MainWindowTests
 {
     #region Tests
 
+    /// <summary>
+    /// Keeps shortcuts and competing requests out of an open confirmation.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ADialogKeepsKeyboardFocusUntilDismissed()
+    {
+        using var shell = TestShell.Open(1400);
+        var window = shell.Window;
+        var request = new DialogRequest("Save changes?", null, "Save", "Discard") { FocusCancel = true };
+        var answer = window.AskAsync(request);
+        shell.Settle();
+        Assert.Equal("PART_Cancel", Assert.IsType<SButton>(window.FocusManager!.GetFocusedElement()).Name);
+        window.KeyPressQwerty(PhysicalKey.F1, RawInputModifiers.None);
+        Assert.Empty(window.OwnedWindows);
+        Assert.Equal(DialogAnswer.Cancel, await window.AskAsync(request));
+        Assert.False(answer.IsCompleted);
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Assert.Equal(DialogAnswer.Cancel, await answer);
+        Assert.True(window.IsVisible);
+    }
+
+
     [AvaloniaFact]
     public void OpensWithALowMinimumSizeAndRenders()
     {

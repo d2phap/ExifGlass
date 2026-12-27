@@ -54,6 +54,31 @@ public class ChildWindowTests
 
     #region Settings
 
+    /// <summary>
+    /// Checks release selection and arrow keys in the theme picker.
+    /// </summary>
+    [AvaloniaFact]
+    public void ThemeSegmentsFollowPointerReleaseAndReadingDirection()
+    {
+        using var shell = TestShell.Open(1400);
+        var (window, vm) = OpenSettings(shell);
+        var picker = Find<SSegmentedControl>(window);
+        var light = (SSegmentedItem)picker.ContainerFromIndex(1)!;
+        var at = light.TranslatePoint(new Rect(light.Bounds.Size).Center, window)!.Value;
+        window.MouseMove(at);
+        window.MouseDown(at, MouseButton.Left);
+        Assert.Equal((int)AppTheme.System, vm.ThemeIndex);
+        window.MouseUp(at, MouseButton.Left);
+        Assert.Equal((int)AppTheme.Light, vm.ThemeIndex);
+
+        picker.FlowDirection = FlowDirection.RightToLeft;
+        light.Focus(NavigationMethod.Tab);
+        window.KeyPressQwerty(PhysicalKey.ArrowLeft, RawInputModifiers.None);
+        Assert.Equal((int)AppTheme.Dark, vm.ThemeIndex);
+        vm.CancelCommand.Execute(null);
+    }
+
+
     [AvaloniaFact]
     public void SettingsShowsTheSavedSettingsAndOkSavesThem()
     {
@@ -699,13 +724,17 @@ public class ChildWindowTests
         });
 
         var (settings, _) = OpenSettings(shell);
-        Check(settings, variant, "window-settings", theme, failures);
+        // Owned windows follow the app theme. Let the brushes finish transitioning before capture.
+        settings.RequestedThemeVariant = variant;
+        shell.Settle(250);
+        Check(settings, "window-settings", theme, failures);
         settings.Close();
 
         shell.Window.ShowAbout();
-        shell.Settle(200);
         var about = shell.Window.OwnedWindows.OfType<AboutWindow>().Single(w => w.IsVisible);
-        Check(about, variant, "window-about", theme, failures);
+        about.RequestedThemeVariant = variant;
+        shell.Settle(250);
+        Check(about, "window-about", theme, failures);
 
         await updates!.CheckNowAsync();
         about.ViewModel.ToggleNoticesCommand.Execute(null);
@@ -717,11 +746,11 @@ public class ChildWindowTests
         var hovered = ((Views.AboutView)about.Content!).FindControl<ItemsControl>("NoticeList")!.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == "ExifTool");
         about.MouseMove(hovered.TranslatePoint(new Point(hovered.Bounds.Width / 2, hovered.Bounds.Height / 2), about)!.Value);
         shell.Settle(250);
-        Check(about, variant, "window-about-update", theme, failures);
+        Check(about, "window-about-update", theme, failures);
 
         about.ViewModel.ShowNoticeCommand.Execute(about.ViewModel.Notices.First(n => n.Name == "ExifTool"));
         shell.Settle(200);
-        Check(about, variant, "window-about-notice", theme, failures);
+        Check(about, "window-about-notice", theme, failures);
         about.Close();
         await shell.Settings.FlushAsync();
 
@@ -749,17 +778,8 @@ public class ChildWindowTests
     private static Color AccentColor(Application app) => app.TryGetResource(TokenKeys.ACCENT_COLOR, app.ActualThemeVariant, out var value) && value is Color color ? color : default;
 
 
-    // an owned window follows the app's theme, not its owner's RequestedThemeVariant
-    private static void Check(Window window, ThemeVariant variant, string id, string theme, List<string> failures)
+    private static void Check(Window window, string id, string theme, List<string> failures)
     {
-        window.RequestedThemeVariant = variant;
-        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-        for (var i = 0; i < 12; i++)
-        {
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-        }
-
         var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("no frame rendered");
         Render.Save(frame, $"shell/{id}-{theme}");
         if (Render.CompareToBaseline(frame, id, theme) is { } failure) failures.Add(failure);

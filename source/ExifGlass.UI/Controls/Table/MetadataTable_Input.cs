@@ -21,6 +21,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using ExifGlass.Core.Export;
 
@@ -34,6 +35,7 @@ public partial class MetadataTable
 
     // the column the keyboard returns to after a group header, and a plain click's fallback
     private TableColumns _lastColumn = TableColumns.Value;
+    private (IPointer Pointer, TableItem Item, TableColumns Column, KeyModifiers Modifiers, int Clicks)? _press;
 
     #endregion // Fields and constants
 
@@ -58,6 +60,7 @@ public partial class MetadataTable
     {
         // tunnel: the grid's own selection, current cell and Ctrl+C never run; the table's selection is ours (DS 6.9)
         _grid.AddHandler(PointerPressedEvent, Grid_PointerPressed, RoutingStrategies.Tunnel);
+        _grid.AddHandler(PointerReleasedEvent, Grid_PointerReleased, RoutingStrategies.Tunnel);
         _grid.AddHandler(PointerMovedEvent, Grid_PointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         _grid.AddHandler(PointerExitedEvent, Grid_PointerExited, RoutingStrategies.Direct, handledEventsToo: true);
         _grid.AddHandler(KeyDownEvent, Grid_KeyDown, RoutingStrategies.Tunnel);
@@ -178,7 +181,7 @@ public partial class MetadataTable
     private void Grid_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         _pointer = _presenter is null ? null : e.GetPosition(_presenter);
-        if (e.Source is not Visual source || !e.GetCurrentPoint(_grid).Properties.IsLeftButtonPressed) return;
+        if (e.Source is not Visual source || e.GetCurrentPoint(_grid).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed) return;
 
         // the column headers sort, the copy button copies, the scroll bar scrolls: they keep their own presses
         if (source.FindAncestorOfType<DataGridColumnHeader>(includeSelf: true) is not null) return;
@@ -188,6 +191,35 @@ public partial class MetadataTable
 
         e.Handled = true;
         _grid.Focus(NavigationMethod.Pointer);
+        e.Pointer.Capture(row);
+        row.PointerCaptureLost += Row_PointerCaptureLost;
+        _press = (e.Pointer, item, ColumnAt(e.GetPosition(row).X), e.KeyModifiers, e.ClickCount);
+    }
+
+
+    /// <summary>
+    /// Cancels a press when scrolling takes the pointer.
+    /// </summary>
+    private void Row_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (sender is DataGridRow row) row.PointerCaptureLost -= Row_PointerCaptureLost;
+        if (_press?.Pointer == e.Pointer) _press = null;
+    }
+
+
+    /// <summary>
+    /// Commits only over the original cell, even if the grid recycled its row.
+    /// </summary>
+    private void Grid_PointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (e.InitialPressMouseButton != MouseButton.Left || _press is not { } press || press.Pointer != e.Pointer) return;
+
+        e.Handled = true;
+        e.Pointer.Capture(null);
+        if (_grid.InputHitTest(e.GetPosition(_grid)) is not Visual hit
+            || hit.FindAncestorOfType<Button>(includeSelf: true) is not null
+            || hit.FindAncestorOfType<DataGridRow>(includeSelf: true) is not { DataContext: TableItem item } row
+            || item != press.Item) return;
 
         // a click only toggles the group; the header's ring is the keyboard's
         if (item.IsHeader)
@@ -196,8 +228,8 @@ public partial class MetadataTable
             return;
         }
 
-        // the first click of a double-click already selected the cell; a quick Ctrl or Shift click is still a selection
-        if (e.ClickCount == 2 && e.KeyModifiers == KeyModifiers.None)
+        if (ColumnAt(e.GetPosition(row).X) != press.Column) return;
+        if (press.Clicks == 2 && press.Modifiers == KeyModifiers.None)
         {
             CopyValue(item);
             return;
@@ -205,11 +237,11 @@ public partial class MetadataTable
 
         if (Selection is not { } selection) return;
 
-        if ((e.KeyModifiers & KeyModifiers.Shift) != 0) selection.SelectRange(item.Key, RowKeys(_shown));
-        else if ((e.KeyModifiers & TOGGLE_MODIFIERS) != 0) selection.ToggleRow(item.Key);
+        if ((press.Modifiers & KeyModifiers.Shift) != 0) selection.SelectRange(item.Key, RowKeys(_shown));
+        else if ((press.Modifiers & TOGGLE_MODIFIERS) != 0) selection.ToggleRow(item.Key);
         else
         {
-            _lastColumn = ColumnAt(e.GetPosition(row).X);
+            _lastColumn = press.Column;
             selection.SelectCell(item.Key, _lastColumn);
         }
     }
@@ -273,17 +305,10 @@ public partial class MetadataTable
                 break;
 
             // on a group header the arrows collapse and expand it, as in a tree (S2: header rows are toggles)
-            case Key.Left when current is { IsHeader: true }:
-                ToggleGroup(current, collapse: true);
-                break;
-            case Key.Right when current is { IsHeader: true }:
-                ToggleGroup(current, collapse: false);
-                break;
-            case Key.Left:
-                MoveColumn(-1, toEnd: false);
-                break;
-            case Key.Right:
-                MoveColumn(1, toEnd: false);
+            case Key.Left or Key.Right:
+                var backward = e.Key == (FlowDirection == FlowDirection.RightToLeft ? Key.Right : Key.Left);
+                if (current is { IsHeader: true }) ToggleGroup(current, collapse: backward);
+                else MoveColumn(backward ? -1 : 1, toEnd: false);
                 break;
             case Key.Enter or Key.Space when current is { IsHeader: true }:
                 ToggleGroup(current);

@@ -221,7 +221,7 @@
                              Foreground="{DynamicResource TextSecondaryBrush}"
                              Text="{TemplateBinding CharactersTitle}" />
                 </DockPanel>
-                <s:SSquircleBorder BorderBrush="{DynamicResource EmphasisA08Brush}" BorderThickness="1" CornerRadius="{StaticResource RadiusWell}">
+                <s:SSquircleBorder BorderBrush="{DynamicResource EmphasisA08Brush}" BorderThickness="1" ClipToBounds="True" CornerRadius="{StaticResource RadiusWell}">
                   <ItemsControl ItemsSource="{TemplateBinding Characters}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="ui:AiCharacterView">
@@ -287,7 +287,6 @@
 
               <!--  parameters: a sampler switch when there are several, the first 8 in a 2 x N grid, then All parameters  -->
               <StackPanel Name="PART_ParametersSection" Spacing="4">
-                <!--  the samplers share the width equally (AI addendum)  -->
                 <ContentPresenter Content="{TemplateBinding PassesView}" IsVisible="{TemplateBinding PassesView, Converter={x:Static ObjectConverters.IsNotNull}}">
                   <ContentPresenter.ContentTemplate>
                     <DataTemplate x:DataType="ui:AiPassesView">
@@ -303,11 +302,17 @@
                                      Foreground="{DynamicResource TextSecondaryBrush}"
                                      Text="{l:Lang Ai_ParametersOverline}" />
                         </DockPanel>
-                        <s:SSegmentedControl Height="28"
-                                             Margin="0,0,0,4"
-                                             HorizontalAlignment="Stretch"
+                        <s:SSegmentedControl Margin="0,0,0,4"
+                                             AutomationProperties.Name="{Binding Label}"
+                                             IsVisible="{Binding !UseComboBox}"
                                              ItemsSource="{Binding Titles}"
                                              SelectedIndex="{Binding $parent[ui:AiCard].SelectedPass, Mode=TwoWay}" />
+                        <ComboBox Margin="0,0,0,4"
+                                  HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="{Binding Label}"
+                                  IsVisible="{Binding UseComboBox}"
+                                  ItemsSource="{Binding Titles}"
+                                  SelectedIndex="{Binding $parent[ui:AiCard].SelectedPass, Mode=TwoWay}" />
                       </StackPanel>
                     </DataTemplate>
                   </ContentPresenter.ContentTemplate>

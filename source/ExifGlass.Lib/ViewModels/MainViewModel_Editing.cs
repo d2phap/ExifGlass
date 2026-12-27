@@ -380,7 +380,7 @@ public sealed partial class MainViewModel
         if (Shell is { } shell && doc.HasChangedOnDisk())
         {
             var answer = await shell.AskAsync(new DialogRequest(AppText.ChangedTitle(doc.FileName), AppText.ChangedBody(edits.PendingCount),
-                Lang.Current[LangId._Save], Lang.Current[LangId._Reload], Icon: Icons.ArrowSync));
+                Lang.Current[LangId._Save], Lang.Current[LangId._Reload], Icon: Icons.ArrowSync) { FocusCancel = true });
 
             if (answer == DialogAnswer.Secondary)
             {

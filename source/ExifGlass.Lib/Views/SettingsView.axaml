@@ -13,13 +13,8 @@
         <s:SSettingsGroup Header="{l:Lang Settings_Appearance}">
           <s:SSettingsRow Description="{l:Lang Settings_AppThemeDesc}" Header="{l:Lang Settings_AppTheme}">
             <s:SSegmentedControl Name="ThemeChoice"
-                                 MinWidth="246"
+                                 AutomationProperties.Name="{l:Lang Settings_AppTheme}"
                                  SelectedIndex="{Binding ThemeIndex}">
-              <s:SSegmentedControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <UniformGrid Rows="1" />
-                </ItemsPanelTemplate>
-              </s:SSegmentedControl.ItemsPanel>
               <s:SSegmentedItem Content="{l:Lang Settings_ThemeSystem}" Icon="{x:Static s:Icons.DarkTheme}" />
               <s:SSegmentedItem Content="{l:Lang Settings_ThemeLight}" Icon="{x:Static s:Icons.WeatherSunny}" />
               <s:SSegmentedItem Content="{l:Lang Settings_ThemeDark}" Icon="{x:Static s:Icons.WeatherMoon}" />
@@ -56,7 +51,7 @@
                 </s:SButton.Flyout>
               </s:SButton>
               <ComboBox Name="LanguageChoice"
-                        Width="246"
+                        MinWidth="246"
                         VerticalAlignment="Center"
                         AutomationProperties.Name="{l:Lang Settings_Language}"
                         ItemsSource="{Binding Languages}"
